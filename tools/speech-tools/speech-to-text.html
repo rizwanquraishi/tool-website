@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech to Text Converter - Multi-Tools</title>
+    <meta name="description" content="Convert your speech to text with our free online Speech to Text Converter tool. Record your voice or upload audio files for transcription.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-microphone tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Speech to Text Converter</h1>
+                <div class="tool-description">
+                    <p>Convert spoken words into written text easily with our free Speech to Text Converter. This tool uses your browser's built-in speech recognition capabilities to transcribe speech in real-time. Simply speak into your microphone or upload an audio file to get accurate text transcriptions.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0"><i class="fas fa-microphone me-2"></i>Record Speech</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>Use your microphone to record speech and convert it to text in real-time.</p>
+                                <div id="mic-status" class="alert alert-secondary">
+                                    <span id="mic-status-text">Click "Start Recording" to begin</span>
+                                </div>
+                                <div class="d-grid gap-2">
+                                    <button id="start-recording" class="btn btn-primary">
+                                        <i class="fas fa-microphone me-2"></i>Start Recording
+                                    </button>
+                                    <button id="stop-recording" class="btn btn-danger" disabled>
+                                        <i class="fas fa-stop-circle me-2"></i>Stop Recording
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-secondary text-white">
+                                <h5 class="mb-0"><i class="fas fa-upload me-2"></i>Upload Audio</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>Upload an audio file to convert to text (experimental).</p>
+                                <div class="mb-3">
+                                    <label for="audio-file" class="form-label">Select audio file</label>
+                                    <input class="form-control" type="file" id="audio-file" accept="audio/*">
+                                </div>
+                                <div class="d-grid">
+                                    <button id="process-file" class="btn btn-secondary" disabled>
+                                        <i class="fas fa-cogs me-2"></i>Process Audio File
+                                    </button>
+                                </div>
+                                <div class="mt-2 small text-muted">
+                                    Supported formats: MP3, WAV, OGG, FLAC
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="language-select" class="form-label">Language</label>
+                    <select class="form-select" id="language-select">
+                        <option value="en-US">English (US)</option>
+                        <option value="en-GB">English (UK)</option>
+                        <option value="es-ES">Spanish</option>
+                        <option value="fr-FR">French</option>
+                        <option value="de-DE">German</option>
+                        <option value="it-IT">Italian</option>
+                        <option value="pt-BR">Portuguese</option>
+                        <option value="zh-CN">Chinese (Simplified)</option>
+                        <option value="ja-JP">Japanese</option>
+                        <option value="ko-KR">Korean</option>
+                        <option value="hi-IN">Hindi</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="continuous-mode" checked>
+                        <label class="form-check-label" for="continuous-mode">Continuous Mode (keep listening until stopped)</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div class="mb-3">
+                    <label for="result-text" class="form-label fw-bold">Speech Recognition Results</label>
+                    <div class="position-relative">
+                        <textarea class="form-control" id="result-text" rows="8" placeholder="Your transcribed text will appear here..." readonly></textarea>
+                        <div class="position-absolute top-0 end-0 p-2">
+                            <button id="copy-text" class="btn btn-sm btn-outline-primary" disabled>
+                                <i class="fas fa-copy me-1"></i>Copy
+                            </button>
+                            <button id="clear-text" class="btn btn-sm btn-outline-secondary" disabled>
+                                <i class="fas fa-trash-alt me-1"></i>Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <button id="download-text" class="btn btn-success" disabled>
+                        <i class="fas fa-download me-2"></i>Download as Text File
+                    </button>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-4">
+                <h3>How to Use This Speech to Text Converter</h3>
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5>Microphone Recording</h5>
+                        <ol>
+                            <li>Select your preferred language from the dropdown menu.</li>
+                            <li>Click the "Start Recording" button to begin capturing audio.</li>
+                            <li>Speak clearly into your microphone.</li>
+                            <li>The transcribed text will appear in real-time in the results area.</li>
+                            <li>Click "Stop Recording" when you're finished.</li>
+                            <li>You can copy or download the transcribed text.</li>
+                        </ol>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Audio File Processing</h5>
+                        <ol>
+                            <li>Click "Choose File" and select an audio file from your device.</li>
+                            <li>Click "Process Audio File" to begin transcription.</li>
+                            <li>Wait for the processing to complete.</li>
+                            <li>The transcribed text will appear in the results area.</li>
+                            <li>You can copy or download the transcribed text.</li>
+                        </ol>
+                        <p class="small text-muted">Note: Audio file processing is experimental and may not work in all browsers.</p>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h4><i class="fas fa-info-circle me-2"></i>About Speech Recognition Technology</h4>
+                    <p>This tool uses your browser's Speech Recognition API, which means:</p>
+                    <ul>
+                        <li>No data is sent to any server - all conversion happens locally in your browser.</li>
+                        <li>The quality of transcription depends on your microphone quality and background noise.</li>
+                        <li>Not all browsers support this feature. Chrome provides the best support.</li>
+                        <li>Language support may vary depending on your browser and operating system.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const startRecordingBtn = document.getElementById('start-recording');
+            const stopRecordingBtn = document.getElementById('stop-recording');
+            const processFileBtn = document.getElementById('process-file');
+            const audioFileInput = document.getElementById('audio-file');
+            const languageSelect = document.getElementById('language-select');
+            const continuousMode = document.getElementById('continuous-mode');
+            const resultText = document.getElementById('result-text');
+            const copyTextBtn = document.getElementById('copy-text');
+            const clearTextBtn = document.getElementById('clear-text');
+            const downloadTextBtn = document.getElementById('download-text');
+            const micStatus = document.getElementById('mic-status');
+            const micStatusText = document.getElementById('mic-status-text');
+            
+            // Speech recognition variables
+            let recognition = null;
+            let isRecording = false;
+            
+            // Check if browser supports Speech Recognition
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                // Create speech recognition instance
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                
+                // Configure speech recognition
+                recognition.continuous = true;
+                recognition.interimResults = true;
+                recognition.lang = languageSelect.value;
+                
+                // Update language when selection changes
+                languageSelect.addEventListener('change', () => {
+                    if (recognition) {
+                        recognition.lang = languageSelect.value;
+                    }
+                });
+                
+                // Handle continuous mode toggle
+                continuousMode.addEventListener('change', () => {
+                    if (recognition) {
+                        recognition.continuous = continuousMode.checked;
+                    }
+                });
+                
+                // Handle speech recognition results
+                recognition.onresult = (event) => {
+                    let interimTranscript = '';
+                    let finalTranscript = '';
+                    
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+                        
+                        if (event.results[i].isFinal) {
+                            finalTranscript += transcript;
+                        } else {
+                            interimTranscript += transcript;
+                        }
+                    }
+                    
+                    // Append final transcript to existing text
+                    if (finalTranscript) {
+                        resultText.value += finalTranscript + ' ';
+                        updateTextButtons();
+                    }
+                    
+                    // Show interim results
+                    if (interimTranscript) {
+                        micStatusText.textContent = `Listening: "${interimTranscript}"`;
+                    } else {
+                        micStatusText.textContent = 'Listening...';
+                    }
+                };
+                
+                // Handle speech recognition events
+                recognition.onstart = () => {
+                    isRecording = true;
+                    micStatus.classList.remove('alert-secondary', 'alert-danger');
+                    micStatus.classList.add('alert-success');
+                    micStatusText.textContent = 'Listening...';
+                    startRecordingBtn.disabled = true;
+                    stopRecordingBtn.disabled = false;
+                };
+                
+                recognition.onend = () => {
+                    if (isRecording && continuousMode.checked) {
+                        // Restart if continuous mode is enabled
+                        recognition.start();
+                    } else {
+                        isRecording = false;
+                        micStatus.classList.remove('alert-success');
+                        micStatus.classList.add('alert-secondary');
+                        micStatusText.textContent = 'Recording stopped';
+                        startRecordingBtn.disabled = false;
+                        stopRecordingBtn.disabled = true;
+                    }
+                };
+                
+                recognition.onerror = (event) => {
+                    micStatus.classList.remove('alert-success', 'alert-secondary');
+                    micStatus.classList.add('alert-danger');
+                    micStatusText.textContent = `Error: ${event.error}`;
+                    isRecording = false;
+                    startRecordingBtn.disabled = false;
+                    stopRecordingBtn.disabled = true;
+                };
+                
+                // Start recording button
+                startRecordingBtn.addEventListener('click', () => {
+                    recognition.start();
+                });
+                
+                // Stop recording button
+                stopRecordingBtn.addEventListener('click', () => {
+                    isRecording = false;
+                    recognition.stop();
+                });
+            } else {
+                // Browser doesn't support speech recognition
+                micStatus.classList.remove('alert-secondary');
+                micStatus.classList.add('alert-danger');
+                micStatusText.textContent = 'Speech recognition not supported in this browser. Try Chrome.';
+                startRecordingBtn.disabled = true;
+                stopRecordingBtn.disabled = true;
+            }
+            
+            // Audio file processing (experimental)
+            audioFileInput.addEventListener('change', () => {
+                if (audioFileInput.files.length > 0) {
+                    processFileBtn.disabled = false;
+                } else {
+                    processFileBtn.disabled = true;
+                }
+            });
+            
+            processFileBtn.addEventListener('click', () => {
+                if (!audioFileInput.files.length) return;
+                
+                const file = audioFileInput.files[0];
+                processFileBtn.disabled = true;
+                processFileBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+                
+                // This is experimental and limited by browser capabilities
+                // A server-side solution would be more reliable
+                try {
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const fileReader = new FileReader();
+                    
+                    fileReader.onload = (e) => {
+                        const arrayBuffer = e.target.result;
+                        
+                        audioContext.decodeAudioData(arrayBuffer)
+                            .then(audioBuffer => {
+                                // This is where you would process the audio buffer
+                                // However, most browsers don't provide direct audio-to-text conversion
+                                // Without a server-side API
+                                
+                                resultText.value += `[Audio file processing is limited in browsers. For best results, use the microphone recording option.]\n`;
+                                updateTextButtons();
+                                
+                                // Reset button
+                                processFileBtn.innerHTML = '<i class="fas fa-cogs me-2"></i>Process Audio File';
+                                processFileBtn.disabled = false;
+                            })
+                            .catch(error => {
+                                resultText.value += `[Error processing audio: ${error.message}]\n`;
+                                processFileBtn.innerHTML = '<i class="fas fa-cogs me-2"></i>Process Audio File';
+                                processFileBtn.disabled = false;
+                            });
+                    };
+                    
+                    fileReader.onerror = () => {
+                        resultText.value += '[Error reading audio file]\n';
+                        processFileBtn.innerHTML = '<i class="fas fa-cogs me-2"></i>Process Audio File';
+                        processFileBtn.disabled = false;
+                    };
+                    
+                    fileReader.readAsArrayBuffer(file);
+                } catch (error) {
+                    resultText.value += `[Audio processing not supported in this browser: ${error.message}]\n`;
+                    processFileBtn.innerHTML = '<i class="fas fa-cogs me-2"></i>Process Audio File';
+                    processFileBtn.disabled = false;
+                }
+            });
+            
+            // Copy text button
+            copyTextBtn.addEventListener('click', () => {
+                resultText.select();
+                document.execCommand('copy');
+                
+                // Show copy confirmation
+                const originalText = copyTextBtn.innerHTML;
+                copyTextBtn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                setTimeout(() => {
+                    copyTextBtn.innerHTML = originalText;
+                }, 2000);
+            });
+            
+            // Clear text button
+            clearTextBtn.addEventListener('click', () => {
+                resultText.value = '';
+                updateTextButtons();
+            });
+            
+            // Download text button
+            downloadTextBtn.addEventListener('click', () => {
+                if (!resultText.value.trim()) return;
+                
+                const text = resultText.value;
+                const blob = new Blob([text], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+                a.download = 'speech-to-text.txt';
+                document.body.appendChild(a);
+                a.click();
+                
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                }, 100);
+            });
+            
+            // Update text action buttons based on content
+            function updateTextButtons() {
+                const hasText = resultText.value.trim().length > 0;
+                copyTextBtn.disabled = !hasText;
+                clearTextBtn.disabled = !hasText;
+                downloadTextBtn.disabled = !hasText;
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

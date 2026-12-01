@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keyword Density Checker - Multi-Tools</title>
+    <meta name="description" content="Analyze the keyword density of your content to optimize your SEO with this free online tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .tool-icon {
+            font-size: 3rem;
+            color: #0d6efd;
+        }
+        
+        .input-panel {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .result-panel {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        #keyword-table {
+            width: 100%;
+            margin-top: 1rem;
+        }
+        
+        #keyword-table th {
+            position: sticky;
+            top: 0;
+            background-color: #0d6efd;
+            color: white;
+        }
+        
+        .progress {
+            height: 0.5rem;
+        }
+        
+        .keyword-highlight {
+            background-color: #e7f3ff;
+            border-radius: 2px;
+            padding: 1px 2px;
+        }
+        
+        .word-count-badge {
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            margin-left: 0.5rem;
+        }
+        
+        .result-metrics {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        
+        .metric-card {
+            background-color: #ffffff;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border: 1px solid #dee2e6;
+            flex: 1;
+            min-width: 200px;
+            margin-right: 1rem;
+            text-align: center;
+        }
+        
+        .metric-card:last-child {
+            margin-right: 0;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0d6efd;
+        }
+        
+        .metric-label {
+            color: #6c757d;
+            font-size: 0.875rem;
+        }
+        
+        .text-content-preview {
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 1rem;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            background-color: #fff;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .metric-card {
+                flex: 0 0 100%;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header mb-4">
+                <i class="fas fa-percentage tool-icon mb-3"></i>
+                <h1>Keyword Density Checker</h1>
+                <div class="tool-description">
+                    <p>Analyze the keyword density of your content to optimize for search engines. This tool helps identify overused keywords and opportunities to improve your SEO performance.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="input-panel">
+                            <div class="form-group mb-3">
+                                <label for="content-input" class="form-label">Enter your content:</label>
+                                <textarea class="form-control" id="content-input" rows="10" placeholder="Paste your text content here..."></textarea>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="min-keyword-length" class="form-label">Minimum word length:</label>
+                                        <select class="form-select" id="min-keyword-length">
+                                            <option value="1">1 character</option>
+                                            <option value="2">2 characters</option>
+                                            <option value="3" selected>3 characters</option>
+                                            <option value="4">4 characters</option>
+                                            <option value="5">5 characters</option>
+                                        </select>
+                                        <div class="form-text">Words shorter than this will be ignored in the analysis</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="stop-words" class="form-label">Exclude common stop words:</label>
+                                        <div class="form-check form-switch pt-2">
+                                            <input class="form-check-input" type="checkbox" id="stop-words" checked>
+                                            <label class="form-check-label" for="stop-words">Yes, exclude stop words (a, an, the, etc.)</label>
+                                        </div>
+                                        <div class="form-text">Common words that don't contribute to the meaning</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="keyword-type" class="form-label">Analyze:</label>
+                                        <select class="form-select" id="keyword-type">
+                                            <option value="single" selected>Single Words</option>
+                                            <option value="double">Two-Word Phrases</option>
+                                            <option value="triple">Three-Word Phrases</option>
+                                            <option value="all">All (Single, Double, & Triple)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="max-keywords" class="form-label">Show top:</label>
+                                        <select class="form-select" id="max-keywords">
+                                            <option value="10">10 keywords</option>
+                                            <option value="20" selected>20 keywords</option>
+                                            <option value="30">30 keywords</option>
+                                            <option value="50">50 keywords</option>
+                                            <option value="100">100 keywords</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-primary" id="analyze-btn">
+                                    <i class="fas fa-search me-2"></i> Analyze Keyword Density
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Results -->
+                <div id="results" class="d-none">
+                    <div class="result-panel">
+                        <h3 class="mb-3">Keyword Density Analysis</h3>
+                        
+                        <div class="result-metrics mb-4">
+                            <div class="metric-card">
+                                <div class="metric-value" id="word-count">0</div>
+                                <div class="metric-label">Total Words</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" id="unique-words">0</div>
+                                <div class="metric-label">Unique Words</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" id="keyword-ratio">0%</div>
+                                <div class="metric-label">Keyword Diversity</div>
+                            </div>
+                            <div class="metric-card">
+                                <div class="metric-value" id="top-density">0%</div>
+                                <div class="metric-label">Top Keyword Density</div>
+                            </div>
+                        </div>
+                        
+                        <ul class="nav nav-tabs mb-3" id="resultTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="keywords-tab" data-bs-toggle="tab" data-bs-target="#keywords" type="button" role="tab" aria-controls="keywords" aria-selected="true">Keyword Results</button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="highlighted-tab" data-bs-toggle="tab" data-bs-target="#highlighted" type="button" role="tab" aria-controls="highlighted" aria-selected="false">Highlighted Text</button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content" id="resultTabsContent">
+                            <div class="tab-pane fade show active" id="keywords" role="tabpanel" aria-labelledby="keywords-tab">
+                                <div class="table-responsive">
+                                    <table class="table table-striped table-hover" id="keyword-table">
+                                        <thead>
+                                            <tr>
+                                                <th width="5%">#</th>
+                                                <th width="30%">Keyword</th>
+                                                <th width="15%">Count</th>
+                                                <th width="15%">Density</th>
+                                                <th width="35%">Percentage</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="keyword-results">
+                                            <!-- Results will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <div class="tab-pane fade" id="highlighted" role="tabpanel" aria-labelledby="highlighted-tab">
+                                <div class="mb-3">
+                                    <p class="mb-2"><strong>Content with highlighted keywords:</strong></p>
+                                    <div class="form-group mb-3">
+                                        <select class="form-select form-select-sm" id="highlight-select" style="width: auto;">
+                                            <option value="all">Highlight all keywords</option>
+                                            <!-- Options will be added dynamically -->
+                                        </select>
+                                    </div>
+                                    <div class="text-content-preview" id="highlighted-content">
+                                        <!-- Highlighted content will appear here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info mt-4">
+                            <h5><i class="fas fa-info-circle me-2"></i>Keyword Density Guidelines</h5>
+                            <p class="mb-2">The ideal keyword density typically falls between 1% and 2% for your primary keywords. Higher densities may lead to keyword stuffing penalties, while lower densities may not give enough signals for search engines.</p>
+                            <ul class="mb-0">
+                                <li>Under 1%: May not have enough keyword emphasis</li>
+                                <li>1-2%: Optimal range for most content</li>
+                                <li>2-3%: Becoming noticeable, use with caution</li>
+                                <li>Over 3%: Potential over-optimization, may appear unnatural</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-4">
+                <h3>How to Use the Keyword Density Checker</h3>
+                <ol>
+                    <li>Enter or paste your content into the text area above.</li>
+                    <li>Adjust the settings to customize your analysis:
+                        <ul>
+                            <li>Minimum word length: Exclude short words from the analysis</li>
+                            <li>Stop words: Choose whether to include or exclude common words like "a," "an," "the," etc.</li>
+                            <li>Analyze options: Choose to analyze single words, phrases, or all types</li>
+                            <li>Show top: Select how many top keywords to display in results</li>
+                        </ul>
+                    </li>
+                    <li>Click "Analyze Keyword Density" to see your results.</li>
+                    <li>Review the keyword density analytics, highlighted content, and recommendations.</li>
+                </ol>
+                
+                <div class="mt-4">
+                    <h4>Understanding Keyword Density</h4>
+                    <p>Keyword density is the percentage of times a keyword or phrase appears on a page compared to the total number of words. It's calculated as:</p>
+                    <div class="bg-light p-3 rounded mb-3">
+                        <strong>Keyword Density = (Number of times keyword appears / Total words) × 100</strong>
+                    </div>
+                    <p>Proper keyword density can help search engines understand your content's topic without triggering spam filters. However, modern SEO focuses on natural language usage rather than specific density targets.</p>
+                </div>
+                
+                <div class="alert alert-warning mt-4">
+                    <i class="fas fa-exclamation-triangle me-2"></i> <strong>Note:</strong> While keyword density is an important metric, focus on creating high-quality, natural-sounding content that provides value to your readers. Write for humans first, then optimize for search engines.
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const contentInput = document.getElementById('content-input');
+            const analyzeBtn = document.getElementById('analyze-btn');
+            const resultsSection = document.getElementById('results');
+            const keywordResults = document.getElementById('keyword-results');
+            const highlightedContent = document.getElementById('highlighted-content');
+            const highlightSelect = document.getElementById('highlight-select');
+            
+            // Metrics elements
+            const wordCountElement = document.getElementById('word-count');
+            const uniqueWordsElement = document.getElementById('unique-words');
+            const keywordRatioElement = document.getElementById('keyword-ratio');
+            const topDensityElement = document.getElementById('top-density');
+            
+            // Common English stop words
+            const stopWordsList = [
+                'a', 'about', 'above', 'after', 'again', 'against', 'all', 'am', 'an', 'and', 'any', 'are', 'aren\'t', 'as', 'at',
+                'be', 'because', 'been', 'before', 'being', 'below', 'between', 'both', 'but', 'by',
+                'can', 'can\'t', 'cannot', 'could', 'couldn\'t',
+                'did', 'didn\'t', 'do', 'does', 'doesn\'t', 'doing', 'don\'t', 'down', 'during',
+                'each',
+                'few', 'for', 'from', 'further',
+                'had', 'hadn\'t', 'has', 'hasn\'t', 'have', 'haven\'t', 'having', 'he', 'he\'d', 'he\'ll', 'he\'s', 'her', 'here', 'here\'s', 'hers', 'herself', 'him', 'himself', 'his', 'how', 'how\'s',
+                'i', 'i\'d', 'i\'ll', 'i\'m', 'i\'ve', 'if', 'in', 'into', 'is', 'isn\'t', 'it', 'it\'s', 'its', 'itself',
+                'let\'s',
+                'me', 'more', 'most', 'mustn\'t', 'my', 'myself',
+                'no', 'nor', 'not',
+                'of', 'off', 'on', 'once', 'only', 'or', 'other', 'ought', 'our', 'ours', 'ourselves', 'out', 'over', 'own',
+                'same', 'shan\'t', 'she', 'she\'d', 'she\'ll', 'she\'s', 'should', 'shouldn\'t', 'so', 'some', 'such',
+                'than', 'that', 'that\'s', 'the', 'their', 'theirs', 'them', 'themselves', 'then', 'there', 'there\'s', 'these', 'they', 'they\'d', 'they\'ll', 'they\'re', 'they\'ve', 'this', 'those', 'through', 'to', 'too',
+                'under', 'until', 'up',
+                'very',
+                'was', 'wasn\'t', 'we', 'we\'d', 'we\'ll', 'we\'re', 'we\'ve', 'were', 'weren\'t', 'what', 'what\'s', 'when', 'when\'s', 'where', 'where\'s', 'which', 'while', 'who', 'who\'s', 'whom', 'why', 'why\'s', 'with', 'won\'t', 'would', 'wouldn\'t',
+                'you', 'you\'d', 'you\'ll', 'you\'re', 'you\'ve', 'your', 'yours', 'yourself', 'yourselves'
+            ];
+            
+            // Global variables to store results
+            let keywordData = [];
+            let originalText = '';
+            let allWords = [];
+            
+            // Analyze button click event
+            analyzeBtn.addEventListener('click', function() {
+                const text = contentInput.value.trim();
+                
+                if (text.length === 0) {
+                    alert('Please enter some content to analyze.');
+                    return;
+                }
+                
+                // Show results section
+                resultsSection.classList.remove('d-none');
+                
+                // Get user settings
+                const minKeywordLength = parseInt(document.getElementById('min-keyword-length').value);
+                const excludeStopWords = document.getElementById('stop-words').checked;
+                const keywordType = document.getElementById('keyword-type').value;
+                const maxKeywords = parseInt(document.getElementById('max-keywords').value);
+                
+                // Analyze the text
+                analyzeText(text, minKeywordLength, excludeStopWords, keywordType, maxKeywords);
+            });
+            
+            // Function to analyze text and calculate keyword density
+            function analyzeText(text, minLength, excludeStopWords, keywordType, maxKeywords) {
+                originalText = text;
+                
+                // Clean the text and convert to lowercase
+                const cleanText = text.toLowerCase()
+                    .replace(/[^\w\s]/g, ' ')  // Replace non-alphanumeric chars with space
+                    .replace(/\s+/g, ' ')      // Replace multiple spaces with a single space
+                    .trim();
+                
+                // Split text into words
+                allWords = cleanText.split(' ').filter(word => word.length > 0);
+                const totalWordCount = allWords.length;
+                
+                // Update word count metric
+                wordCountElement.textContent = totalWordCount;
+                
+                // Process based on keyword type
+                let keywords = [];
+                let keywordCounts = {};
+                
+                if (keywordType === 'single' || keywordType === 'all') {
+                    // Process single words
+                    for (let i = 0; i < allWords.length; i++) {
+                        const word = allWords[i];
+                        
+                        // Skip if word is too short or is a stop word (if exclude option is checked)
+                        if (word.length < minLength || (excludeStopWords && stopWordsList.includes(word))) {
+                            continue;
+                        }
+                        
+                        // Count occurrences
+                        if (keywordCounts[word]) {
+                            keywordCounts[word]++;
+                        } else {
+                            keywordCounts[word] = 1;
+                        }
+                    }
+                }
+                
+                if (keywordType === 'double' || keywordType === 'all') {
+                    // Process two-word phrases
+                    for (let i = 0; i < allWords.length - 1; i++) {
+                        const word1 = allWords[i];
+                        const word2 = allWords[i + 1];
+                        
+                        // Skip if either word is too short or is a stop word
+                        if (word1.length < minLength || word2.length < minLength || 
+                            (excludeStopWords && (stopWordsList.includes(word1) || stopWordsList.includes(word2)))) {
+                            continue;
+                        }
+                        
+                        const phrase = `${word1} ${word2}`;
+                        
+                        // Count occurrences
+                        if (keywordCounts[phrase]) {
+                            keywordCounts[phrase]++;
+                        } else {
+                            keywordCounts[phrase] = 1;
+                        }
+                    }
+                }
+                
+                if (keywordType === 'triple' || keywordType === 'all') {
+                    // Process three-word phrases
+                    for (let i = 0; i < allWords.length - 2; i++) {
+                        const word1 = allWords[i];
+                        const word2 = allWords[i + 1];
+                        const word3 = allWords[i + 2];
+                        
+                        // Skip if any word is too short or is a stop word
+                        if (word1.length < minLength || word2.length < minLength || word3.length < minLength || 
+                            (excludeStopWords && (stopWordsList.includes(word1) || stopWordsList.includes(word2) || stopWordsList.includes(word3)))) {
+                            continue;
+                        }
+                        
+                        const phrase = `${word1} ${word2} ${word3}`;
+                        
+                        // Count occurrences
+                        if (keywordCounts[phrase]) {
+                            keywordCounts[phrase]++;
+                        } else {
+                            keywordCounts[phrase] = 1;
+                        }
+                    }
+                }
+                
+                // Convert to array and sort by count
+                keywordData = Object.keys(keywordCounts).map(keyword => {
+                    return {
+                        keyword: keyword,
+                        count: keywordCounts[keyword],
+                        density: (keywordCounts[keyword] / totalWordCount * 100).toFixed(2)
+                    };
+                }).sort((a, b) => b.count - a.count);
+                
+                // Update metrics
+                uniqueWordsElement.textContent = keywordData.length;
+                keywordRatioElement.textContent = ((keywordData.length / totalWordCount) * 100).toFixed(1) + '%';
+                
+                if (keywordData.length > 0) {
+                    topDensityElement.textContent = keywordData[0].density + '%';
+                } else {
+                    topDensityElement.textContent = '0%';
+                }
+                
+                // Display the results
+                displayResults(keywordData.slice(0, maxKeywords), totalWordCount);
+                updateHighlightOptions(keywordData.slice(0, maxKeywords));
+                highlightContent(keywordData.slice(0, maxKeywords), 'all');
+            }
+            
+            // Function to display keyword density results in the table
+            function displayResults(keywordData, totalWords) {
+                keywordResults.innerHTML = '';
+                
+                if (keywordData.length === 0) {
+                    keywordResults.innerHTML = '<tr><td colspan="5" class="text-center">No keywords found matching your criteria.</td></tr>';
+                    return;
+                }
+                
+                keywordData.forEach((item, index) => {
+                    const row = document.createElement('tr');
+                    
+                    // Determine color based on density
+                    let densityClass = '';
+                    let density = parseFloat(item.density);
+                    
+                    if (density > 3) {
+                        densityClass = 'text-danger'; // Too high
+                    } else if (density > 2) {
+                        densityClass = 'text-warning'; // High
+                    } else if (density >= 1) {
+                        densityClass = 'text-success'; // Optimal
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${item.keyword}</td>
+                        <td>${item.count}</td>
+                        <td class="${densityClass}">${item.density}%</td>
+                        <td>
+                            <div class="progress">
+                                <div class="progress-bar ${density > 3 ? 'bg-danger' : density > 2 ? 'bg-warning' : 'bg-success'}" 
+                                     role="progressbar" 
+                                     style="width: ${Math.min(100, density * 10)}%"
+                                     aria-valuenow="${item.density}" 
+                                     aria-valuemin="0" 
+                                     aria-valuemax="10">
+                                </div>
+                            </div>
+                        </td>
+                    `;
+                    
+                    keywordResults.appendChild(row);
+                });
+            }
+            
+            // Function to update the highlight dropdown options
+            function updateHighlightOptions(keywordData) {
+                // Clear previous options (except the "all" option)
+                while (highlightSelect.options.length > 1) {
+                    highlightSelect.remove(1);
+                }
+                
+                // Add new options
+                keywordData.forEach(item => {
+                    const option = document.createElement('option');
+                    option.value = item.keyword;
+                    option.textContent = `${item.keyword} (${item.count})`;
+                    highlightSelect.appendChild(option);
+                });
+                
+                // Set up event listener
+                highlightSelect.addEventListener('change', function() {
+                    highlightContent(keywordData, this.value);
+                });
+            }
+            
+            // Function to highlight keywords in the content
+            function highlightContent(keywordData, highlightValue) {
+                let htmlContent = originalText;
+                
+                // Escape HTML entities first
+                htmlContent = htmlContent
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+                
+                // Replace newlines with <br> tags
+                htmlContent = htmlContent.replace(/\n/g, '<br>');
+                
+                // Highlight all keywords or specific keyword
+                if (highlightValue === 'all') {
+                    // Sort keywords by length in descending order to avoid partial matches
+                    const sortedKeywords = [...keywordData].sort((a, b) => 
+                        b.keyword.length - a.keyword.length
+                    );
+                    
+                    // Highlight each keyword
+                    sortedKeywords.forEach(item => {
+                        const regex = new RegExp(`\\b${escapeRegExp(item.keyword)}\\b`, 'gi');
+                        htmlContent = htmlContent.replace(regex, match => 
+                            `<span class="keyword-highlight" data-keyword="${item.keyword.toLowerCase()}">${match}</span>`
+                        );
+                    });
+                } else {
+                    // Highlight only the selected keyword
+                    const regex = new RegExp(`\\b${escapeRegExp(highlightValue)}\\b`, 'gi');
+                    htmlContent = htmlContent.replace(regex, match => 
+                        `<span class="keyword-highlight" data-keyword="${highlightValue.toLowerCase()}" style="background-color: #ffeb3b;">${match}</span>`
+                    );
+                }
+                
+                // Update the content
+                highlightedContent.innerHTML = htmlContent;
+            }
+            
+            // Helper function to escape special characters in regex
+            function escapeRegExp(string) {
+                return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            }
+            
+            // Populate related tools
+            populateRelatedTools('keyword-density-checker');
+        });
+    </script>
+</body>
+</html> 

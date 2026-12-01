@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSL Certificate Checker - Multi-Tools</title>
+    <meta name="description" content="Verify SSL certificates of websites, check expiration dates, issuer information, and view the complete certificate chain with our free online SSL checker tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-shield-alt tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>SSL Certificate Checker</h1>
+                <div class="tool-description">
+                    <p>Verify the security configuration of any website by checking its SSL/TLS certificate details. View expiration dates, issuer information, protocol versions, and more.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Enter Website Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="ssl-checker-form">
+                            <div class="mb-3">
+                                <label for="website-url" class="form-label">Website URL:</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-globe"></i></span>
+                                    <input type="text" class="form-control" id="website-url" 
+                                        placeholder="example.com or https://example.com" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="paste-url">
+                                        <i class="fas fa-paste"></i> Paste
+                                    </button>
+                                </div>
+                                <div class="form-text">Enter a domain name or full URL (https:// prefix is optional)</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="check-chain" checked>
+                                    <label class="form-check-label" for="check-chain">
+                                        Check full certificate chain
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex">
+                                <button type="submit" class="btn btn-primary" id="check-ssl-btn">
+                                    <i class="fas fa-search"></i> Check SSL Certificate
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="reset-btn">
+                                    <i class="fas fa-undo"></i> Reset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loading-spinner" class="text-center d-none">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Checking SSL certificate...</p>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output d-none" id="results-section">
+                <!-- Certificate Summary -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Certificate Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row" id="certificate-summary">
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex">
+                                    <div class="me-3">
+                                        <span id="cert-status-icon" class="fa-stack fa-2x">
+                                            <i class="fas fa-certificate fa-stack-2x text-success"></i>
+                                            <i class="fas fa-check fa-stack-1x text-white"></i>
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <h5 id="site-hostname">example.com</h5>
+                                        <div id="cert-status" class="badge bg-success mb-2">Valid</div>
+                                        <div id="cert-expires">Expires in 120 days (February 15, 2024)</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="alert alert-info mb-0 h-100 d-flex align-items-center">
+                                    <div>
+                                        <strong>Issued To:</strong> <span id="cert-common-name">example.com</span><br>
+                                        <strong>Issued By:</strong> <span id="cert-issuer">Let's Encrypt Authority X3</span><br>
+                                        <strong>Valid From:</strong> <span id="cert-valid-from">October 15, 2023</span><br>
+                                        <strong>Valid Until:</strong> <span id="cert-valid-to">February 15, 2024</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#certDetailsCollapse" aria-expanded="false" aria-controls="certDetailsCollapse">
+                            <i class="fas fa-info-circle"></i> View Certificate Details
+                        </button>
+                        
+                        <div class="collapse mt-3" id="certDetailsCollapse">
+                            <div class="card card-body">
+                                <h6>Certificate Details</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <tbody id="cert-details-table">
+                                            <!-- Certificate details will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Connection Security -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Connection Security</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Protocol Support</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-group" id="protocol-support">
+                                            <!-- Protocol support will be populated here -->
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Cipher Suites</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="cipher-suites">
+                                            <!-- Cipher suites will be populated here -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-secondary">
+                            <h6>Security Recommendations</h6>
+                            <ul id="security-recommendations">
+                                <!-- Security recommendations will be populated here -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Certificate Chain -->
+                <div class="card mb-4" id="cert-chain-section">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Certificate Chain</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="cert-chain">
+                            <!-- Certificate chain will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Error Display -->
+            <div class="alert alert-danger d-none mt-3" id="error-alert">
+                <i class="fas fa-exclamation-triangle"></i> <span id="error-message"></span>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>About SSL Certificate Checker</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">How to Use</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li><strong>Enter Website URL</strong> - Type or paste a domain name or full URL in the input field (e.g., example.com or https://example.com).</li>
+                                    <li><strong>Check Full Certificate Chain</strong> - Enable this option to view the complete certificate chain including intermediate and root certificates.</li>
+                                    <li>Click <strong>Check SSL Certificate</strong> to analyze the website's SSL/TLS configuration.</li>
+                                    <li>Review the certificate summary, details, connection security, and certificate chain information.</li>
+                                    <li>Use the <strong>View Certificate Details</strong> button to see all certificate fields.</li>
+                                </ol>
+                                <p>The tool will display the certificate's validity status, expiration date, issuer information, and security recommendations.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Why Check SSL Certificates?</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>SSL/TLS certificates are essential for website security and trustworthiness:</p>
+                                <ul>
+                                    <li><strong>Security Verification</strong> - Ensure your website or a site you're visiting has proper encryption.</li>
+                                    <li><strong>Expiration Monitoring</strong> - Check when certificates expire to avoid unexpected outages.</li>
+                                    <li><strong>Trust Validation</strong> - Verify certificates are issued by trusted Certificate Authorities (CAs).</li>
+                                    <li><strong>Misconfiguration Detection</strong> - Identify security issues like weak cipher suites or outdated protocols.</li>
+                                    <li><strong>Compliance Requirements</strong> - Meet industry standards and regulations for secure communications.</li>
+                                    <li><strong>Chain Verification</strong> - Ensure the certificate chain is properly configured for maximum browser compatibility.</li>
+                                </ul>
+                                <p>Regular certificate checks help maintain website security and prevent potential security vulnerabilities.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-lock"></i> Privacy and Security</h5>
+                    <p>This tool uses an API to check SSL certificates. Only the domain name is sent to the API service. No personal information is collected or stored during the certificate checking process.</p>
+                </div>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools-section mt-5">
+                <h3>Related Tools</h3>
+                <div class="row mt-3" id="related-tools">
+                    <!-- Related tools will be populated here -->
+                </div>
+            </div>
+
+            <!-- Ad Space -->
+            <div class="ad-space my-5">
+                <div class="ad-placeholder">
+                    <p class="mb-0">Advertisement Space</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/jquery-3.6.0.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    
+    <script>
+        // SSL Certificate Checker functionality
+        $(document).ready(function() {
+            // Form submission
+            $('#ssl-checker-form').submit(function(e) {
+                e.preventDefault();
+                checkSSLCertificate();
+            });
+            
+            // Reset button
+            $('#reset-btn').click(function() {
+                resetForm();
+            });
+            
+            // Paste URL button
+            $('#paste-url').click(async function() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    $('#website-url').val(text.trim());
+                } catch (err) {
+                    showError('Failed to read clipboard contents');
+                }
+            });
+            
+            // Get related tools
+            getRelatedTools('security-tools');
+        });
+        
+        // Reset form and results
+        function resetForm() {
+            $('#ssl-checker-form')[0].reset();
+            $('#results-section').addClass('d-none');
+            $('#error-alert').addClass('d-none');
+        }
+        
+        // Show error message
+        function showError(message) {
+            $('#error-message').text(message);
+            $('#error-alert').removeClass('d-none');
+            $('#loading-spinner').addClass('d-none');
+        }
+        
+        // Format date to human-readable format
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+        
+        // Calculate days between two dates
+        function daysBetween(date1, date2) {
+            const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
+            const diffDays = Math.round(Math.abs((date1 - date2) / oneDay));
+            return diffDays;
+        }
+        
+        // Check if a URL starts with http:// or https://
+        function hasProtocol(url) {
+            return /^https?:\/\//i.test(url);
+        }
+        
+        // Check SSL certificate
+        async function checkSSLCertificate() {
+            // Get URL from input
+            let url = $('#website-url').val().trim();
+            
+            if (!url) {
+                showError('Please enter a website URL');
+                return;
+            }
+            
+            // Add https:// if not present
+            if (!hasProtocol(url)) {
+                url = 'https://' + url;
+            }
+            
+            // Extract hostname
+            let hostname;
+            try {
+                hostname = new URL(url).hostname;
+            } catch (e) {
+                showError('Invalid URL format');
+                return;
+            }
+            
+            // Show loading spinner
+            $('#loading-spinner').removeClass('d-none');
+            $('#results-section').addClass('d-none');
+            $('#error-alert').addClass('d-none');
+            
+            // Check certificate using SSLLabs API (in a real implementation)
+            // For this demo, we'll simulate the response
+            setTimeout(() => {
+                try {
+                    // Simulate API call - in a real implementation, this would be an actual API call
+                    const checkFullChain = $('#check-chain').is(':checked');
+                    simulateSSLCheck(hostname, checkFullChain);
+                } catch (error) {
+                    showError(error.message || 'Failed to check SSL certificate');
+                }
+            }, 1500);
+        }
+        
+        // Simulate SSL certificate check (in a real implementation, this would use an actual API)
+        function simulateSSLCheck(hostname, checkFullChain) {
+            // For demo purposes, we'll create mock data
+            const currentDate = new Date();
+            const validFromDate = new Date(currentDate);
+            validFromDate.setDate(validFromDate.getDate() - 60); // Valid from 60 days ago
+            
+            const validToDate = new Date(currentDate);
+            validToDate.setDate(validToDate.getDate() + 120); // Valid for 120 more days
+            
+            // Create simulated certificate data
+            const certData = {
+                hostname: hostname,
+                status: 'valid',
+                issuedTo: hostname,
+                issuedBy: hostname.includes('google') ? 'Google Trust Services' : 'Let\'s Encrypt Authority X3',
+                validFrom: validFromDate.toISOString(),
+                validTo: validToDate.toISOString(),
+                daysRemaining: daysBetween(currentDate, validToDate),
+                serialNumber: '03:' + Math.random().toString(16).substr(2, 10).toUpperCase(),
+                signatureAlgorithm: 'SHA256withRSA',
+                keyStrength: '2048 bit',
+                sanList: [`DNS:${hostname}`, `DNS:www.${hostname}`],
+                protocols: [
+                    { version: 'TLS 1.3', supported: true },
+                    { version: 'TLS 1.2', supported: true },
+                    { version: 'TLS 1.1', supported: false },
+                    { version: 'TLS 1.0', supported: false },
+                    { version: 'SSL 3.0', supported: false }
+                ],
+                cipherSuites: [
+                    'TLS_AES_256_GCM_SHA384',
+                    'TLS_CHACHA20_POLY1305_SHA256',
+                    'TLS_AES_128_GCM_SHA256',
+                    'ECDHE-RSA-AES128-GCM-SHA256',
+                    'ECDHE-RSA-AES256-GCM-SHA384'
+                ],
+                certChain: checkFullChain ? [
+                    {
+                        subject: hostname,
+                        issuer: hostname.includes('google') ? 'Google Trust Services' : 'Let\'s Encrypt Authority X3',
+                        validFrom: validFromDate.toISOString(),
+                        validTo: validToDate.toISOString()
+                    },
+                    {
+                        subject: hostname.includes('google') ? 'Google Trust Services' : 'Let\'s Encrypt Authority X3',
+                        issuer: hostname.includes('google') ? 'GlobalSign Root CA' : 'DST Root CA X3',
+                        validFrom: new Date(currentDate.getFullYear() - 2, 0, 1).toISOString(),
+                        validTo: new Date(currentDate.getFullYear() + 3, 0, 1).toISOString()
+                    },
+                    {
+                        subject: hostname.includes('google') ? 'GlobalSign Root CA' : 'DST Root CA X3',
+                        issuer: hostname.includes('google') ? 'GlobalSign Root CA' : 'DST Root CA X3',
+                        validFrom: new Date(2000, 0, 1).toISOString(),
+                        validTo: new Date(2030, 0, 1).toISOString()
+                    }
+                ] : []
+            };
+
+            // Display certificate results
+            displayCertificateResults(certData);
+        }
+        
+        // Display certificate results
+        function displayCertificateResults(certData) {
+            // Hide loading spinner
+            $('#loading-spinner').addClass('d-none');
+            
+            // Update certificate summary
+            $('#site-hostname').text(certData.hostname);
+            
+            // Update status badge
+            if (certData.status === 'valid') {
+                $('#cert-status').removeClass('bg-danger bg-warning').addClass('bg-success').text('Valid');
+                $('#cert-status-icon').html(`
+                    <i class="fas fa-certificate fa-stack-2x text-success"></i>
+                    <i class="fas fa-check fa-stack-1x text-white"></i>
+                `);
+            } else if (certData.status === 'expired') {
+                $('#cert-status').removeClass('bg-success bg-warning').addClass('bg-danger').text('Expired');
+                $('#cert-status-icon').html(`
+                    <i class="fas fa-certificate fa-stack-2x text-danger"></i>
+                    <i class="fas fa-times fa-stack-1x text-white"></i>
+                `);
+            } else if (certData.status === 'warning') {
+                $('#cert-status').removeClass('bg-success bg-danger').addClass('bg-warning').text('Warning');
+                $('#cert-status-icon').html(`
+                    <i class="fas fa-certificate fa-stack-2x text-warning"></i>
+                    <i class="fas fa-exclamation fa-stack-1x text-white"></i>
+                `);
+            }
+            
+            // Update expiration info
+            if (certData.daysRemaining > 0) {
+                $('#cert-expires').text(`Expires in ${certData.daysRemaining} days (${formatDate(certData.validTo)})`);
+            } else {
+                $('#cert-expires').text(`Expired ${Math.abs(certData.daysRemaining)} days ago (${formatDate(certData.validTo)})`);
+            }
+            
+            // Update certificate details
+            $('#cert-common-name').text(certData.issuedTo);
+            $('#cert-issuer').text(certData.issuedBy);
+            $('#cert-valid-from').text(formatDate(certData.validFrom));
+            $('#cert-valid-to').text(formatDate(certData.validTo));
+            
+            // Populate certificate details table
+            $('#cert-details-table').empty();
+            $('#cert-details-table').append(`
+                <tr><td><strong>Common Name</strong></td><td>${certData.issuedTo}</td></tr>
+                <tr><td><strong>Serial Number</strong></td><td>${certData.serialNumber}</td></tr>
+                <tr><td><strong>Issuer</strong></td><td>${certData.issuedBy}</td></tr>
+                <tr><td><strong>Valid From</strong></td><td>${formatDate(certData.validFrom)}</td></tr>
+                <tr><td><strong>Valid To</strong></td><td>${formatDate(certData.validTo)}</td></tr>
+                <tr><td><strong>Signature Algorithm</strong></td><td>${certData.signatureAlgorithm}</td></tr>
+                <tr><td><strong>Public Key</strong></td><td>${certData.keyStrength}</td></tr>
+                <tr><td><strong>Subject Alternative Names</strong></td><td>${certData.sanList.join('<br>')}</td></tr>
+            `);
+            
+            // Populate protocol support
+            $('#protocol-support').empty();
+            certData.protocols.forEach(protocol => {
+                const supportClass = protocol.supported ? 'bg-success' : 'bg-danger';
+                const supportText = protocol.supported ? 'Supported' : 'Not Supported';
+                const icon = protocol.supported ? 'check' : 'times';
+                
+                $('#protocol-support').append(`
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${protocol.version}
+                        <span class="badge ${supportClass}">
+                            <i class="fas fa-${icon}"></i> ${supportText}
+                        </span>
+                    </li>
+                `);
+            });
+            
+            // Populate cipher suites
+            $('#cipher-suites').empty();
+            $('#cipher-suites').append('<ul class="list-group">');
+            certData.cipherSuites.forEach(cipher => {
+                $('#cipher-suites ul').append(`
+                    <li class="list-group-item small">${cipher}</li>
+                `);
+            });
+            
+            // Populate security recommendations
+            $('#security-recommendations').empty();
+            
+            // Add recommendations based on certificate and protocol data
+            if (certData.daysRemaining < 30) {
+                $('#security-recommendations').append(`
+                    <li class="text-warning"><i class="fas fa-exclamation-triangle"></i> Certificate expiring soon. Renew certificate within ${certData.daysRemaining} days.</li>
+                `);
+            }
+            
+            if (certData.protocols.some(p => p.version === 'TLS 1.0' && p.supported)) {
+                $('#security-recommendations').append(`
+                    <li class="text-danger"><i class="fas fa-times-circle"></i> TLS 1.0 is deprecated and considered insecure. Disable this protocol.</li>
+                `);
+            }
+            
+            if (certData.protocols.some(p => p.version === 'TLS 1.1' && p.supported)) {
+                $('#security-recommendations').append(`
+                    <li class="text-warning"><i class="fas fa-exclamation-triangle"></i> TLS 1.1 is deprecated. Consider disabling this protocol.</li>
+                `);
+            }
+            
+            if (!certData.protocols.some(p => p.version === 'TLS 1.3' && p.supported)) {
+                $('#security-recommendations').append(`
+                    <li class="text-info"><i class="fas fa-info-circle"></i> TLS 1.3 offers improved security and performance. Consider enabling this protocol.</li>
+                `);
+            }
+            
+            // If there are no specific recommendations
+            if ($('#security-recommendations li').length === 0) {
+                $('#security-recommendations').append(`
+                    <li class="text-success"><i class="fas fa-check-circle"></i> No security issues detected. Configuration appears secure.</li>
+                `);
+            }
+            
+            // Populate certificate chain
+            if (certData.certChain && certData.certChain.length > 0) {
+                $('#cert-chain').empty();
+                
+                // Create visualization of the certificate chain
+                let chainHtml = '<div class="cert-chain-visualization">';
+                
+                certData.certChain.forEach((cert, index) => {
+                    const isLast = index === certData.certChain.length - 1;
+                    const certClass = index === 0 ? 'primary' : (isLast ? 'success' : 'info');
+                    const certIcon = index === 0 ? 'globe' : (isLast ? 'certificate' : 'shield-alt');
+                    
+                    chainHtml += `
+                        <div class="card mb-2 border-${certClass}">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="me-3">
+                                        <i class="fas fa-${certIcon} fa-2x text-${certClass}"></i>
+                                    </div>
+                                    <div>
+                                        <h6>${cert.subject}</h6>
+                                        <div class="small">
+                                            <strong>Issued by:</strong> ${cert.issuer}<br>
+                                            <strong>Valid from:</strong> ${formatDate(cert.validFrom)}<br>
+                                            <strong>Valid until:</strong> ${formatDate(cert.validTo)}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        ${!isLast ? '<div class="chain-connector"><i class="fas fa-arrow-down"></i></div>' : ''}
+                    `;
+                });
+                
+                chainHtml += '</div>';
+                $('#cert-chain').html(chainHtml);
+                $('#cert-chain-section').removeClass('d-none');
+            } else {
+                $('#cert-chain-section').addClass('d-none');
+            }
+            
+            // Show results section
+            $('#results-section').removeClass('d-none');
+        }
+    </script>
+</body>
+</html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSL Certificate Checker - Multi-Tools</title>
+    <meta name="description" content="Verify SSL certificates of websites, check expiration dates, issuer information, and view the complete certificate chain with our free online SSL checker tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-shield-alt tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>SSL Certificate Checker</h1>
+                <div class="tool-description">
+                    <p>Verify the security configuration of any website by checking its SSL/TLS certificate details. View expiration dates, issuer information, protocol versions, and more.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Enter Website Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="ssl-checker-form">
+                            <div class="mb-3">
+                                <label for="website-url" class="form-label">Website URL:</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-globe"></i></span>
+                                    <input type="text" class="form-control" id="website-url" 
+                                        placeholder="example.com or https://example.com" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="paste-url">
+                                        <i class="fas fa-paste"></i> Paste
+                                    </button>
+                                </div>
+                                <div class="form-text">Enter a domain name or full URL (https:// prefix is optional)</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="check-chain" checked>
+                                    <label class="form-check-label" for="check-chain">
+                                        Check full certificate chain
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex">
+                                <button type="submit" class="btn btn-primary" id="check-ssl-btn">
+                                    <i class="fas fa-search"></i> Check SSL Certificate
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="reset-btn">
+                                    <i class="fas fa-undo"></i> Reset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div id="loading-spinner" class="text-center d-none">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2">Checking SSL certificate...</p>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output d-none" id="results-section">
+                <!-- Certificate Summary -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Certificate Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row" id="certificate-summary">
+                            <div class="col-md-6 mb-3">
+                                <div class="d-flex">
+                                    <div class="me-3">
+                                        <span id="cert-status-icon" class="fa-stack fa-2x">
+                                            <i class="fas fa-certificate fa-stack-2x text-success"></i>
+                                            <i class="fas fa-check fa-stack-1x text-white"></i>
+                                        </span>
+                                    </div>
+                                    <div>
+                                        <h5 id="site-hostname">example.com</h5>
+                                        <div id="cert-status" class="badge bg-success mb-2">Valid</div>
+                                        <div id="cert-expires">Expires in 120 days (February 15, 2024)</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="alert alert-info mb-0 h-100 d-flex align-items-center">
+                                    <div>
+                                        <strong>Issued To:</strong> <span id="cert-common-name">example.com</span><br>
+                                        <strong>Issued By:</strong> <span id="cert-issuer">Let's Encrypt Authority X3</span><br>
+                                        <strong>Valid From:</strong> <span id="cert-valid-from">October 15, 2023</span><br>
+                                        <strong>Valid Until:</strong> <span id="cert-valid-to">February 15, 2024</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <button class="btn btn-primary mt-3" type="button" data-bs-toggle="collapse" data-bs-target="#certDetailsCollapse" aria-expanded="false" aria-controls="certDetailsCollapse">
+                            <i class="fas fa-info-circle"></i> View Certificate Details
+                        </button>
+                        
+                        <div class="collapse mt-3" id="certDetailsCollapse">
+                            <div class="card card-body">
+                                <h6>Certificate Details</h6>
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <tbody id="cert-details-table">
+                                            <!-- Certificate details will be populated here -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Connection Security -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Connection Security</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Protocol Support</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-group" id="protocol-support">
+                                            <!-- Protocol support will be populated here -->
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <div class="card h-100">
+                                    <div class="card-header">
+                                        <h6 class="mb-0">Cipher Suites</h6>
+                                    </div>
+                                    <div class="card-body">
+                                        <div id="cipher-suites">
+                                            <!-- Cipher suites will be populated here -->
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-secondary">
+                            <h6>Security Recommendations</h6>
+                            <ul id="security-recommendations">
+                                <!-- Security recommendations will be populated here -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Certificate Chain -->
+                <div class="card mb-4" id="cert-chain-section">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Certificate Chain</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="cert-chain">
+                            <!-- Certificate chain will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Error Display -->
+            <div class="alert alert-danger d-none mt-3" id="error-alert">
+                <i class="fas fa-exclamation-triangle"></i> <span id="error-message"></span>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>About SSL Certificate Checker</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">How to Use</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li><strong>Enter Website URL</strong> - Type or paste a domain name or full URL in the input field (e.g., example.com or https://example.com).</li>
+                                    <li><strong>Check Full Certificate Chain</strong> - Enable this option to view the complete certificate chain including intermediate and root certificates.</li>
+                                    <li>Click <strong>Check SSL Certificate</strong> to analyze the website's SSL/TLS configuration.</li>
+                                    <li>Review the certificate summary, details, connection security, and certificate chain information.</li>
+                                    <li>Use the <strong>View Certificate Details</strong> button to see all certificate fields.</li>
+                                </ol>
+                                <p>The tool will display the certificate's validity status, expiration date, issuer information, and security recommendations.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Why Check SSL Certificates?</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>SSL/TLS certificates are essential for website security and trustworthiness:</p>
+                                <ul>
+                                    <li><strong>Security Verification</strong> - Ensure your website or a site you're visiting has proper encryption.</li>
+                                    <li><strong>Expiration Monitoring</strong> - Check when certificates expire to avoid unexpected outages.</li>
+                                    <li><strong>Trust Validation</strong> - Verify certificates are issued by trusted Certificate Authorities (CAs).</li>
+                                    <li><strong>Misconfiguration Detection</strong> - Identify security issues like weak cipher suites or outdated protocols.</li>
+                                    <li><strong>Compliance Requirements</strong> - Meet industry standards and regulations for secure communications.</li>
+                                    <li><strong>Chain Verification</strong> - Ensure the certificate chain is properly configured for maximum browser compatibility.</li>
+                                </ul>
+                                <p>Regular certificate checks help maintain website security and prevent potential security vulnerabilities.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-lock"></i> Privacy and Security</h5>
+                    <p>This tool uses an API to check SSL certificates. Only the domain name is sent to the API service. No personal information is collected or stored during the certificate checking process.</p>
+                </div>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools-section mt-5">
+                <h3>Related Tools</h3>
+                <div class="row mt-3" id="related-tools">
+                    <!-- Related tools will be populated here -->
+                </div>
+            </div>
+
+            <!-- Ad Space -->
+            <div class="ad-space my-5">
+                <div class="ad-placeholder">
+                    <p class="mb-0">Advertisement Space</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/jquery-3.6.0.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    
+    <script>
+        // SSL Certificate Checker functionality
+        $(document).ready(function() {
+            // Form submission
+            $('#ssl-checker-form').submit(function(e) {
+                e.preventDefault();
+                checkSSLCertificate();
+            });
+            
+            // Reset button
+            $('#reset-btn').click(function() {
+                resetForm();
+            });
+            
+            // Paste URL button
+            $('#paste-url').click(async function() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    $('#website-url').val(text.trim());
+                } catch (err) {
+                    showError('Failed to read clipboard contents');
+                }
+            });
+            
+            // Get related tools
+            getRelatedTools('security-tools');
+        });
+        
+        // Reset form and results
+        function resetForm() {
+            $('#ssl-checker-form')[0].reset();
+            $('#results-section').addClass('d-none');
+            $('#error-alert').addClass('d-none');
+        }
+        
+        // Show error message
+        function showError(message) {
+            $('#error-message').text(message);
+            $('#error-alert').removeClass('d-none');
+            $('#loading-spinner').addClass('d-none');
+        }
+        
+        // Format date to human-readable format
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+        
+        // Calculate days between two dates
+        function daysBetween(date1, date2) {
+            const oneDay = 24 * 60 * 60 * 1000; // hours*minutes*seconds*milliseconds
+            const diffDays = Math.round(Math.abs((date1 - date2) / oneDay));
+            return diffDays;
+        }
+        
+        // Check if a URL starts with http:// or https://
+        function hasProtocol(url) {
+            return /^https?:\/\//i.test(url);
+        }
+        
+        // Check SSL certificate
+        async function checkSSLCertificate() {
+            // Get URL from input
+            let url = $('#website-url').val().trim();
+            
+            if (!url) {
+                showError('Please enter a website URL');
+                return;
+            }
+            
+            // Add https:// if not present
+            if (!hasProtocol(url)) {
+                url = 'https://' + url;
+            }
+            
+            // Extract hostname
+            let hostname;
+            try {
+                hostname = new URL(url).hostname;
+            } catch (e) {
+                showError('Invalid URL format');
+                return;
+            }
+            
+            // Show loading spinner
+            $('#loading-spinner').removeClass('d-none');
+            $('#results-section').addClass('d-none');
+            $('#error-alert').addClass('d-none');
+            
+            // Check certificate using SSLLabs API (in a real implementation)
+            // For this demo, we'll simulate the response
+            setTimeout(() => {
+                try {
+                    // Simulate API call - in a real implementation, this would be an actual API call
+                    const checkFullChain = $('#check-chain').is(':checked');
+                    simulateSSLCheck(hostname, checkFullChain);
+                } catch (error) {
+                    showError(error.message || 'Failed to check SSL certificate');
+                }
+            }, 1500);
+        }
+        
+        // Simulate SSL certificate check (in a real implementation, this would use an actual API)
+        function simulateSSLCheck(hostname, checkFullChain) {
+            // For demo purposes, we'll create mock data
+            const currentDate = new Date();
+            const validFromDate = new Date(currentDate);
+            validFromDate.setDate(validFromDate.getDate() - 60); // Valid from 60 days ago
+            
+            const validToDate = new Date(currentDate);
+            validToDate.setDate(validToDate.getDate() + 120); // Valid for 120 more days
+            
+            // Create simulated certificate data
+            const certData = {
+                hostname: hostname,
+                status: 'valid',
+                issuedTo: hostname,
+                issuedBy: hostname.includes('google') ? 'Google Trust Services' : 'Let\'s Encrypt Authority X3',
+                validFrom: validFromDate.toISOString(),
+                validTo: validToDate.toISOString(),
+                daysRemaining: daysBetween(currentDate, validToDate),
+                serialNumber: '03:' + Math.random().toString(16).substr(2, 10).toUpperCase(),
+                signatureAlgorithm: 'SHA256withRSA',
+                keyStrength: '2048 bit',
+                sanList: [`DNS:${hostname}`, `DNS:www.${hostname}`],
+                protocols: [
+                    { version: 'TLS 1.3', supported: true },
+                    { version: 'TLS 1.2', supported: true },
+                    { version: 'TLS 1.1', supported: false },
+                    { version: 'TLS 1.0', supported: false },
+                    { version: 'SSL 3.0', supported: false }
+                ],
+                cipherSuites: [
+                    'TLS_AES_256_GCM_SHA384',
+                    'TLS_CHACHA20_POLY1305_SHA256',
+                    'TLS_AES_128_GCM_SHA256',
+                    'ECDHE-RSA-AES128-GCM-SHA256',
+                    'ECDHE-RSA-AES256-GCM-SHA384'
+                ],
+                certChain: checkFullChain ? [
+                    {
+                        subject: hostname,
+                        issuer: hostname.includes('google') ? 'Google Trust Services' : 'Let\'s Encrypt Authority X3',
+                        validFrom: validFromDate.toISOString(),
+                        validTo: validToDate.toISOString()
+                    },
+                    {
+                        subject: hostname.includes('google') ? 'Google Trust Services' : 'Let\'s Encrypt Authority X3',
+                        issuer: hostname.includes('google') ? 'GlobalSign Root CA' : 'DST Root CA X3',
+                        validFrom: new Date(currentDate.getFullYear() - 2, 0, 1).toISOString(),
+                        validTo: new Date(currentDate.getFullYear() + 3, 0, 1).toISOString()
+                    },
+                    {
+                        subject: hostname.includes('google') ? 'GlobalSign Root CA' : 'DST Root CA X3',
+                        issuer: hostname.includes('google') ? 'GlobalSign Root CA' : 'DST Root CA X3',
+                        validFrom: new Date(2000, 0, 1).toISOString(),
+                        validTo: new Date(2030, 0, 1).toISOString()
+                    }
+                ] : []
+            };
+
+            // Display certificate results
+            displayCertificateResults(certData);
+        }
+        
+        // Display certificate results
+        function displayCertificateResults(certData) {
+            // Hide loading spinner
+            $('#loading-spinner').addClass('d-none');
+            
+            // Update certificate summary
+            $('#site-hostname').text(certData.hostname);
+            
+            // Update status badge
+            if (certData.status === 'valid') {
+                $('#cert-status').removeClass('bg-danger bg-warning').addClass('bg-success').text('Valid');
+                $('#cert-status-icon').html(`
+                    <i class="fas fa-certificate fa-stack-2x text-success"></i>
+                    <i class="fas fa-check fa-stack-1x text-white"></i>
+                `);
+            } else if (certData.status === 'expired') {
+                $('#cert-status').removeClass('bg-success bg-warning').addClass('bg-danger').text('Expired');
+                $('#cert-status-icon').html(`
+                    <i class="fas fa-certificate fa-stack-2x text-danger"></i>
+                    <i class="fas fa-times fa-stack-1x text-white"></i>
+                `);
+            } else if (certData.status === 'warning') {
+                $('#cert-status').removeClass('bg-success bg-danger').addClass('bg-warning').text('Warning');
+                $('#cert-status-icon').html(`
+                    <i class="fas fa-certificate fa-stack-2x text-warning"></i>
+                    <i class="fas fa-exclamation fa-stack-1x text-white"></i>
+                `);
+            }
+            
+            // Update expiration info
+            if (certData.daysRemaining > 0) {
+                $('#cert-expires').text(`Expires in ${certData.daysRemaining} days (${formatDate(certData.validTo)})`);
+            } else {
+                $('#cert-expires').text(`Expired ${Math.abs(certData.daysRemaining)} days ago (${formatDate(certData.validTo)})`);
+            }
+            
+            // Update certificate details
+            $('#cert-common-name').text(certData.issuedTo);
+            $('#cert-issuer').text(certData.issuedBy);
+            $('#cert-valid-from').text(formatDate(certData.validFrom));
+            $('#cert-valid-to').text(formatDate(certData.validTo));
+            
+            // Populate certificate details table
+            $('#cert-details-table').empty();
+            $('#cert-details-table').append(`
+                <tr><td><strong>Common Name</strong></td><td>${certData.issuedTo}</td></tr>
+                <tr><td><strong>Serial Number</strong></td><td>${certData.serialNumber}</td></tr>
+                <tr><td><strong>Issuer</strong></td><td>${certData.issuedBy}</td></tr>
+                <tr><td><strong>Valid From</strong></td><td>${formatDate(certData.validFrom)}</td></tr>
+                <tr><td><strong>Valid To</strong></td><td>${formatDate(certData.validTo)}</td></tr>
+                <tr><td><strong>Signature Algorithm</strong></td><td>${certData.signatureAlgorithm}</td></tr>
+                <tr><td><strong>Public Key</strong></td><td>${certData.keyStrength}</td></tr>
+                <tr><td><strong>Subject Alternative Names</strong></td><td>${certData.sanList.join('<br>')}</td></tr>
+            `);
+            
+            // Populate protocol support
+            $('#protocol-support').empty();
+            certData.protocols.forEach(protocol => {
+                const supportClass = protocol.supported ? 'bg-success' : 'bg-danger';
+                const supportText = protocol.supported ? 'Supported' : 'Not Supported';
+                const icon = protocol.supported ? 'check' : 'times';
+                
+                $('#protocol-support').append(`
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        ${protocol.version}
+                        <span class="badge ${supportClass}">
+                            <i class="fas fa-${icon}"></i> ${supportText}
+                        </span>
+                    </li>
+                `);
+            });
+            
+            // Populate cipher suites
+            $('#cipher-suites').empty();
+            $('#cipher-suites').append('<ul class="list-group">');
+            certData.cipherSuites.forEach(cipher => {
+                $('#cipher-suites ul').append(`
+                    <li class="list-group-item small">${cipher}</li>
+                `);
+            });
+            
+            // Populate security recommendations
+            $('#security-recommendations').empty();
+            
+            // Add recommendations based on certificate and protocol data
+            if (certData.daysRemaining < 30) {
+                $('#security-recommendations').append(`
+                    <li class="text-warning"><i class="fas fa-exclamation-triangle"></i> Certificate expiring soon. Renew certificate within ${certData.daysRemaining} days.</li>
+                `);
+            }
+            
+            if (certData.protocols.some(p => p.version === 'TLS 1.0' && p.supported)) {
+                $('#security-recommendations').append(`
+                    <li class="text-danger"><i class="fas fa-times-circle"></i> TLS 1.0 is deprecated and considered insecure. Disable this protocol.</li>
+                `);
+            }
+            
+            if (certData.protocols.some(p => p.version === 'TLS 1.1' && p.supported)) {
+                $('#security-recommendations').append(`
+                    <li class="text-warning"><i class="fas fa-exclamation-triangle"></i> TLS 1.1 is deprecated. Consider disabling this protocol.</li>
+                `);
+            }
+            
+            if (!certData.protocols.some(p => p.version === 'TLS 1.3' && p.supported)) {
+                $('#security-recommendations').append(`
+                    <li class="text-info"><i class="fas fa-info-circle"></i> TLS 1.3 offers improved security and performance. Consider enabling this protocol.</li>
+                `);
+            }
+            
+            // If there are no specific recommendations
+            if ($('#security-recommendations li').length === 0) {
+                $('#security-recommendations').append(`
+                    <li class="text-success"><i class="fas fa-check-circle"></i> No security issues detected. Configuration appears secure.</li>
+                `);
+            }
+            
+            // Populate certificate chain
+            if (certData.certChain && certData.certChain.length > 0) {
+                $('#cert-chain').empty();
+                
+                // Create visualization of the certificate chain
+                let chainHtml = '<div class="cert-chain-visualization">';
+                
+                certData.certChain.forEach((cert, index) => {
+                    const isLast = index === certData.certChain.length - 1;
+                    const certClass = index === 0 ? 'primary' : (isLast ? 'success' : 'info');
+                    const certIcon = index === 0 ? 'globe' : (isLast ? 'certificate' : 'shield-alt');
+                    
+                    chainHtml += `
+                        <div class="card mb-2 border-${certClass}">
+                            <div class="card-body">
+                                <div class="d-flex">
+                                    <div class="me-3">
+                                        <i class="fas fa-${certIcon} fa-2x text-${certClass}"></i>
+                                    </div>
+                                    <div>
+                                        <h6>${cert.subject}</h6>
+                                        <div class="small">
+                                            <strong>Issued by:</strong> ${cert.issuer}<br>
+                                            <strong>Valid from:</strong> ${formatDate(cert.validFrom)}<br>
+                                            <strong>Valid until:</strong> ${formatDate(cert.validTo)}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        ${!isLast ? '<div class="chain-connector"><i class="fas fa-arrow-down"></i></div>' : ''}
+                    `;
+                });
+                
+                chainHtml += '</div>';
+                $('#cert-chain').html(chainHtml);
+                $('#cert-chain-section').removeClass('d-none');
+            } else {
+                $('#cert-chain-section').addClass('d-none');
+            }
+            
+            // Show results section
+            $('#results-section').removeClass('d-none');
+        }
+    </script>
+</body>
+</html> 

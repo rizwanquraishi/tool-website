@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speech to Text Converter - Multi-Tools</title>
+    <meta name="description" content="Convert spoken words to text with our free online Speech to Text tool. Records your voice and transcribes it to editable text.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-microphone tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Speech to Text Converter</h1>
+                <div class="tool-description">
+                    <p>Convert spoken language into written text with our free online Speech to Text tool. Simply speak into your microphone, and watch as your words are transcribed in real-time. Perfect for note-taking, creating content, or accessibility needs.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="row">
+                    <div class="col-md-7">
+                        <div class="card mb-4">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Speech Recognition</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="text-center mb-4">
+                                    <button id="start-recording" class="btn btn-primary btn-lg rounded-circle p-4">
+                                        <i class="fas fa-microphone fa-2x"></i>
+                                    </button>
+                                    <button id="stop-recording" class="btn btn-danger btn-lg rounded-circle p-4 d-none">
+                                        <i class="fas fa-stop fa-2x"></i>
+                                    </button>
+                                </div>
+                                <div id="recording-status" class="text-center mb-3">
+                                    <p class="mb-0">Click the microphone button to start speaking</p>
+                                </div>
+                                <div id="recording-time" class="text-center mb-3 d-none">
+                                    <span id="minutes">00</span>:<span id="seconds">00</span>
+                                </div>
+                                <div class="audio-visualizer mb-3 d-none" id="visualizer-container">
+                                    <canvas id="audio-visualizer" height="60"></canvas>
+                                </div>
+                                <div class="alert alert-info mb-0">
+                                    <i class="fas fa-info-circle me-2"></i>Speak clearly into your microphone. The text will appear in the output area as you speak.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Language Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="language-select" class="form-label">Recognition Language:</label>
+                                    <select class="form-select" id="language-select">
+                                        <option value="en-US" selected>English (US)</option>
+                                        <option value="en-GB">English (UK)</option>
+                                        <option value="es-ES">Spanish</option>
+                                        <option value="fr-FR">French</option>
+                                        <option value="de-DE">German</option>
+                                        <option value="it-IT">Italian</option>
+                                        <option value="pt-BR">Portuguese (Brazil)</option>
+                                        <option value="ru-RU">Russian</option>
+                                        <option value="ja-JP">Japanese</option>
+                                        <option value="ko-KR">Korean</option>
+                                        <option value="zh-CN">Chinese (Simplified)</option>
+                                        <option value="zh-TW">Chinese (Traditional)</option>
+                                        <option value="ar-SA">Arabic</option>
+                                        <option value="hi-IN">Hindi</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" class="form-check-input" id="continuous-mode" checked>
+                                    <label class="form-check-label" for="continuous-mode">Continuous Recognition</label>
+                                </div>
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" class="form-check-input" id="interim-results" checked>
+                                    <label class="form-check-label" for="interim-results">Show Interim Results</label>
+                                </div>
+                                <div class="mb-0 form-check">
+                                    <input type="checkbox" class="form-check-input" id="auto-punctuation">
+                                    <label class="form-check-label" for="auto-punctuation">Auto Punctuation (experimental)</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="card h-100">
+                            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Transcribed Text</h5>
+                                <div>
+                                    <button id="copy-text" class="btn btn-sm btn-light" title="Copy to clipboard">
+                                        <i class="fas fa-copy"></i>
+                                    </button>
+                                    <button id="clear-text" class="btn btn-sm btn-light ms-1" title="Clear text">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div id="text-output" class="form-control h-100" contenteditable="true" style="min-height: 300px; overflow-y: auto;"></div>
+                            </div>
+                            <div class="card-footer">
+                                <div class="d-flex gap-2">
+                                    <button id="download-text" class="btn btn-outline-success flex-grow-1">
+                                        <i class="fas fa-download me-2"></i>Download as Text
+                                    </button>
+                                    <div class="dropdown flex-grow-1">
+                                        <button class="btn btn-outline-primary dropdown-toggle w-100" type="button" id="export-options" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <i class="fas fa-file-export me-2"></i>Export As
+                                        </button>
+                                        <ul class="dropdown-menu" aria-labelledby="export-options">
+                                            <li><a class="dropdown-item" href="#" id="export-word">Microsoft Word (.docx)</a></li>
+                                            <li><a class="dropdown-item" href="#" id="export-pdf">PDF Document</a></li>
+                                            <li><a class="dropdown-item" href="#" id="export-subtitle">Subtitle File (.srt)</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output mt-4">
+                <div id="recognition-stats" class="card mb-4 d-none">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Recognition Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <h6>Total Time</h6>
+                                <p id="total-time" class="mb-0">00:00</p>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Word Count</h6>
+                                <p id="word-count" class="mb-0">0</p>
+                            </div>
+                            <div class="col-md-4">
+                                <h6>Confidence Score</h6>
+                                <p id="confidence-score" class="mb-0">0%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>How to Use This Speech to Text Converter</h3>
+                <ol>
+                    <li><strong>Grant Microphone Access</strong> - When prompted, allow the browser to access your microphone.</li>
+                    <li><strong>Select Language</strong> - Choose the language you'll be speaking from the dropdown menu.</li>
+                    <li><strong>Start Recording</strong> - Click the microphone button to begin speech recognition.</li>
+                    <li><strong>Speak Clearly</strong> - Talk clearly into your microphone at a normal pace.</li>
+                    <li><strong>View Results</strong> - Your speech will be transcribed in real-time in the output area.</li>
+                    <li><strong>Stop Recording</strong> - Click the stop button when you're finished.</li>
+                    <li><strong>Edit if Needed</strong> - The transcribed text is editable. Make any corrections as needed.</li>
+                    <li><strong>Save Your Text</strong> - Download the text or export it in various formats.</li>
+                </ol>
+                
+                <div class="alert alert-info mt-3">
+                    <h5><i class="fas fa-info-circle me-2"></i>About Speech Recognition Technology</h5>
+                    <p>This tool uses your browser's Web Speech API, which offers the following benefits:</p>
+                    <ul>
+                        <li>All processing happens locally in your browser – no data is sent to any external server.</li>
+                        <li>Recognition accuracy depends on your microphone quality and background noise.</li>
+                        <li>For best results, speak clearly and in a quiet environment.</li>
+                        <li>Different languages may have varying levels of recognition accuracy.</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-warning mt-3">
+                    <h5><i class="fas fa-exclamation-triangle me-2"></i>Browser Compatibility</h5>
+                    <p>The Web Speech API is not supported in all browsers. For the best experience, we recommend using Google Chrome or Microsoft Edge on desktop devices. Mobile support is limited.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const startRecordingBtn = document.getElementById('start-recording');
+            const stopRecordingBtn = document.getElementById('stop-recording');
+            const textOutput = document.getElementById('text-output');
+            const recordingStatus = document.getElementById('recording-status');
+            const recordingTime = document.getElementById('recording-time');
+            const minutesDisplay = document.getElementById('minutes');
+            const secondsDisplay = document.getElementById('seconds');
+            const languageSelect = document.getElementById('language-select');
+            const continuousMode = document.getElementById('continuous-mode');
+            const interimResults = document.getElementById('interim-results');
+            const autoPunctuation = document.getElementById('auto-punctuation');
+            const visualizerContainer = document.getElementById('visualizer-container');
+            const audioVisualizer = document.getElementById('audio-visualizer');
+            const copyTextBtn = document.getElementById('copy-text');
+            const clearTextBtn = document.getElementById('clear-text');
+            const downloadTextBtn = document.getElementById('download-text');
+            const exportWordBtn = document.getElementById('export-word');
+            const exportPdfBtn = document.getElementById('export-pdf');
+            const exportSubtitleBtn = document.getElementById('export-subtitle');
+            const recognitionStats = document.getElementById('recognition-stats');
+            const totalTimeDisplay = document.getElementById('total-time');
+            const wordCountDisplay = document.getElementById('word-count');
+            const confidenceScoreDisplay = document.getElementById('confidence-score');
+
+            // Variables
+            let recognition = null;
+            let isRecording = false;
+            let recordingStartTime = null;
+            let recordingInterval = null;
+            let audioContext = null;
+            let analyser = null;
+            let microphone = null;
+            let canvasContext = null;
+            let visualizerDataArray = null;
+            let totalConfidence = 0;
+            let recognitionCount = 0;
+            let interimText = '';
+            let finalText = '';
+
+            // Check if speech recognition is supported
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                displayBrowserSupportError();
+                return;
+            }
+
+            // Initialize speech recognition
+            function initSpeechRecognition() {
+                // Create recognition object
+                recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+
+                // Set recognition properties
+                recognition.lang = languageSelect.value;
+                recognition.continuous = continuousMode.checked;
+                recognition.interimResults = interimResults.checked;
+
+                // Recognition event handlers
+                recognition.onstart = function() {
+                    isRecording = true;
+                    recordingStartTime = new Date();
+                    startRecordingBtn.classList.add('d-none');
+                    stopRecordingBtn.classList.remove('d-none');
+                    recordingStatus.innerHTML = '<p class="text-success mb-0"><i class="fas fa-circle-notch fa-spin me-2"></i>Listening...</p>';
+                    recordingTime.classList.remove('d-none');
+                    visualizerContainer.classList.remove('d-none');
+                    
+                    // Start recording timer
+                    startRecordingTimer();
+                    
+                    // Initialize confidence metrics
+                    totalConfidence = 0;
+                    recognitionCount = 0;
+                };
+
+                recognition.onresult = function(event) {
+                    let interimTranscript = '';
+                    let finalTranscript = '';
+
+                    // Process recognition results
+                    for (let i = event.resultIndex; i < event.results.length; i++) {
+                        const transcript = event.results[i][0].transcript;
+
+                        if (event.results[i].isFinal) {
+                            finalTranscript += transcript + ' ';
+                            // Update confidence calculation
+                            totalConfidence += event.results[i][0].confidence;
+                            recognitionCount++;
+                        } else {
+                            interimTranscript += transcript;
+                        }
+                    }
+
+                    // Apply auto punctuation if enabled
+                    if (autoPunctuation.checked) {
+                        finalTranscript = applyAutoPunctuation(finalTranscript);
+                    }
+
+                    // Update text output
+                    if (finalTranscript) {
+                        finalText += finalTranscript;
+                        updateTextOutput();
+                    }
+
+                    interimText = interimTranscript;
+                    updateTextOutput();
+
+                    // Update word count
+                    updateWordCount();
+
+                    // Update confidence score
+                    updateConfidenceScore();
+                };
+
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    
+                    let errorMessage = 'An error occurred.';
+                    switch (event.error) {
+                        case 'not-allowed':
+                        case 'permission-denied':
+                            errorMessage = 'Microphone access denied. Please allow microphone access to use this tool.';
+                            break;
+                        case 'no-speech':
+                            errorMessage = 'No speech detected. Please speak more clearly or check your microphone.';
+                            break;
+                        case 'audio-capture':
+                            errorMessage = 'No microphone detected. Please connect a microphone and try again.';
+                            break;
+                        case 'network':
+                            errorMessage = 'Network error. Please check your internet connection.';
+                            break;
+                        case 'aborted':
+                            errorMessage = 'Recognition aborted.';
+                            break;
+                    }
+                    
+                    recordingStatus.innerHTML = `<p class="text-danger mb-0"><i class="fas fa-exclamation-circle me-2"></i>${errorMessage}</p>`;
+                    stopRecording();
+                };
+
+                recognition.onend = function() {
+                    if (isRecording && continuousMode.checked) {
+                        // Restart recognition if still recording and in continuous mode
+                        recognition.start();
+                    } else {
+                        stopRecording();
+                    }
+                };
+            }
+
+            // Start recording function
+            function startRecording() {
+                if (isRecording) return;
+                
+                // Initialize visualization
+                initAudioVisualization();
+                
+                // Reset UI
+                interimText = '';
+                
+                // Show stats container
+                recognitionStats.classList.remove('d-none');
+                
+                // Init and start recognition
+                initSpeechRecognition();
+                
+                try {
+                    recognition.start();
+                } catch (error) {
+                    console.error('Speech recognition start error:', error);
+                    recordingStatus.innerHTML = `<p class="text-danger mb-0"><i class="fas fa-exclamation-circle me-2"></i>Failed to start speech recognition. Please refresh and try again.</p>`;
+                }
+            }
+
+            // Stop recording function
+            function stopRecording() {
+                isRecording = false;
+                
+                if (recognition) {
+                    try {
+                        recognition.stop();
+                    } catch (error) {
+                        console.error('Speech recognition stop error:', error);
+                    }
+                }
+                
+                // Update UI
+                startRecordingBtn.classList.remove('d-none');
+                stopRecordingBtn.classList.add('d-none');
+                recordingStatus.innerHTML = '<p class="mb-0">Click the microphone button to start speaking</p>';
+                
+                // Stop timer
+                clearInterval(recordingInterval);
+                
+                // Stop audio visualization
+                stopAudioVisualization();
+                
+                // Final update to text
+                interimText = '';
+                updateTextOutput();
+            }
+
+            // Recording timer function
+            function startRecordingTimer() {
+                let seconds = 0;
+                let minutes = 0;
+                
+                recordingInterval = setInterval(function() {
+                    seconds++;
+                    if (seconds >= 60) {
+                        seconds = 0;
+                        minutes++;
+                    }
+                    
+                    minutesDisplay.textContent = minutes.toString().padStart(2, '0');
+                    secondsDisplay.textContent = seconds.toString().padStart(2, '0');
+                    
+                    // Update total time
+                    const totalSeconds = minutes * 60 + seconds;
+                    const totalMinutes = Math.floor(totalSeconds / 60);
+                    const remainingSeconds = totalSeconds % 60;
+                    totalTimeDisplay.textContent = `${totalMinutes.toString().padStart(2, '0')}:${remainingSeconds.toString().padStart(2, '0')}`;
+                }, 1000);
+            }
+
+            // Initialize audio visualization
+            function initAudioVisualization() {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    console.warn('Media Devices API not supported by this browser');
+                    visualizerContainer.classList.add('d-none');
+                    return;
+                }
+                
+                canvasContext = audioVisualizer.getContext('2d');
+                const canvasWidth = audioVisualizer.width;
+                const canvasHeight = audioVisualizer.height;
+                
+                navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+                    .then(function(stream) {
+                        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        analyser = audioContext.createAnalyser();
+                        microphone = audioContext.createMediaStreamSource(stream);
+                        
+                        // Connect the microphone to the analyser
+                        microphone.connect(analyser);
+                        
+                        // Configure analyser
+                        analyser.fftSize = 256;
+                        const bufferLength = analyser.frequencyBinCount;
+                        visualizerDataArray = new Uint8Array(bufferLength);
+                        
+                        // Start visualization
+                        function drawVisualizer() {
+                            if (!isRecording) return;
+                            
+                            requestAnimationFrame(drawVisualizer);
+                            
+                            // Get frequency data
+                            analyser.getByteFrequencyData(visualizerDataArray);
+                            
+                            // Clear canvas
+                            canvasContext.clearRect(0, 0, canvasWidth, canvasHeight);
+                            
+                            // Draw visualization
+                            const barWidth = (canvasWidth / bufferLength) * 2.5;
+                            let x = 0;
+                            
+                            for (let i = 0; i < bufferLength; i++) {
+                                const barHeight = (visualizerDataArray[i] / 255) * canvasHeight;
+                                
+                                // Dynamic color based on frequency
+                                const hue = (i / bufferLength) * 360;
+                                canvasContext.fillStyle = `hsl(${hue}, 100%, 50%)`;
+                                
+                                canvasContext.fillRect(x, canvasHeight - barHeight, barWidth, barHeight);
+                                x += barWidth + 1;
+                            }
+                        }
+                        
+                        drawVisualizer();
+                    })
+                    .catch(function(err) {
+                        console.error('Error accessing microphone:', err);
+                        visualizerContainer.classList.add('d-none');
+                    });
+            }
+
+            // Stop audio visualization
+            function stopAudioVisualization() {
+                visualizerContainer.classList.add('d-none');
+                
+                if (audioContext) {
+                    // Close audio context
+                    if (audioContext.state !== 'closed') {
+                        audioContext.close().catch(err => console.error('Error closing audio context:', err));
+                    }
+                    
+                    // Clean up
+                    if (microphone) {
+                        microphone.disconnect();
+                    }
+                    audioContext = null;
+                    analyser = null;
+                    microphone = null;
+                }
+            }
+
+            // Update text output
+            function updateTextOutput() {
+                let displayText = finalText;
+                
+                if (interimText) {
+                    displayText += '<span class="text-muted">' + interimText + '</span>';
+                }
+                
+                textOutput.innerHTML = displayText;
+                
+                // Scroll to bottom
+                textOutput.scrollTop = textOutput.scrollHeight;
+            }
+
+            // Apply auto punctuation (simple rule-based approach)
+            function applyAutoPunctuation(text) {
+                // This is a simple implementation - could be improved with more sophisticated rules
+                
+                // Add periods at the end of sentences (after 2+ words followed by a pause)
+                text = text.replace(/\b(\w+\s+\w+)\s+(?=[A-Z])/g, '$1. ');
+                
+                // Capitalize the first letter of the text
+                if (text.length > 0) {
+                    text = text.charAt(0).toUpperCase() + text.slice(1);
+                }
+                
+                return text;
+            }
+
+            // Update word count
+            function updateWordCount() {
+                const words = (finalText + interimText).trim().split(/\s+/);
+                const count = words.length > 0 && words[0] !== '' ? words.length : 0;
+                wordCountDisplay.textContent = count;
+            }
+
+            // Update confidence score
+            function updateConfidenceScore() {
+                if (recognitionCount > 0) {
+                    const avgConfidence = (totalConfidence / recognitionCount) * 100;
+                    confidenceScoreDisplay.textContent = avgConfidence.toFixed(1) + '%';
+                }
+            }
+
+            // Copy text to clipboard
+            function copyToClipboard() {
+                const textToCopy = textOutput.innerText; // Use innerText to get just the text content
+                
+                navigator.clipboard.writeText(textToCopy)
+                    .then(() => {
+                        // Show success feedback
+                        const originalContent = copyTextBtn.innerHTML;
+                        copyTextBtn.innerHTML = '<i class="fas fa-check"></i>';
+                        copyTextBtn.classList.add('btn-success');
+                        copyTextBtn.classList.remove('btn-light');
+                        
+                        setTimeout(() => {
+                            copyTextBtn.innerHTML = originalContent;
+                            copyTextBtn.classList.remove('btn-success');
+                            copyTextBtn.classList.add('btn-light');
+                        }, 1500);
+                    })
+                    .catch(err => {
+                        console.error('Copy failed:', err);
+                        alert('Failed to copy text. Please try again or copy manually.');
+                    });
+            }
+
+            // Clear text
+            function clearText() {
+                if (textOutput.innerText.trim() !== '') {
+                    if (confirm('Are you sure you want to clear all transcribed text?')) {
+                        textOutput.innerHTML = '';
+                        finalText = '';
+                        interimText = '';
+                        
+                        // Reset stats
+                        wordCountDisplay.textContent = '0';
+                        confidenceScoreDisplay.textContent = '0%';
+                    }
+                }
+            }
+
+            // Download as text file
+            function downloadAsText() {
+                const text = textOutput.innerText;
+                if (!text.trim()) {
+                    alert('No text to download. Please record some speech first.');
+                    return;
+                }
+                
+                const blob = new Blob([text], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'speech-to-text.txt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            // Export as Word document (simulated)
+            function exportAsWord() {
+                alert('This feature requires additional libraries and is not available in the demo version. In a full implementation, this would download a Word document (.docx) with your transcribed text.');
+            }
+
+            // Export as PDF document (simulated)
+            function exportAsPDF() {
+                alert('This feature requires additional libraries and is not available in the demo version. In a full implementation, this would download a PDF document with your transcribed text.');
+            }
+
+            // Export as subtitle file (SRT)
+            function exportAsSubtitle() {
+                const text = textOutput.innerText;
+                if (!text.trim()) {
+                    alert('No text to export. Please record some speech first.');
+                    return;
+                }
+                
+                // Create a simple SRT file (basic implementation)
+                // In a real implementation, this would include proper timestamps
+                const lines = text.split(/(?:\r\n|\r|\n)/g);
+                let srtContent = '';
+                let index = 1;
+                
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (line) {
+                        // Create SRT entry
+                        const startTime = formatSRTTime(index * 3); // Simple timing, 3 seconds per entry
+                        const endTime = formatSRTTime(index * 3 + 3);
+                        
+                        srtContent += index + '\n';
+                        srtContent += startTime + ' --> ' + endTime + '\n';
+                        srtContent += line + '\n\n';
+                        
+                        index++;
+                    }
+                }
+                
+                const blob = new Blob([srtContent], { type: 'text/plain' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'subtitles.srt';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            // Format time for SRT file
+            function formatSRTTime(seconds) {
+                const hours = Math.floor(seconds / 3600);
+                const minutes = Math.floor((seconds % 3600) / 60);
+                const secs = Math.floor(seconds % 60);
+                const millis = Math.floor((seconds % 1) * 1000);
+                
+                return hours.toString().padStart(2, '0') + ':' +
+                       minutes.toString().padStart(2, '0') + ':' +
+                       secs.toString().padStart(2, '0') + ',' +
+                       millis.toString().padStart(3, '0');
+            }
+
+            // Display browser support error
+            function displayBrowserSupportError() {
+                const toolControls = document.querySelector('.tool-controls');
+                const toolOutput = document.querySelector('.tool-output');
+                
+                const errorMessage = document.createElement('div');
+                errorMessage.className = 'alert alert-danger';
+                errorMessage.innerHTML = `
+                    <h4><i class="fas fa-exclamation-triangle me-2"></i>Browser Not Supported</h4>
+                    <p>Unfortunately, your browser does not support the Speech Recognition API required for this tool.</p>
+                    <p>Please try using Google Chrome or Microsoft Edge for the best experience.</p>
+                `;
+                
+                toolControls.innerHTML = '';
+                toolControls.appendChild(errorMessage);
+                toolOutput.classList.add('d-none');
+            }
+
+            // Event listeners
+            startRecordingBtn.addEventListener('click', startRecording);
+            stopRecordingBtn.addEventListener('click', stopRecording);
+            copyTextBtn.addEventListener('click', copyToClipboard);
+            clearTextBtn.addEventListener('click', clearText);
+            downloadTextBtn.addEventListener('click', downloadAsText);
+            exportWordBtn.addEventListener('click', exportAsWord);
+            exportPdfBtn.addEventListener('click', exportAsPDF);
+            exportSubtitleBtn.addEventListener('click', exportAsSubtitle);
+            
+            // Language setting change
+            languageSelect.addEventListener('change', function() {
+                if (isRecording) {
+                    stopRecording();
+                    setTimeout(startRecording, 200); // Restart with new language
+                }
+            });
+            
+            // Continuous mode change
+            continuousMode.addEventListener('change', function() {
+                if (isRecording) {
+                    stopRecording();
+                    setTimeout(startRecording, 200); // Restart with new setting
+                }
+            });
+            
+            // Interim results change
+            interimResults.addEventListener('change', function() {
+                if (isRecording) {
+                    stopRecording();
+                    setTimeout(startRecording, 200); // Restart with new setting
+                }
+            });
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

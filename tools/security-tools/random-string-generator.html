@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Random String Generator - Multi-Tools</title>
+    <meta name="description" content="Generate random strings with customizable length and character sets. Create secure strings for IDs, tokens, keys and more with our free tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-random tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Random String Generator</h1>
+                <div class="tool-description">
+                    <p>Generate secure random strings with customizable length and character sets. Perfect for creating unique IDs, security tokens, API keys, passwords, and more.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">String Generator Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="generator-form">
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="string-length" class="form-label">String Length:</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="string-length" min="1" max="1000" value="16">
+                                        <button class="btn btn-outline-secondary" type="button" id="decrease-length">-</button>
+                                        <button class="btn btn-outline-secondary" type="button" id="increase-length">+</button>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="quantity" class="form-label">Number of Strings:</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="quantity" min="1" max="100" value="1">
+                                        <button class="btn btn-outline-secondary" type="button" id="decrease-quantity">-</button>
+                                        <button class="btn btn-outline-secondary" type="button" id="increase-quantity">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Character Set:</label>
+                                <div class="row">
+                                    <div class="col-md-3 col-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="lowercase" checked>
+                                            <label class="form-check-label" for="lowercase">
+                                                Lowercase (a-z)
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="uppercase" checked>
+                                            <label class="form-check-label" for="uppercase">
+                                                Uppercase (A-Z)
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="numbers" checked>
+                                            <label class="form-check-label" for="numbers">
+                                                Numbers (0-9)
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3 col-6 mb-2">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="symbols">
+                                            <label class="form-check-label" for="symbols">
+                                                Symbols (!@#$%...)
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="custom-chars" class="form-label">Custom Characters:</label>
+                                <input type="text" class="form-control" id="custom-chars" placeholder="Add specific characters (optional)">
+                                <div class="form-text">Add characters that aren't included in the selected sets above, or create a fully custom character set.</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="custom-only">
+                                    <label class="form-check-label" for="custom-only">
+                                        Use only custom characters (ignore selections above)
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Prefix/Suffix (Optional):</label>
+                                <div class="row">
+                                    <div class="col-md-6 mb-2">
+                                        <label for="prefix" class="form-label">Prefix:</label>
+                                        <input type="text" class="form-control" id="prefix" placeholder="e.g., 'key-'">
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <label for="suffix" class="form-label">Suffix:</label>
+                                        <input type="text" class="form-control" id="suffix" placeholder="e.g., '-2023'">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary" id="generate-btn">Generate Random String</button>
+                                <button type="button" class="btn btn-outline-secondary" id="reset-btn">Reset Settings</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Generated Strings</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="no-results" class="text-center">
+                            <p>Generated strings will appear here.</p>
+                        </div>
+                        <div id="results-container" class="d-none">
+                            <div class="d-flex justify-content-end mb-3">
+                                <button class="btn btn-sm btn-primary" id="copy-all">Copy All</button>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="table table-striped" id="results-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>String</th>
+                                            <th>Length</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Results will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="alert alert-warning d-none" id="copy-alert">
+                            Copied to clipboard!
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>About Random String Generator</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">How to Use</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li><strong>Set Length</strong> - Choose how many characters you want in your random string (1-1000).</li>
+                                    <li><strong>Number of Strings</strong> - Select how many different strings you want to generate at once (1-100).</li>
+                                    <li><strong>Character Set</strong> - Select which types of characters to include:
+                                        <ul>
+                                            <li>Lowercase letters (a-z)</li>
+                                            <li>Uppercase letters (A-Z)</li>
+                                            <li>Numbers (0-9)</li>
+                                            <li>Symbols (!@#$%&*, etc.)</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Custom Characters</strong> - Optionally add specific characters to include or create a fully custom set.</li>
+                                    <li><strong>Prefix/Suffix</strong> - Optionally add text before or after the random string.</li>
+                                    <li>Click <strong>Generate</strong> to create your random string(s).</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Use Cases</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>Random strings are used for many purposes in computing and security:</p>
+                                <ul>
+                                    <li><strong>Unique Identifiers</strong> - Generate IDs for users, sessions, or database records.</li>
+                                    <li><strong>Security Tokens</strong> - Create tokens for password resets or email verification.</li>
+                                    <li><strong>API Keys</strong> - Generate random keys for API authentication.</li>
+                                    <li><strong>Password Generation</strong> - Create random passwords (though our dedicated Password Generator tool has more security features).</li>
+                                    <li><strong>Test Data</strong> - Generate random strings for testing applications.</li>
+                                    <li><strong>URL Shorteners</strong> - Create unique short URLs with random characters.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle"></i> Security Note</h5>
+                    <p>All string generation happens locally in your browser - your data never leaves your device. The generator uses JavaScript's built-in cryptographically strong random number generator for maximum security and unpredictability.</p>
+                </div>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools-section mt-5">
+                <h3>Related Tools</h3>
+                <div class="row mt-3" id="related-tools">
+                    <!-- Related tools will be populated here -->
+                </div>
+            </div>
+
+            <!-- Ad Space -->
+            <div class="ad-space my-5">
+                <div class="ad-placeholder">
+                    <p class="mb-0">Advertisement Space</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/jquery-3.6.0.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    
+    <script>
+        // Character sets
+        const LOWERCASE = 'abcdefghijklmnopqrstuvwxyz';
+        const UPPERCASE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const NUMBERS = '0123456789';
+        const SYMBOLS = '!@#$%^&*()_-+={}[]|:;<>,.?/~`';
+        
+        // Generate a cryptographically secure random string
+        function generateRandomString(length, charset) {
+            if (!charset || charset.length === 0) {
+                return 'Error: No character set selected';
+            }
+            
+            let result = '';
+            const values = new Uint32Array(length);
+            
+            // Generate cryptographically secure random values
+            window.crypto.getRandomValues(values);
+            
+            for (let i = 0; i < length; i++) {
+                result += charset.charAt(values[i] % charset.length);
+            }
+            
+            return result;
+        }
+        
+        // Build the character set based on user selections
+        function buildCharset() {
+            let charset = '';
+            const useLowercase = $('#lowercase').is(':checked');
+            const useUppercase = $('#uppercase').is(':checked');
+            const useNumbers = $('#numbers').is(':checked');
+            const useSymbols = $('#symbols').is(':checked');
+            const customChars = $('#custom-chars').val();
+            const customOnly = $('#custom-only').is(':checked');
+            
+            if (customOnly && customChars) {
+                return customChars;
+            }
+            
+            if (useLowercase) charset += LOWERCASE;
+            if (useUppercase) charset += UPPERCASE;
+            if (useNumbers) charset += NUMBERS;
+            if (useSymbols) charset += SYMBOLS;
+            if (customChars) charset += customChars;
+            
+            return charset;
+        }
+        
+        // Generate strings based on form input
+        function generateStrings() {
+            const length = parseInt($('#string-length').val(), 10);
+            const quantity = parseInt($('#quantity').val(), 10);
+            const prefix = $('#prefix').val();
+            const suffix = $('#suffix').val();
+            
+            // Validate input
+            if (isNaN(length) || length < 1 || length > 1000) {
+                alert('Please enter a valid length between 1 and 1000.');
+                return;
+            }
+            
+            if (isNaN(quantity) || quantity < 1 || quantity > 100) {
+                alert('Please enter a valid quantity between 1 and 100.');
+                return;
+            }
+            
+            const charset = buildCharset();
+            if (!charset) {
+                alert('Please select at least one character set or enter custom characters.');
+                return;
+            }
+            
+            // Generate the strings
+            const results = [];
+            for (let i = 0; i < quantity; i++) {
+                const randomString = generateRandomString(length, charset);
+                const fullString = prefix + randomString + suffix;
+                results.push({
+                    index: i + 1,
+                    string: fullString,
+                    length: fullString.length
+                });
+            }
+            
+            // Display results
+            displayResults(results);
+        }
+        
+        // Display generated strings in the results table
+        function displayResults(results) {
+            if (!results || results.length === 0) return;
+            
+            $('#no-results').addClass('d-none');
+            $('#results-container').removeClass('d-none');
+            
+            const tbody = $('#results-table tbody');
+            tbody.empty();
+            
+            results.forEach(result => {
+                const row = `
+                    <tr>
+                        <td>${result.index}</td>
+                        <td>
+                            <code class="string-value">${result.string}</code>
+                        </td>
+                        <td>${result.length}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary copy-btn" data-string="${result.string}">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                tbody.append(row);
+            });
+        }
+        
+        // Copy text to clipboard
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            // Show copy alert
+            const copyAlert = $('#copy-alert');
+            copyAlert.removeClass('d-none');
+            setTimeout(() => {
+                copyAlert.addClass('d-none');
+            }, 2000);
+        }
+        
+        // Copy all generated strings
+        function copyAllStrings() {
+            const strings = [];
+            $('.string-value').each(function() {
+                strings.push($(this).text());
+            });
+            
+            if (strings.length === 0) return;
+            
+            copyToClipboard(strings.join('\n'));
+        }
+        
+        // Reset form to default values
+        function resetForm() {
+            $('#generator-form')[0].reset();
+            $('#string-length').val(16);
+            $('#quantity').val(1);
+            $('#lowercase').prop('checked', true);
+            $('#uppercase').prop('checked', true);
+            $('#numbers').prop('checked', true);
+            $('#symbols').prop('checked', false);
+            $('#custom-chars').val('');
+            $('#custom-only').prop('checked', false);
+            $('#prefix').val('');
+            $('#suffix').val('');
+            
+            // Clear results
+            $('#results-container').addClass('d-none');
+            $('#no-results').removeClass('d-none');
+            $('#results-table tbody').empty();
+        }
+        
+        // Document ready
+        $(document).ready(function() {
+            // Form submission
+            $('#generator-form').submit(function(e) {
+                e.preventDefault();
+                generateStrings();
+            });
+            
+            // Reset button
+            $('#reset-btn').click(resetForm);
+            
+            // Copy all button
+            $('#copy-all').click(copyAllStrings);
+            
+            // Copy individual string buttons
+            $(document).on('click', '.copy-btn', function() {
+                const string = $(this).data('string');
+                copyToClipboard(string);
+            });
+            
+            // Length adjust buttons
+            $('#increase-length').click(function() {
+                let val = parseInt($('#string-length').val(), 10);
+                if (isNaN(val)) val = 16;
+                $('#string-length').val(Math.min(1000, val + 1));
+            });
+            
+            $('#decrease-length').click(function() {
+                let val = parseInt($('#string-length').val(), 10);
+                if (isNaN(val)) val = 16;
+                $('#string-length').val(Math.max(1, val - 1));
+            });
+            
+            // Quantity adjust buttons
+            $('#increase-quantity').click(function() {
+                let val = parseInt($('#quantity').val(), 10);
+                if (isNaN(val)) val = 1;
+                $('#quantity').val(Math.min(100, val + 1));
+            });
+            
+            $('#decrease-quantity').click(function() {
+                let val = parseInt($('#quantity').val(), 10);
+                if (isNaN(val)) val = 1;
+                $('#quantity').val(Math.max(1, val - 1));
+            });
+            
+            // Get related tools
+            getRelatedTools('security-tools');
+        });
+    </script>
+</body>
+</html> 

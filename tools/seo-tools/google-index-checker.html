@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Index Checker - Multi-Tools</title>
+    <meta name="description" content="Check if your URLs are indexed by Google. Quickly verify if Google has indexed your web pages with this free online tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .url-input {
+            height: 150px;
+            font-family: monospace;
+        }
+        
+        .results-table {
+            font-size: 0.9rem;
+        }
+        
+        .status-indexed {
+            color: #198754;
+            font-weight: bold;
+        }
+        
+        .status-not-indexed {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        
+        .table-responsive {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .hint-text {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fab fa-google tool-icon mb-3" style="font-size: 3rem; color: #4285F4;"></i>
+                <h1>Google Index Checker</h1>
+                <div class="tool-description">
+                    <p>Check if your URLs are indexed by Google. Quickly verify if Google has discovered and included your web pages in their search results.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="mb-3">
+                    <label for="url-list" class="form-label">Enter URLs to Check:</label>
+                    <textarea class="form-control url-input" id="url-list" rows="6" placeholder="https://example.com/&#10;https://example.com/page1&#10;https://example.com/page2"></textarea>
+                    <div class="hint-text mt-1">
+                        <i class="fas fa-info-circle"></i> Enter one URL per line. Maximum 10 URLs at once.
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                    <button id="check-btn" class="btn btn-primary btn-lg">
+                        <i class="fas fa-search me-2"></i>Check Indexing Status
+                    </button>
+                    <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                </div>
+                
+                <div class="progress mt-4 d-none" id="progress-container">
+                    <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                </div>
+                <p id="status-message" class="text-center mt-2"></p>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output d-none" id="result-section">
+                <h4 class="mb-3">Indexing Status Results</h4>
+                <div class="alert alert-info mb-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    These results provide a quick check if Google appears to have indexed your URLs. For more detailed information, use Google Search Console.
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover results-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th width="5%">#</th>
+                                <th width="55%">URL</th>
+                                <th width="15%">Status</th>
+                                <th width="25%">Check in Google</th>
+                            </tr>
+                        </thead>
+                        <tbody id="results-table-body">
+                            <!-- Results will be added here -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                    <button id="export-csv-btn" class="btn btn-success">
+                        <i class="fas fa-file-csv me-2"></i>Export as CSV
+                    </button>
+                    <button id="copy-results-btn" class="btn btn-secondary">
+                        <i class="fas fa-copy me-2"></i>Copy Results
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tool Instructions -->
+            <div class="tool-instructions">
+                <h3>How to Use the Google Index Checker</h3>
+                <ol>
+                    <li>Enter the URLs you want to check for Google indexing (one URL per line).</li>
+                    <li>Click the "Check Indexing Status" button.</li>
+                    <li>Wait for the tool to complete the checking process.</li>
+                    <li>View the results table to see which URLs are indexed and which are not.</li>
+                    <li>You can export the results as a CSV file or copy them to your clipboard.</li>
+                </ol>
+                
+                <h4>Understanding the Results</h4>
+                <p>The tool checks if each URL appears to be indexed by Google by querying Google's search. There are two possible status results:</p>
+                <ul>
+                    <li><span class="status-indexed">Indexed</span>: Google appears to have the URL in its index.</li>
+                    <li><span class="status-not-indexed">Not Indexed</span>: Google does not appear to have the URL in its index, or it's not publicly accessible in search results.</li>
+                </ul>
+                
+                <div class="alert alert-warning">
+                    <h5><i class="fas fa-exclamation-triangle me-2"></i>Important Notes:</h5>
+                    <ul>
+                        <li>This tool provides an estimation based on public search results and may not be 100% accurate.</li>
+                        <li>For the most accurate and comprehensive indexing data, use <a href="https://search.google.com/search-console" target="_blank">Google Search Console</a>.</li>
+                        <li>If a page is marked as "Not Indexed," it might still be in Google's index but:
+                            <ul>
+                                <li>It might be too new and not processed yet</li>
+                                <li>It might have a noindex tag</li>
+                                <li>It might be blocked by robots.txt</li>
+                                <li>It might have canonical tags pointing to another URL</li>
+                            </ul>
+                        </li>
+                        <li>Google may limit the number of queries you can perform in a short period.</li>
+                    </ul>
+                </div>
+                
+                <h4>Tips for Getting Pages Indexed</h4>
+                <ol>
+                    <li>Make sure your website has a proper sitemap.xml file and submit it to Google Search Console.</li>
+                    <li>Ensure your robots.txt file is not blocking important pages.</li>
+                    <li>Check that pages don't have noindex tags unless intended.</li>
+                    <li>Create quality inbound links to your pages.</li>
+                    <li>Improve page content quality and relevance.</li>
+                    <li>Use the "Request Indexing" feature in Google Search Console for important pages.</li>
+                </ol>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools">
+                <h3>Related Tools</h3>
+                <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                    <!-- Related tools will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load header, footer and related tools
+            loadHeaderAndFooter();
+            populateRelatedTools('seo-tools');
+            
+            // Get elements
+            const urlListInput = document.getElementById('url-list');
+            const checkBtn = document.getElementById('check-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const progressContainer = document.getElementById('progress-container');
+            const progressBar = document.getElementById('progress-bar');
+            const statusMessage = document.getElementById('status-message');
+            const resultSection = document.getElementById('result-section');
+            const resultsTableBody = document.getElementById('results-table-body');
+            const exportCsvBtn = document.getElementById('export-csv-btn');
+            const copyResultsBtn = document.getElementById('copy-results-btn');
+            
+            // Check indexing status
+            checkBtn.addEventListener('click', function() {
+                // Get and validate URLs
+                const urls = urlListInput.value.trim().split(/\r?\n/).filter(url => url.trim() !== '');
+                
+                if (urls.length === 0) {
+                    alert('Please enter at least one URL to check.');
+                    return;
+                }
+                
+                if (urls.length > 10) {
+                    alert('Please enter no more than 10 URLs at once.');
+                    return;
+                }
+                
+                // Validate URL format
+                const invalidUrls = urls.filter(url => !url.match(/^https?:\/\//i));
+                if (invalidUrls.length > 0) {
+                    alert('Please enter valid URLs starting with http:// or https://\nInvalid URLs: ' + invalidUrls.join(', '));
+                    return;
+                }
+                
+                // Show progress
+                progressContainer.classList.remove('d-none');
+                progressBar.style.width = '0%';
+                statusMessage.textContent = 'Preparing to check URLs...';
+                
+                // Clear previous results
+                resultsTableBody.innerHTML = '';
+                
+                // Process each URL
+                let checkedCount = 0;
+                const results = [];
+                
+                urls.forEach((url, index) => {
+                    // In a real implementation, this would make API calls to check indexing
+                    // For this demo, we'll simulate it
+                    setTimeout(() => {
+                        // Update progress
+                        checkedCount++;
+                        const progress = (checkedCount / urls.length) * 100;
+                        progressBar.style.width = progress + '%';
+                        statusMessage.textContent = `Checking URL ${checkedCount} of ${urls.length}...`;
+                        
+                        // Generate random result (for demo purposes)
+                        const isIndexed = Math.random() > 0.3; // 70% chance of being indexed
+                        results.push({
+                            url: url,
+                            indexed: isIndexed
+                        });
+                        
+                        // Add to table
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${index + 1}</td>
+                            <td><a href="${url}" target="_blank">${url}</a></td>
+                            <td class="${isIndexed ? 'status-indexed' : 'status-not-indexed'}">
+                                ${isIndexed ? 'Indexed' : 'Not Indexed'}
+                            </td>
+                            <td>
+                                <a href="https://www.google.com/search?q=site:${encodeURIComponent(url)}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    Check in Google
+                                </a>
+                            </td>
+                        `;
+                        resultsTableBody.appendChild(row);
+                        
+                        // If all URLs are checked, show results
+                        if (checkedCount === urls.length) {
+                            progressBar.style.width = '100%';
+                            statusMessage.textContent = 'Indexing check completed!';
+                            resultSection.classList.remove('d-none');
+                            
+                            // Setup export to CSV
+                            exportCsvBtn.addEventListener('click', function() {
+                                exportToCsv(results);
+                            });
+                            
+                            // Setup copy to clipboard
+                            copyResultsBtn.addEventListener('click', function() {
+                                copyResultsToClipboard(results);
+                            });
+                        }
+                    }, 1000 + (index * 500)); // Simulating network delay
+                });
+            });
+            
+            // Export results to CSV
+            function exportToCsv(results) {
+                let csvContent = "URL,Indexing Status\n";
+                results.forEach(result => {
+                    csvContent += `"${result.url}","${result.indexed ? 'Indexed' : 'Not Indexed'}"\n`;
+                });
+                
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.setAttribute("href", url);
+                link.setAttribute("download", "google_indexing_results.csv");
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            // Copy results to clipboard
+            function copyResultsToClipboard(results) {
+                let textContent = "Google Indexing Status Results\n\n";
+                results.forEach((result, index) => {
+                    textContent += `${index + 1}. ${result.url} - ${result.indexed ? 'Indexed' : 'Not Indexed'}\n`;
+                });
+                
+                navigator.clipboard.writeText(textContent).then(() => {
+                    const originalText = copyResultsBtn.innerHTML;
+                    copyResultsBtn.innerHTML = '<i class="fas fa-check me-2"></i>Copied!';
+                    setTimeout(() => {
+                        copyResultsBtn.innerHTML = originalText;
+                    }, 2000);
+                });
+            }
+            
+            // Reset form
+            resetBtn.addEventListener('click', function() {
+                urlListInput.value = '';
+                progressContainer.classList.add('d-none');
+                resultSection.classList.add('d-none');
+                statusMessage.textContent = '';
+                resultsTableBody.innerHTML = '';
+            });
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to PDF Converter - Multi-Tools</title>
+    <meta name="description" content="Convert multiple images to a single PDF document with this free online tool. Reorder images and customize your PDF.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        .drag-area {
+            border: 2px dashed #0d6efd;
+            border-radius: 5px;
+            padding: 2rem;
+            text-align: center;
+            transition: border-color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .drag-area.active {
+            border-color: #198754;
+        }
+        
+        .drag-area .icon {
+            font-size: 3rem;
+            color: #0d6efd;
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 1rem;
+        }
+        
+        .file-details {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        .image-item {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background-color: #f8f9fa;
+            position: relative;
+        }
+        
+        .image-item .btn-action {
+            position: absolute;
+            top: 0.5rem;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+        
+        .image-item .btn-remove {
+            right: 0.5rem;
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .image-item .btn-up {
+            right: 3rem;
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .image-item .btn-down {
+            right: 5.5rem;
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .images-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        
+        .pdf-settings {
+            border-top: 1px solid #dee2e6;
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-file-pdf tool-icon mb-3" style="font-size: 3rem; color: #dc3545;"></i>
+                <h1>Image to PDF/JPG Converter</h1>
+                <div class="tool-description">
+                    <p>Convert multiple images to a single PDF document or JPG format. Upload images, arrange them in the desired sequence, and create a professional PDF or JPG with just one click.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="drag-area mb-4" id="drop-area">
+                    <div class="icon mb-3">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <header>Drag & Drop images here</header>
+                    <p>OR</p>
+                    <button type="button" class="btn btn-primary" id="browse-btn">Browse Files</button>
+                    <input type="file" id="file-input" accept="image/*" multiple hidden>
+                </div>
+                
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Tip:</strong> You can select multiple files at once or add more images later.
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <h4 class="mb-3">Image Sequence <span id="image-count" class="badge bg-primary">0</span></h4>
+                        <div id="images-container" class="images-container">
+                            <p class="text-muted text-center" id="no-images-message">No images added yet. Upload some images to begin.</p>
+                            <!-- Uploaded images will be shown here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pdf-settings">
+                    <h4 class="mb-3">PDF Settings</h4>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="page-size" class="form-label">Page Size</label>
+                            <select class="form-select" id="page-size">
+                                <option value="a4" selected>A4</option>
+                                <option value="letter">Letter</option>
+                                <option value="legal">Legal</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="orientation" class="form-label">Orientation</label>
+                            <select class="form-select" id="orientation">
+                                <option value="portrait" selected>Portrait</option>
+                                <option value="landscape">Landscape</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="image-quality" class="form-label">Image Quality</label>
+                            <select class="form-select" id="image-quality">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                    <button id="convert-pdf-btn" class="btn btn-success btn-lg" disabled>
+                        <i class="fas fa-file-pdf me-2"></i>Generate PDF
+                    </button>
+                    <button id="convert-jpg-btn" class="btn btn-primary btn-lg" disabled>
+                        <i class="fas fa-image me-2"></i>Convert to JPG
+                    </button>
+                    <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output d-none" id="result-section">
+                <div id="result-container" class="p-3 text-center">
+                    <h4 class="mb-3">Conversion Completed Successfully!</h4>
+                    <div class="alert alert-success">
+                        <p id="result-message">Your PDF has been created with <span id="result-page-count">0</span> pages.</p>
+                    </div>
+                    <div id="pdf-download-section">
+                        <a id="download-btn" href="#" download="images_to_pdf.pdf" class="btn btn-primary btn-lg mb-3">
+                            <i class="fas fa-download me-2"></i>Download PDF
+                        </a>
+                    </div>
+                    <div id="jpg-download-section" class="d-none">
+                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-3" id="jpg-previews">
+                            <!-- JPG previews will be added here -->
+                        </div>
+                        <a id="download-all-jpg-btn" href="#" class="btn btn-primary btn-lg mb-3">
+                            <i class="fas fa-download me-2"></i>Download All JPGs (ZIP)
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-4">
+                <h3>How to Use This Tool</h3>
+                <ol>
+                    <li>Drag and drop image files onto the upload area, or click "Browse Files" to select multiple images.</li>
+                    <li>Rearrange the order of images using the up and down arrows.</li>
+                    <li>Set your preferred PDF options (page size, orientation, etc.).</li>
+                    <li>Click "Generate PDF" to convert your images to a PDF document.</li>
+                    <li>Click "Download PDF" to save the generated file to your device.</li>
+                </ol>
+                
+                <div class="mt-4">
+                    <h4>Supported Image Formats</h4>
+                    <p>This tool supports the following image formats:</p>
+                    <ul>
+                        <li>JPEG/JPG</li>
+                        <li>PNG</li>
+                        <li>GIF</li>
+                        <li>BMP</li>
+                        <li>WEBP</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Import jsPDF from the loaded script
+            const { jsPDF } = window.jspdf;
+            
+            // DOM elements
+            const dropArea = document.getElementById('drop-area');
+            const browseBtn = document.getElementById('browse-btn');
+            const fileInput = document.getElementById('file-input');
+            const imagesContainer = document.getElementById('images-container');
+            const noImagesMessage = document.getElementById('no-images-message');
+            const imageCount = document.getElementById('image-count');
+            const convertPdfBtn = document.getElementById('convert-pdf-btn');
+            const convertJpgBtn = document.getElementById('convert-jpg-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const pageSize = document.getElementById('page-size');
+            const orientation = document.getElementById('orientation');
+            const imageQuality = document.getElementById('image-quality');
+            const resultSection = document.getElementById('result-section');
+            const resultMessage = document.getElementById('result-message');
+            const resultPageCount = document.getElementById('result-page-count');
+            const downloadBtn = document.getElementById('download-btn');
+            const pdfDownloadSection = document.getElementById('pdf-download-section');
+            const jpgDownloadSection = document.getElementById('jpg-download-section');
+            const jpgPreviews = document.getElementById('jpg-previews');
+            const downloadAllJpgBtn = document.getElementById('download-all-jpg-btn');
+            
+            // Array to store uploaded images
+            let uploadedImages = [];
+            let convertedJpgs = [];
+            
+            // Event Listeners
+            browseBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+            
+            // Drag and drop functionality
+            dropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropArea.classList.add('active');
+            });
+            
+            dropArea.addEventListener('dragleave', () => {
+                dropArea.classList.remove('active');
+            });
+            
+            dropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropArea.classList.remove('active');
+                
+                handleFiles(e.dataTransfer.files);
+            });
+            
+            // Convert PDF button listener
+            convertPdfBtn.addEventListener('click', () => {
+                generatePDF();
+            });
+            
+            // Convert JPG button listener
+            convertJpgBtn.addEventListener('click', () => {
+                convertToJPG();
+            });
+            
+            // Reset button listener
+            resetBtn.addEventListener('click', () => {
+                resetTool();
+            });
+            
+            // Functions
+            function handleFiles(files) {
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+                
+                // Filter valid image files
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (validTypes.includes(file.type)) {
+                        addImageToSequence(file);
+                    } else {
+                        console.error('Invalid file type:', file.type);
+                    }
+                }
+                
+                // Update image count
+                updateImageCount();
+                
+                // Enable convert buttons if there are images
+                const hasImages = uploadedImages.length > 0;
+                convertPdfBtn.disabled = !hasImages;
+                convertJpgBtn.disabled = !hasImages;
+            }
+            
+            function addImageToSequence(file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    // Create a unique ID for this image
+                    const imageId = 'img-' + Date.now() + '-' + Math.round(Math.random() * 1000);
+                    
+                    // Add to uploaded images array
+                    uploadedImages.push({
+                        id: imageId,
+                        file: file,
+                        dataUrl: e.target.result
+                    });
+                    
+                    // Create image item UI
+                    createImageItem(imageId, e.target.result, file);
+                    
+                    // Hide no images message
+                    noImagesMessage.style.display = 'none';
+                    
+                    // Enable convert buttons
+                    convertPdfBtn.disabled = false;
+                    convertJpgBtn.disabled = false;
+                };
+                
+                reader.readAsDataURL(file);
+            }
+            
+            function createImageItem(id, dataUrl, file) {
+                const imageItem = document.createElement('div');
+                imageItem.className = 'image-item';
+                imageItem.id = id;
+                
+                // Calculate file size in KB
+                const fileSizeKB = Math.round(file.size / 1024);
+                
+                imageItem.innerHTML = `
+                    <button type="button" class="btn-action btn-remove" data-id="${id}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <button type="button" class="btn-action btn-up" data-id="${id}">
+                        <i class="fas fa-arrow-up"></i>
+                    </button>
+                    <button type="button" class="btn-action btn-down" data-id="${id}">
+                        <i class="fas fa-arrow-down"></i>
+                    </button>
+                    <div class="text-center">
+                        <img src="${dataUrl}" class="image-preview" alt="Preview">
+                        <div class="file-details">
+                            <strong>${file.name}</strong> (${fileSizeKB} KB)
+                        </div>
+                    </div>
+                `;
+                
+                // Add event listeners for buttons
+                const removeBtn = imageItem.querySelector('.btn-remove');
+                removeBtn.addEventListener('click', function() {
+                    removeImage(id);
+                });
+                
+                const upBtn = imageItem.querySelector('.btn-up');
+                upBtn.addEventListener('click', function() {
+                    moveImage(id, 'up');
+                });
+                
+                const downBtn = imageItem.querySelector('.btn-down');
+                downBtn.addEventListener('click', function() {
+                    moveImage(id, 'down');
+                });
+                
+                // Add to container
+                imagesContainer.appendChild(imageItem);
+            }
+            
+            function removeImage(id) {
+                // Remove from array
+                uploadedImages = uploadedImages.filter(img => img.id !== id);
+                
+                // Remove from UI
+                const imageItem = document.getElementById(id);
+                if (imageItem) {
+                    imageItem.remove();
+                }
+                
+                // Update UI
+                updateImageCount();
+                
+                // Show no images message if needed
+                if (uploadedImages.length === 0) {
+                    noImagesMessage.style.display = 'block';
+                    convertPdfBtn.disabled = true;
+                    convertJpgBtn.disabled = true;
+                }
+            }
+            
+            function moveImage(id, direction) {
+                // Find index of the image in the array
+                const index = uploadedImages.findIndex(img => img.id === id);
+                if (index === -1) return;
+                
+                // Calculate new index
+                let newIndex;
+                if (direction === 'up' && index > 0) {
+                    newIndex = index - 1;
+                } else if (direction === 'down' && index < uploadedImages.length - 1) {
+                    newIndex = index + 1;
+                } else {
+                    return; // Can't move further up or down
+                }
+                
+                // Swap images in the array
+                [uploadedImages[index], uploadedImages[newIndex]] = [uploadedImages[newIndex], uploadedImages[index]];
+                
+                // Refresh UI
+                refreshImagesUI();
+            }
+            
+            function refreshImagesUI() {
+                // Clear images container
+                imagesContainer.innerHTML = '';
+                
+                // Re-add all images in the new order
+                uploadedImages.forEach(img => {
+                    createImageItem(img.id, img.dataUrl, img.file);
+                });
+                
+                // Show no images message if needed
+                if (uploadedImages.length === 0) {
+                    noImagesMessage.style.display = 'block';
+                }
+            }
+            
+            function updateImageCount() {
+                imageCount.textContent = uploadedImages.length;
+            }
+            
+            async function generatePDF() {
+                // Show loading state
+                convertPdfBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Generating PDF...';
+                convertPdfBtn.disabled = true;
+                convertJpgBtn.disabled = true;
+                
+                // Get PDF settings
+                const pdfPageSize = pageSize.value;
+                const pdfOrientation = orientation.value;
+                const quality = imageQuality.value;
+                
+                try {
+                    // Initialize jsPDF
+                    const pdf = new jsPDF({
+                        orientation: pdfOrientation,
+                        unit: 'mm',
+                        format: pdfPageSize
+                    });
+                    
+                    // Get page dimensions
+                    const pageWidth = pdf.internal.pageSize.getWidth();
+                    const pageHeight = pdf.internal.pageSize.getHeight();
+                    
+                    // Set compression quality
+                    let compressionQuality = 0.8; // medium by default
+                    if (quality === 'low') compressionQuality = 0.5;
+                    if (quality === 'high') compressionQuality = 1;
+                    
+                    // Process each image
+                    for (let i = 0; i < uploadedImages.length; i++) {
+                        // If not first page, add a new page
+                        if (i > 0) {
+                            pdf.addPage();
+                        }
+                        
+                        // Create an image element for better handling
+                        const img = new Image();
+                        img.src = uploadedImages[i].dataUrl;
+                        
+                        // Wait for image to load
+                        await new Promise(resolve => {
+                            img.onload = resolve;
+                        });
+                        
+                        // Calculate dimensions to fit page while maintaining aspect ratio
+                        const imgAspectRatio = img.width / img.height;
+                        let imgWidth = pageWidth - 20; // 10mm margin on each side
+                        let imgHeight = imgWidth / imgAspectRatio;
+                        
+                        // If height exceeds page height, adjust based on height
+                        if (imgHeight > pageHeight - 20) {
+                            imgHeight = pageHeight - 20;
+                            imgWidth = imgHeight * imgAspectRatio;
+                        }
+                        
+                        // Calculate position to center image on page
+                        const xPos = (pageWidth - imgWidth) / 2;
+                        const yPos = (pageHeight - imgHeight) / 2;
+                        
+                        // Add image to PDF
+                        pdf.addImage(
+                            uploadedImages[i].dataUrl,
+                            'JPEG', // Format doesn't matter as we're using dataURL
+                            xPos,
+                            yPos,
+                            imgWidth,
+                            imgHeight,
+                            undefined,
+                            'MEDIUM', // Compression
+                            0 // Rotation
+                        );
+                    }
+                    
+                    // Generate PDF blob and create URL
+                    const pdfBlob = pdf.output('blob');
+                    const pdfUrl = URL.createObjectURL(pdfBlob);
+                    
+                    // Show PDF download section and hide JPG section
+                    pdfDownloadSection.classList.remove('d-none');
+                    jpgDownloadSection.classList.add('d-none');
+                    
+                    // Update result message
+                    resultMessage.textContent = `Your PDF has been created with ${uploadedImages.length} pages.`;
+                    
+                    // Update UI
+                    resultPageCount.textContent = uploadedImages.length;
+                    downloadBtn.href = pdfUrl;
+                    
+                    // Show results section
+                    resultSection.classList.remove('d-none');
+                    
+                    // Scroll to result
+                    resultSection.scrollIntoView({ behavior: 'smooth' });
+                    
+                } catch (error) {
+                    console.error('Error generating PDF:', error);
+                    alert('Error generating PDF. Please try again with different images or settings.');
+                } finally {
+                    // Reset button state
+                    convertPdfBtn.innerHTML = '<i class="fas fa-file-pdf me-2"></i>Generate PDF';
+                    convertPdfBtn.disabled = false;
+                    convertJpgBtn.disabled = false;
+                }
+            }
+            
+            async function convertToJPG() {
+                // Show loading state
+                convertJpgBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Converting...';
+                convertJpgBtn.disabled = true;
+                convertPdfBtn.disabled = true;
+                
+                try {
+                    // Clear previous conversions
+                    convertedJpgs = [];
+                    jpgPreviews.innerHTML = '';
+                    
+                    // Get quality setting
+                    const quality = imageQuality.value;
+                    let jpgQuality = 0.8; // medium by default
+                    if (quality === 'low') jpgQuality = 0.5;
+                    if (quality === 'high') jpgQuality = 0.92;
+                    
+                    // Process each image
+                    for (let i = 0; i < uploadedImages.length; i++) {
+                        // Create canvas for image processing
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        
+                        // Create image element
+                        const img = new Image();
+                        img.src = uploadedImages[i].dataUrl;
+                        
+                        // Wait for image to load
+                        await new Promise(resolve => {
+                            img.onload = resolve;
+                        });
+                        
+                        // Set canvas dimensions to match the image
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        
+                        // Draw image to canvas
+                        ctx.drawImage(img, 0, 0);
+                        
+                        // Convert to JPG
+                        const jpgDataUrl = canvas.toDataURL('image/jpeg', jpgQuality);
+                        
+                        // Store converted image
+                        const filename = uploadedImages[i].file.name.replace(/\.[^/.]+$/, "") + '.jpg';
+                        convertedJpgs.push({
+                            dataUrl: jpgDataUrl,
+                            filename: filename
+                        });
+                        
+                        // Create preview
+                        const previewCol = document.createElement('div');
+                        previewCol.className = 'col';
+                        previewCol.innerHTML = `
+                            <div class="card h-100">
+                                <img src="${jpgDataUrl}" class="card-img-top" alt="Converted JPG">
+                                <div class="card-body">
+                                    <h5 class="card-title">${filename}</h5>
+                                    <a href="${jpgDataUrl}" download="${filename}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i>Download
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                        jpgPreviews.appendChild(previewCol);
+                    }
+                    
+                    // Show JPG download section and hide PDF section
+                    jpgDownloadSection.classList.remove('d-none');
+                    pdfDownloadSection.classList.add('d-none');
+                    
+                    // Update result message
+                    resultMessage.textContent = `${convertedJpgs.length} image${convertedJpgs.length > 1 ? 's' : ''} converted to JPG format.`;
+                    
+                    // Show results section
+                    resultSection.classList.remove('d-none');
+                    
+                    // Setup download all button
+                    setupZipDownload();
+                    
+                    // Scroll to result
+                    resultSection.scrollIntoView({ behavior: 'smooth' });
+                    
+                } catch (error) {
+                    console.error('Error converting to JPG:', error);
+                    alert('Error converting images to JPG. Please try again with different images.');
+                } finally {
+                    // Reset button state
+                    convertJpgBtn.innerHTML = '<i class="fas fa-image me-2"></i>Convert to JPG';
+                    convertJpgBtn.disabled = false;
+                    convertPdfBtn.disabled = false;
+                }
+            }
+            
+            function setupZipDownload() {
+                // We'll use JSZip which needs to be loaded
+                if (typeof JSZip === 'undefined') {
+                    // Load JSZip library if not available
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+                    script.onload = addZipHandler;
+                    document.head.appendChild(script);
+                } else {
+                    addZipHandler();
+                }
+            }
+            
+            function addZipHandler() {
+                downloadAllJpgBtn.addEventListener('click', async function(e) {
+                    e.preventDefault();
+                    
+                    // Create new zip
+                    const zip = new JSZip();
+                    
+                    // Add all JPG files to the zip
+                    convertedJpgs.forEach(jpg => {
+                        // Convert data URL to blob
+                        const binary = atob(jpg.dataUrl.split(',')[1]);
+                        const array = [];
+                        for (let i = 0; i < binary.length; i++) {
+                            array.push(binary.charCodeAt(i));
+                        }
+                        const blob = new Blob([new Uint8Array(array)], {type: 'image/jpeg'});
+                        
+                        // Add to zip
+                        zip.file(jpg.filename, blob);
+                    });
+                    
+                    // Generate and download zip
+                    const zipBlob = await zip.generateAsync({type: 'blob'});
+                    const zipUrl = URL.createObjectURL(zipBlob);
+                    
+                    // Create temporary download link
+                    const link = document.createElement('a');
+                    link.href = zipUrl;
+                    link.download = 'converted_images.zip';
+                    link.click();
+                    
+                    // Clean up
+                    URL.revokeObjectURL(zipUrl);
+                });
+            }
+            
+            function resetTool() {
+                // Clear uploaded images
+                uploadedImages = [];
+                convertedJpgs = [];
+                
+                // Reset UI
+                imagesContainer.innerHTML = '';
+                noImagesMessage.style.display = 'block';
+                imageCount.textContent = '0';
+                jpgPreviews.innerHTML = '';
+                
+                // Reset file input
+                fileInput.value = '';
+                
+                // Hide result section
+                resultSection.classList.add('d-none');
+                
+                // Disable convert buttons
+                convertPdfBtn.disabled = true;
+                convertJpgBtn.disabled = true;
+                convertPdfBtn.innerHTML = '<i class="fas fa-file-pdf me-2"></i>Generate PDF';
+                convertJpgBtn.innerHTML = '<i class="fas fa-image me-2"></i>Convert to JPG';
+                
+                // Reset select options
+                pageSize.value = 'a4';
+                orientation.value = 'portrait';
+                imageQuality.value = 'medium';
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool id
+            const currentToolId = "image-to-pdf";
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <i class="${tool.icon}" style="font-size: 2rem; color: #0d6efd;"></i>
+                            </div>
+                            <h5 class="card-title text-center">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <div class="d-grid">
+                                <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

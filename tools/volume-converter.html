@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume Converter - Multi-Tools Website</title>
+    <meta name="description" content="Convert between different volume units including liters, gallons, cubic meters, and more.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fas fa-flask me-2"></i>Volume Converter</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Convert between different units of volume and capacity.</p>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="fromValue" class="form-label">From:</label>
+                                <input type="number" class="form-control" id="fromValue" placeholder="Enter value" step="any">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fromUnit" class="form-label">Unit:</label>
+                                <select class="form-select" id="fromUnit">
+                                    <option value="liter">Liter (L)</option>
+                                    <option value="milliliter">Milliliter (mL)</option>
+                                    <option value="cubic_meter">Cubic Meter (m³)</option>
+                                    <option value="cubic_centimeter">Cubic Centimeter (cm³)</option>
+                                    <option value="cubic_millimeter">Cubic Millimeter (mm³)</option>
+                                    <option value="us_gallon">US Gallon (gal)</option>
+                                    <option value="us_quart">US Quart (qt)</option>
+                                    <option value="us_pint">US Pint (pt)</option>
+                                    <option value="us_cup">US Cup</option>
+                                    <option value="us_fluid_ounce">US Fluid Ounce (fl oz)</option>
+                                    <option value="us_tablespoon">US Tablespoon (tbsp)</option>
+                                    <option value="us_teaspoon">US Teaspoon (tsp)</option>
+                                    <option value="imperial_gallon">Imperial Gallon</option>
+                                    <option value="imperial_quart">Imperial Quart</option>
+                                    <option value="imperial_pint">Imperial Pint</option>
+                                    <option value="imperial_fluid_ounce">Imperial Fluid Ounce</option>
+                                    <option value="cubic_foot">Cubic Foot (ft³)</option>
+                                    <option value="cubic_inch">Cubic Inch (in³)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center my-3">
+                            <button class="btn btn-outline-secondary btn-sm" id="swapBtn">
+                                <i class="fas fa-exchange-alt"></i> Swap
+                            </button>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="toValue" class="form-label">To:</label>
+                                <input type="number" class="form-control" id="toValue" placeholder="Result" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="toUnit" class="form-label">Unit:</label>
+                                <select class="form-select" id="toUnit">
+                                    <option value="liter">Liter (L)</option>
+                                    <option value="milliliter">Milliliter (mL)</option>
+                                    <option value="cubic_meter">Cubic Meter (m³)</option>
+                                    <option value="cubic_centimeter">Cubic Centimeter (cm³)</option>
+                                    <option value="cubic_millimeter">Cubic Millimeter (mm³)</option>
+                                    <option value="us_gallon">US Gallon (gal)</option>
+                                    <option value="us_quart">US Quart (qt)</option>
+                                    <option value="us_pint">US Pint (pt)</option>
+                                    <option value="us_cup">US Cup</option>
+                                    <option value="us_fluid_ounce">US Fluid Ounce (fl oz)</option>
+                                    <option value="us_tablespoon">US Tablespoon (tbsp)</option>
+                                    <option value="us_teaspoon">US Teaspoon (tsp)</option>
+                                    <option value="imperial_gallon">Imperial Gallon</option>
+                                    <option value="imperial_quart">Imperial Quart</option>
+                                    <option value="imperial_pint">Imperial Pint</option>
+                                    <option value="imperial_fluid_ounce">Imperial Fluid Ounce</option>
+                                    <option value="cubic_foot">Cubic Foot (ft³)</option>
+                                    <option value="cubic_inch">Cubic Inch (in³)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-3">
+                            <button class="btn btn-primary" id="convertBtn">Convert</button>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h3 class="h5">Common Conversions:</h3>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-sm">
+                                    <tbody>
+                                        <tr>
+                                            <td>1 liter</td>
+                                            <td>=</td>
+                                            <td>1000 milliliters</td>
+                                        </tr>
+                                        <tr>
+                                            <td>1 US gallon</td>
+                                            <td>=</td>
+                                            <td>3.78541 liters</td>
+                                        </tr>
+                                        <tr>
+                                            <td>1 Imperial gallon</td>
+                                            <td>=</td>
+                                            <td>4.54609 liters</td>
+                                        </tr>
+                                        <tr>
+                                            <td>1 cubic meter</td>
+                                            <td>=</td>
+                                            <td>1000 liters</td>
+                                        </tr>
+                                        <tr>
+                                            <td>1 US cup</td>
+                                            <td>=</td>
+                                            <td>236.588 milliliters</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fromValue = document.getElementById('fromValue');
+            const fromUnit = document.getElementById('fromUnit');
+            const toValue = document.getElementById('toValue');
+            const toUnit = document.getElementById('toUnit');
+            const convertBtn = document.getElementById('convertBtn');
+            const swapBtn = document.getElementById('swapBtn');
+            
+            // Set default "to" unit to something different than "from" unit
+            toUnit.value = 'us_gallon';
+            
+            // Conversion rates to liters (base unit)
+            const conversionRates = {
+                liter: 1,
+                milliliter: 0.001,
+                cubic_meter: 1000,
+                cubic_centimeter: 0.001,
+                cubic_millimeter: 0.000001,
+                us_gallon: 3.78541,
+                us_quart: 0.946353,
+                us_pint: 0.473176,
+                us_cup: 0.236588,
+                us_fluid_ounce: 0.0295735,
+                us_tablespoon: 0.0147868,
+                us_teaspoon: 0.00492892,
+                imperial_gallon: 4.54609,
+                imperial_quart: 1.13652,
+                imperial_pint: 0.568261,
+                imperial_fluid_ounce: 0.0284131,
+                cubic_foot: 28.3168,
+                cubic_inch: 0.0163871
+            };
+            
+            // Convert when button is clicked
+            convertBtn.addEventListener('click', performConversion);
+            
+            // Also convert when input changes
+            fromValue.addEventListener('input', performConversion);
+            fromUnit.addEventListener('change', performConversion);
+            toUnit.addEventListener('change', performConversion);
+            
+            // Swap units and values
+            swapBtn.addEventListener('click', function() {
+                const tempUnit = fromUnit.value;
+                fromUnit.value = toUnit.value;
+                toUnit.value = tempUnit;
+                
+                if (toValue.value !== '') {
+                    const tempValue = fromValue.value;
+                    fromValue.value = toValue.value;
+                    toValue.value = '';
+                    performConversion();
+                }
+            });
+            
+            // Perform the conversion
+            function performConversion() {
+                const from = parseFloat(fromValue.value);
+                
+                if (isNaN(from)) {
+                    toValue.value = '';
+                    return;
+                }
+                
+                const fromRate = conversionRates[fromUnit.value];
+                const toRate = conversionRates[toUnit.value];
+                
+                // Convert to liters first, then to target unit
+                const liters = from * fromRate;
+                const result = liters / toRate;
+                
+                // Display with appropriate precision
+                toValue.value = formatResult(result);
+            }
+            
+            // Format the result with appropriate decimal places
+            function formatResult(value) {
+                if (value === 0) return '0';
+                
+                const absValue = Math.abs(value);
+                
+                if (absValue >= 1000000) {
+                    return value.toExponential(6);
+                } else if (absValue >= 10000) {
+                    return value.toFixed(2);
+                } else if (absValue >= 100) {
+                    return value.toFixed(4);
+                } else if (absValue >= 10) {
+                    return value.toFixed(6);
+                } else if (absValue >= 0.1) {
+                    return value.toFixed(8);
+                } else if (absValue >= 0.01) {
+                    return value.toFixed(10);
+                } else if (absValue >= 0.0001) {
+                    return value.toFixed(12);
+                } else {
+                    return value.toExponential(6);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

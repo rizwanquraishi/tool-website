@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Length Converter - Multi-Tools</title>
+    <meta name="description" content="Convert between different length units with our free online Length Converter. Easily convert meters, feet, inches, kilometers, miles, yards, and more with instant results.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-ruler tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Length Converter</h1>
+                <div class="tool-description">
+                    <p>Convert between different units of length with our free Length Converter. Easily switch between metric and imperial measurements like meters, feet, inches, kilometers, miles, yards, and more with instant precise results.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Convert Length Units</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control" id="length-value" step="any" placeholder="Enter value">
+                                    <label for="length-value">Enter Value</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <select class="form-select" id="from-unit">
+                                        <option value="meter" selected>Meter (m)</option>
+                                        <option value="kilometer">Kilometer (km)</option>
+                                        <option value="centimeter">Centimeter (cm)</option>
+                                        <option value="millimeter">Millimeter (mm)</option>
+                                        <option value="micrometer">Micrometer (μm)</option>
+                                        <option value="nanometer">Nanometer (nm)</option>
+                                        <option value="mile">Mile (mi)</option>
+                                        <option value="yard">Yard (yd)</option>
+                                        <option value="foot">Foot (ft)</option>
+                                        <option value="inch">Inch (in)</option>
+                                        <option value="nauticalMile">Nautical Mile (nmi)</option>
+                                    </select>
+                                    <label for="from-unit">From</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <select class="form-select" id="to-unit">
+                                        <option value="meter">Meter (m)</option>
+                                        <option value="kilometer">Kilometer (km)</option>
+                                        <option value="centimeter" selected>Centimeter (cm)</option>
+                                        <option value="millimeter">Millimeter (mm)</option>
+                                        <option value="micrometer">Micrometer (μm)</option>
+                                        <option value="nanometer">Nanometer (nm)</option>
+                                        <option value="mile">Mile (mi)</option>
+                                        <option value="yard">Yard (yd)</option>
+                                        <option value="foot">Foot (ft)</option>
+                                        <option value="inch">Inch (in)</option>
+                                        <option value="nauticalMile">Nautical Mile (nmi)</option>
+                                    </select>
+                                    <label for="to-unit">To</label>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <button class="btn btn-primary w-100 h-100" id="convert-button">Convert</button>
+                            </div>
+                        </div>
+
+                        <div class="result-box mt-4 p-4 bg-light rounded text-center" id="conversion-result">
+                            <p class="mb-0">Enter a value and select units to convert</p>
+                        </div>
+
+                        <div class="mt-3">
+                            <button class="btn btn-outline-secondary" id="swap-units">
+                                <i class="fas fa-exchange-alt me-2"></i>Swap Units
+                            </button>
+                            <button class="btn btn-outline-secondary" id="reset-button">
+                                <i class="fas fa-redo me-2"></i>Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Common Length Conversions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Meter to Feet</h6>
+                                        <p class="card-text">1 meter = 3.28084 feet</p>
+                                        <p class="card-text">1 foot = 0.3048 meters</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Kilometer to Mile</h6>
+                                        <p class="card-text">1 kilometer = 0.621371 miles</p>
+                                        <p class="card-text">1 mile = 1.60934 kilometers</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Centimeter to Inch</h6>
+                                        <p class="card-text">1 centimeter = 0.393701 inches</p>
+                                        <p class="card-text">1 inch = 2.54 centimeters</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Meter to Yard</h6>
+                                        <p class="card-text">1 meter = 1.09361 yards</p>
+                                        <p class="card-text">1 yard = 0.9144 meters</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Millimeter to Inch</h6>
+                                        <p class="card-text">1 millimeter = 0.0393701 inches</p>
+                                        <p class="card-text">1 inch = 25.4 millimeters</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Kilometer to Nautical Mile</h6>
+                                        <p class="card-text">1 kilometer = 0.539957 nautical miles</p>
+                                        <p class="card-text">1 nautical mile = 1.852 kilometers</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Conversion History</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="conversion-history">
+                                <thead>
+                                    <tr>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Value</th>
+                                        <th>Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- History will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <button class="btn btn-outline-danger" id="clear-history">Clear History</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>How to Use the Length Converter</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Basic Usage</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Enter the value you want to convert in the input field</li>
+                                    <li>Select the unit you're converting from (e.g., meters)</li>
+                                    <li>Select the unit you want to convert to (e.g., feet)</li>
+                                    <li>Click the "Convert" button to see the result</li>
+                                    <li>The conversion result will appear in the box below</li>
+                                </ol>
+                                <p>You can also swap the units quickly by clicking the "Swap Units" button, or reset the form with the "Reset" button.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Supported Units</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>This Length Converter supports the following units:</p>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <ul>
+                                            <li>Meter (m)</li>
+                                            <li>Kilometer (km)</li>
+                                            <li>Centimeter (cm)</li>
+                                            <li>Millimeter (mm)</li>
+                                            <li>Micrometer (μm)</li>
+                                            <li>Nanometer (nm)</li>
+                                        </ul>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <ul>
+                                            <li>Mile (mi)</li>
+                                            <li>Yard (yd)</li>
+                                            <li>Foot (ft)</li>
+                                            <li>Inch (in)</li>
+                                            <li>Nautical Mile (nmi)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle"></i> About Length Units</h5>
+                    <p>Length units are used to measure distance. The metric system (meters, kilometers, etc.) is used internationally, while the imperial system (feet, yards, miles) is commonly used in the United States and a few other countries.</p>
+                    <p>The meter is the base unit of length in the International System of Units (SI). One meter was originally defined as one ten-millionth of the distance from the equator to the North Pole along a meridian passing through Paris.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get elements
+            const lengthInput = document.getElementById('length-value');
+            const fromUnitSelect = document.getElementById('from-unit');
+            const toUnitSelect = document.getElementById('to-unit');
+            const convertButton = document.getElementById('convert-button');
+            const swapButton = document.getElementById('swap-units');
+            const resetButton = document.getElementById('reset-button');
+            const conversionResult = document.getElementById('conversion-result');
+            const conversionHistory = document.getElementById('conversion-history').querySelector('tbody');
+            const clearHistoryButton = document.getElementById('clear-history');
+            
+            // Conversion factors to meters (base unit)
+            const conversionFactors = {
+                meter: 1,
+                kilometer: 1000,
+                centimeter: 0.01,
+                millimeter: 0.001,
+                micrometer: 0.000001,
+                nanometer: 0.000000001,
+                mile: 1609.34,
+                yard: 0.9144,
+                foot: 0.3048,
+                inch: 0.0254,
+                nauticalMile: 1852
+            };
+            
+            // Unit display names with symbols
+            const unitNames = {
+                meter: "Meter (m)",
+                kilometer: "Kilometer (km)",
+                centimeter: "Centimeter (cm)",
+                millimeter: "Millimeter (mm)",
+                micrometer: "Micrometer (μm)",
+                nanometer: "Nanometer (nm)",
+                mile: "Mile (mi)",
+                yard: "Yard (yd)",
+                foot: "Foot (ft)",
+                inch: "Inch (in)",
+                nauticalMile: "Nautical Mile (nmi)"
+            };
+            
+            // Load history from localStorage
+            let history = JSON.parse(localStorage.getItem('lengthConverterHistory')) || [];
+            renderHistory();
+            
+            // Event listener for the convert button
+            convertButton.addEventListener('click', convertLength);
+            
+            // Event listener for the swap button
+            swapButton.addEventListener('click', function() {
+                const fromValue = fromUnitSelect.value;
+                fromUnitSelect.value = toUnitSelect.value;
+                toUnitSelect.value = fromValue;
+            });
+            
+            // Event listener for the reset button
+            resetButton.addEventListener('click', function() {
+                lengthInput.value = '';
+                fromUnitSelect.value = 'meter';
+                toUnitSelect.value = 'centimeter';
+                conversionResult.innerHTML = '<p class="mb-0">Enter a value and select units to convert</p>';
+            });
+            
+            // Event listener for the clear history button
+            clearHistoryButton.addEventListener('click', function() {
+                history = [];
+                localStorage.setItem('lengthConverterHistory', JSON.stringify(history));
+                renderHistory();
+            });
+            
+            // Function to convert length
+            function convertLength() {
+                if (!lengthInput.value) {
+                    conversionResult.innerHTML = '<div class="alert alert-warning">Please enter a value to convert.</div>';
+                    return;
+                }
+                
+                const value = parseFloat(lengthInput.value);
+                const fromUnit = fromUnitSelect.value;
+                const toUnit = toUnitSelect.value;
+                
+                // Convert to base unit (meters)
+                const valueInMeters = value * conversionFactors[fromUnit];
+                
+                // Convert from base unit to target unit
+                const result = valueInMeters / conversionFactors[toUnit];
+                
+                // Format the result based on its magnitude
+                let formattedResult;
+                if (result < 0.000001 || result > 1000000) {
+                    formattedResult = result.toExponential(6);
+                } else {
+                    formattedResult = result.toLocaleString(undefined, {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 9
+                    });
+                }
+                
+                // Display the result
+                conversionResult.innerHTML = `
+                    <div class="alert alert-success">
+                        <h4 class="mb-3">${value.toLocaleString()} ${getUnitDisplay(fromUnit)} = ${formattedResult} ${getUnitDisplay(toUnit)}</h4>
+                        <p class="mb-0">Conversion formula: ${value} × ${getConversionFormula(fromUnit, toUnit)} = ${formattedResult}</p>
+                    </div>
+                `;
+                
+                // Add to history
+                addToHistory(fromUnit, toUnit, value, result);
+            }
+            
+            // Function to get unit display with symbol
+            function getUnitDisplay(unit) {
+                const unitData = unit.split('_');
+                const unitCode = unitData[0];
+                
+                return unitNames[unit] ? unitNames[unit].split(' ')[0] : unit;
+            }
+            
+            // Function to get conversion formula
+            function getConversionFormula(fromUnit, toUnit) {
+                if (fromUnit === toUnit) return "1";
+                
+                const fromToMeter = conversionFactors[fromUnit];
+                const meterToTo = 1 / conversionFactors[toUnit];
+                const directFactor = fromToMeter * meterToTo;
+                
+                return directFactor.toLocaleString(undefined, {
+                    minimumFractionDigits: 0,
+                    maximumFractionDigits: 9
+                });
+            }
+            
+            // Function to add conversion to history
+            function addToHistory(fromUnit, toUnit, value, result) {
+                // Format the result based on its magnitude
+                let formattedResult;
+                if (result < 0.000001 || result > 1000000) {
+                    formattedResult = result.toExponential(6);
+                } else {
+                    formattedResult = result.toLocaleString(undefined, {
+                        minimumFractionDigits: 0,
+                        maximumFractionDigits: 6
+                    });
+                }
+                
+                history.unshift({
+                    fromUnit: fromUnit,
+                    toUnit: toUnit,
+                    value: value,
+                    result: result,
+                    formattedResult: formattedResult
+                });
+                
+                // Limit history to 10 items
+                if (history.length > 10) {
+                    history.pop();
+                }
+                
+                // Save history to localStorage
+                localStorage.setItem('lengthConverterHistory', JSON.stringify(history));
+                
+                // Update the history table
+                renderHistory();
+            }
+            
+            // Function to render conversion history
+            function renderHistory() {
+                conversionHistory.innerHTML = '';
+                
+                if (history.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = '<td colspan="4" class="text-center">No conversion history yet</td>';
+                    conversionHistory.appendChild(row);
+                    return;
+                }
+                
+                history.forEach(item => {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${getUnitDisplay(item.fromUnit)}</td>
+                        <td>${getUnitDisplay(item.toUnit)}</td>
+                        <td>${item.value.toLocaleString()}</td>
+                        <td>${item.formattedResult}</td>
+                    `;
+                    
+                    conversionHistory.appendChild(row);
+                });
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

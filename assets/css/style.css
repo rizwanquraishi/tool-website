@@ -1,0 +1,256 @@
+/* Main Styles for Multi-Tools Website */
+
+/* Global Styles */
+:root {
+    --primary-color: #0d6efd;
+    --secondary-color: #6c757d;
+    --success-color: #28a745;
+    --info-color: #17a2b8;
+    --warning-color: #ffc107;
+    --danger-color: #dc3545;
+    --light-color: #f8f9fa;
+    --dark-color: #343a40;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #333;
+    background-color: #f9f9f9;
+}
+
+/* Tool Card Styles */
+.tool-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.tool-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.tool-card .card-body {
+    display: flex;
+    flex-direction: column;
+}
+
+.tool-card .card-title {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+}
+
+.tool-card .card-text {
+    flex-grow: 1;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+    color: #6c757d;
+}
+
+.tool-card .card-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: var(--primary-color);
+}
+
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #0d6efd 0%, #0dcaf0 100%);
+    color: white;
+    padding: 3rem 0;
+    border-radius: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.hero-section h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+}
+
+.hero-section p {
+    font-size: 1.25rem;
+    opacity: 0.9;
+}
+
+/* Search Bar Styling */
+.search-container {
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+#search-tools {
+    border-radius: 50px 0 0 50px;
+    padding-left: 1.5rem;
+}
+
+.search-container .btn {
+    border-radius: 0 50px 50px 0;
+}
+
+/* Section Headings */
+.tools-section h2 {
+    font-weight: 600;
+    color: #333;
+    position: relative;
+    margin-bottom: 2rem;
+}
+
+/* Ad Placeholder Styling */
+.ad-placeholder {
+    background-color: #f8f9fa;
+    border: 1px dashed #dee2e6;
+    border-radius: 0.25rem;
+    padding: 2rem;
+    text-align: center;
+    color: #6c757d;
+    margin-bottom: 2rem;
+}
+
+/* Footer Styling */
+footer {
+    background-color: #212529;
+    color: #fff;
+    padding-top: 3rem;
+    margin-top: 3rem;
+}
+
+footer h5 {
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+}
+
+footer .nav-link {
+    padding-left: 0;
+    color: rgba(255, 255, 255, 0.55);
+    transition: color 0.15s ease-in-out;
+}
+
+footer .nav-link:hover {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.social-links a {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    margin-right: 0.5rem;
+    transition: background-color 0.15s ease-in-out;
+}
+
+.social-links a:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #fff;
+}
+
+/* Individual Tool Page Styling */
+.tool-container {
+    background-color: white;
+    border-radius: 0.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.tool-header {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.tool-header h1 {
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.tool-description {
+    color: #6c757d;
+    max-width: 800px;
+    margin: 0 auto 2rem;
+    text-align: center;
+}
+
+.tool-controls {
+    margin-bottom: 2rem;
+}
+
+.tool-output {
+    background-color: #f8f9fa;
+    border-radius: 0.5rem;
+    padding: 1.5rem;
+    min-height: 200px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767.98px) {
+    .hero-section h1 {
+        font-size: 2rem;
+    }
+    
+    .hero-section p {
+        font-size: 1rem;
+    }
+    
+    .tool-card .card-icon {
+        font-size: 1.5rem;
+    }
+    
+    .tool-container {
+        padding: 1.5rem;
+    }
+}
+
+/* Category badges */
+.category-badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
+    vertical-align: baseline;
+    border-radius: 0.25rem;
+    color: #fff;
+    background-color: var(--primary-color);
+    margin-right: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.category-badge.image {
+    background-color: #fd7e14;
+}
+
+.category-badge.text {
+    background-color: #20c997;
+}
+
+.category-badge.calculator {
+    background-color: #6f42c1;
+}
+
+.category-badge.converter {
+    background-color: #0dcaf0;
+}
+
+.category-badge.seo {
+    background-color: #dc3545;
+}
+
+.category-badge.security {
+    background-color: #198754;
+}
+
+.category-badge.social {
+    background-color: #d63384;
+}
+
+.category-badge.misc {
+    background-color: #6c757d;
+} 

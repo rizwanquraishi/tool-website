@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHA256 Hash Generator - Multi-Tools</title>
+    <meta name="description" content="Generate secure SHA256 hashes from text or files. Free online tool to create cryptographic hash values for data integrity and security.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-fingerprint tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>SHA256 Hash Generator</h1>
+                <div class="tool-description">
+                    <p>Generate secure SHA256 hash values from text or files to verify data integrity, create checksums, or enhance security for passwords and sensitive information.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Generate SHA256 Hash</h5>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="input-mode-toggle">
+                            <label class="form-check-label text-white" for="input-mode-toggle">File Mode</label>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Text Input Mode -->
+                        <div id="text-input-container">
+                            <div class="mb-3">
+                                <label for="input-text" class="form-label">Text to Hash:</label>
+                                <textarea class="form-control" id="input-text" rows="5" placeholder="Enter text to generate SHA256 hash"></textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="encoding" id="utf8" value="utf8" checked>
+                                    <label class="form-check-label" for="utf8">UTF-8</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="encoding" id="ascii" value="ascii">
+                                    <label class="form-check-label" for="ascii">ASCII</label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="encoding" id="base64" value="base64">
+                                    <label class="form-check-label" for="base64">Base64 Input</label>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex">
+                                <button class="btn btn-primary" id="hash-text-btn">
+                                    <i class="fas fa-fingerprint"></i> Generate Hash
+                                </button>
+                                <button class="btn btn-outline-secondary" id="clear-text-btn">
+                                    <i class="fas fa-undo"></i> Clear
+                                </button>
+                                <button class="btn btn-outline-secondary" id="sample-text-btn">
+                                    <i class="fas fa-lightbulb"></i> Sample Text
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- File Input Mode -->
+                        <div id="file-input-container" class="d-none">
+                            <div class="mb-3">
+                                <label for="input-file" class="form-label">File to Hash:</label>
+                                <div class="input-group">
+                                    <input type="file" class="form-control" id="input-file">
+                                    <button class="btn btn-outline-secondary" type="button" id="clear-file-btn">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text">Select a file to generate a SHA256 hash. The file is processed locally in your browser and is not uploaded to any server.</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="progress d-none" id="hash-progress-container">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" id="hash-progress" role="progressbar" style="width: 0%"></div>
+                                </div>
+                                <div class="form-text" id="file-info"></div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex">
+                                <button class="btn btn-primary" id="hash-file-btn">
+                                    <i class="fas fa-fingerprint"></i> Generate Hash
+                                </button>
+                                <button class="btn btn-outline-secondary" id="cancel-hash-btn" disabled>
+                                    <i class="fas fa-stop"></i> Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">SHA256 Hash Result</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label for="hash-output" class="form-label">Generated SHA256 Hash:</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control font-monospace" id="hash-output" readonly placeholder="Hash output will appear here">
+                                <button class="btn btn-outline-primary" type="button" id="copy-hash-btn">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="output-format" id="hex-output" value="hex" checked>
+                                <label class="form-check-label" for="hex-output">Hexadecimal</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="output-format" id="base64-output" value="base64">
+                                <label class="form-check-label" for="base64-output">Base64</label>
+                            </div>
+                        </div>
+                        
+                        <div id="hash-details" class="d-none">
+                            <div class="alert alert-info">
+                                <div class="mb-2"><strong>Hash Details:</strong></div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-2">
+                                        <strong>Hash Length:</strong> <span id="hash-length"></span> characters
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <strong>Bytes:</strong> <span id="hash-bytes"></span> bytes
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <strong>Input Source:</strong> <span id="hash-source"></span>
+                                </div>
+                                <div id="hash-time-container" class="mb-2">
+                                    <strong>Generation Time:</strong> <span id="hash-time"></span> ms
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-warning d-none mt-3" id="copy-alert">
+                            Copied to clipboard!
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hash History -->
+                <div class="card mb-4" id="history-container">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Recent Hashes</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="no-history" class="text-center">
+                            <p>Your recent hash calculations will appear here.</p>
+                        </div>
+                        <div id="history-list" class="d-none">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Input</th>
+                                            <th>SHA256 Hash</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="history-table-body">
+                                        <!-- History items will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button class="btn btn-sm btn-danger" id="clear-history">
+                                    <i class="fas fa-trash"></i> Clear History
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>About SHA256 Hash Generator</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">How to Use</h5>
+                            </div>
+                            <div class="card-body">
+                                <h6>Text Mode:</h6>
+                                <ol>
+                                    <li>Enter the text you want to hash in the input area.</li>
+                                    <li>Select the appropriate encoding (UTF-8, ASCII, or Base64).</li>
+                                    <li>Click "Generate Hash" to create the SHA256 hash.</li>
+                                    <li>Choose your preferred output format (Hex or Base64).</li>
+                                    <li>Copy the hash using the "Copy" button.</li>
+                                </ol>
+                                
+                                <h6>File Mode:</h6>
+                                <ol>
+                                    <li>Toggle to "File Mode" using the switch in the card header.</li>
+                                    <li>Select the file you want to hash.</li>
+                                    <li>Click "Generate Hash" to create the SHA256 hash.</li>
+                                    <li>For large files, you'll see a progress indicator.</li>
+                                    <li>Copy the resulting hash for your verification needs.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">What is SHA256?</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>SHA256 (Secure Hash Algorithm 256-bit) is a cryptographic hash function that generates a unique 256-bit (32-byte) hash value for any input data. Key features include:</p>
+                                
+                                <ul>
+                                    <li><strong>One-way Function:</strong> It's practically impossible to derive the original input from the hash value.</li>
+                                    <li><strong>Deterministic:</strong> The same input will always produce the same hash output.</li>
+                                    <li><strong>Avalanche Effect:</strong> A small change in the input produces a completely different hash output.</li>
+                                    <li><strong>Fixed Length:</strong> Regardless of input size, the output is always 256 bits (64 hexadecimal characters).</li>
+                                    <li><strong>Collision Resistant:</strong> It's extremely unlikely for two different inputs to produce the same hash.</li>
+                                </ul>
+                                
+                                <h6>Common Uses:</h6>
+                                <ul>
+                                    <li>Verifying file integrity and checksums</li>
+                                    <li>Secure storage of passwords (with additional salting)</li>
+                                    <li>Digital signatures and certificates</li>
+                                    <li>Blockchain technology and cryptocurrencies</li>
+                                    <li>Data integrity verification in secure communications</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-shield-alt"></i> Privacy and Security</h5>
+                    <p>This tool processes all data locally in your browser. Your text or files are never sent to any server, ensuring complete privacy. The SHA256 algorithm is widely used for security purposes, but remember that for password storage, additional techniques like salting should be used.</p>
+                </div>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools-section mt-5">
+                <h3>Related Tools</h3>
+                <div class="row mt-3" id="related-tools">
+                    <!-- Related tools will be populated here -->
+                </div>
+            </div>
+
+            <!-- Ad Space -->
+            <div class="ad-space my-5">
+                <div class="ad-placeholder">
+                    <p class="mb-0">Advertisement Space</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    
+    <script>
+        // Local storage key for hash history
+        const STORAGE_KEY = 'sha256_hash_history';
+        
+        // Current hash operation variables
+        let currentFileReader = null;
+        let cancelFileHash = false;
+        
+        // Get hash history from local storage
+        function getHashHistory() {
+            const history = localStorage.getItem(STORAGE_KEY);
+            return history ? JSON.parse(history) : [];
+        }
+        
+        // Save hash history to local storage
+        function saveHashHistory(history) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(history));
+        }
+        
+        // Add a new hash to history
+        function addToHistory(input, hash, source) {
+            const history = getHashHistory();
+            const now = new Date();
+            
+            // Add new entry to the beginning
+            history.unshift({
+                input: input,
+                hash: hash,
+                source: source,
+                date: now.toISOString()
+            });
+            
+            // Limit to 10 entries
+            while (history.length > 10) {
+                history.pop();
+            }
+            
+            saveHashHistory(history);
+            displayHistory();
+        }
+        
+        // Display history in the UI
+        function displayHistory() {
+            const history = getHashHistory();
+            const historyTableBody = $('#history-table-body');
+            
+            if (history.length === 0) {
+                $('#history-list').addClass('d-none');
+                $('#no-history').removeClass('d-none');
+                return;
+            }
+            
+            $('#no-history').addClass('d-none');
+            $('#history-list').removeClass('d-none');
+            
+            historyTableBody.empty();
+            
+            history.forEach((item, index) => {
+                const date = new Date(item.date);
+                const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+                
+                // Truncate input for display
+                let displayInput = item.input;
+                if (item.source === 'File') {
+                    displayInput = item.input;
+                } else {
+                    displayInput = truncateText(item.input, 30);
+                }
+                
+                // Truncate hash for display
+                const displayHash = truncateText(item.hash, 20);
+                
+                const row = `
+                    <tr>
+                        <td><span title="${item.source === 'Text' ? item.input : ''}">${displayInput}</span></td>
+                        <td><span title="${item.hash}" class="font-monospace">${displayHash}</span></td>
+                        <td>${formattedDate}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary copy-history-btn" data-hash="${item.hash}">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                
+                historyTableBody.append(row);
+            });
+        }
+        
+        // Truncate text for display
+        function truncateText(text, maxLength) {
+            if (text.length <= maxLength) return text;
+            return text.substring(0, maxLength - 3) + '...';
+        }
+        
+        // Clear hash history
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear your hash history?')) {
+                localStorage.removeItem(STORAGE_KEY);
+                displayHistory();
+            }
+        }
+        
+        // Show copy alert
+        function showCopyAlert() {
+            const copyAlert = $('#copy-alert');
+            copyAlert.removeClass('d-none');
+            setTimeout(() => {
+                copyAlert.addClass('d-none');
+            }, 2000);
+        }
+        
+        // Copy to clipboard function
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            showCopyAlert();
+        }
+        
+        // Display hash details
+        function displayHashDetails(hash, source, time) {
+            $('#hash-length').text(hash.length);
+            $('#hash-bytes').text(hash.length / 2);
+            $('#hash-source').text(source);
+            
+            if (time) {
+                $('#hash-time').text(time);
+                $('#hash-time-container').removeClass('d-none');
+            } else {
+                $('#hash-time-container').addClass('d-none');
+            }
+            
+            $('#hash-details').removeClass('d-none');
+        }
+        
+        // Toggle between text and file input modes
+        function toggleInputMode() {
+            const isFileMode = $('#input-mode-toggle').is(':checked');
+            
+            if (isFileMode) {
+                $('#text-input-container').addClass('d-none');
+                $('#file-input-container').removeClass('d-none');
+            } else {
+                $('#file-input-container').addClass('d-none');
+                $('#text-input-container').removeClass('d-none');
+            }
+        }
+        
+        // Update hash output based on format selection
+        function updateHashOutput(hashWordArray) {
+            const outputFormat = $('input[name="output-format"]:checked').val();
+            let hashString;
+            
+            if (outputFormat === 'hex') {
+                hashString = CryptoJS.enc.Hex.stringify(hashWordArray);
+            } else {
+                hashString = CryptoJS.enc.Base64.stringify(hashWordArray);
+            }
+            
+            $('#hash-output').val(hashString);
+            return hashString;
+        }
+        
+        // Generate hash from text
+        function generateTextHash() {
+            const inputText = $('#input-text').val();
+            
+            if (!inputText) {
+                alert('Please enter text to hash');
+                return;
+            }
+            
+            const encoding = $('input[name="encoding"]:checked').val();
+            let wordArray;
+            
+            const startTime = performance.now();
+            
+            if (encoding === 'utf8') {
+                wordArray = CryptoJS.enc.Utf8.parse(inputText);
+            } else if (encoding === 'ascii') {
+                // For ASCII, we'll use UTF-8 but limit to ASCII range
+                wordArray = CryptoJS.enc.Utf8.parse(inputText);
+            } else if (encoding === 'base64') {
+                try {
+                    wordArray = CryptoJS.enc.Base64.parse(inputText);
+                } catch (e) {
+                    alert('Invalid Base64 input');
+                    return;
+                }
+            }
+            
+            const hashWordArray = CryptoJS.SHA256(wordArray);
+            const endTime = performance.now();
+            const timeTaken = Math.round(endTime - startTime);
+            
+            const hashString = updateHashOutput(hashWordArray);
+            
+            displayHashDetails(hashString, 'Text', timeTaken);
+            addToHistory(inputText, hashString, 'Text');
+        }
+        
+        // Handle file selection
+        function handleFileSelection() {
+            const fileInput = $('#input-file')[0];
+            const fileInfo = $('#file-info');
+            
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                const fileSize = formatFileSize(file.size);
+                fileInfo.html(`<strong>File:</strong> ${file.name} (${fileSize})`);
+            } else {
+                fileInfo.text('');
+            }
+        }
+        
+        // Format file size
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Generate hash from file
+        function generateFileHash() {
+            const fileInput = $('#input-file')[0];
+            
+            if (fileInput.files.length === 0) {
+                alert('Please select a file to hash');
+                return;
+            }
+            
+            const file = fileInput.files[0];
+            const chunkSize = 2097152; // 2MB chunks
+            let currentChunk = 0;
+            const chunks = Math.ceil(file.size / chunkSize);
+            let spark = new CryptoJS.lib.WordArray.init();
+            
+            // Reset cancel flag
+            cancelFileHash = false;
+            
+            // Setup progress bar
+            $('#hash-progress').css('width', '0%');
+            $('#hash-progress-container').removeClass('d-none');
+            $('#hash-file-btn').prop('disabled', true);
+            $('#cancel-hash-btn').prop('disabled', false);
+            
+            const startTime = performance.now();
+            
+            // Create file reader
+            currentFileReader = new FileReader();
+            
+            currentFileReader.onload = function(e) {
+                if (cancelFileHash) {
+                    // Hash operation was canceled
+                    currentFileReader = null;
+                    $('#hash-progress-container').addClass('d-none');
+                    $('#hash-file-btn').prop('disabled', false);
+                    $('#cancel-hash-btn').prop('disabled', true);
+                    return;
+                }
+                
+                // Append chunk to accumulated WordArray
+                const wordArray = CryptoJS.lib.WordArray.create(e.target.result);
+                spark = spark.concat(wordArray);
+                
+                currentChunk++;
+                
+                if (currentChunk < chunks) {
+                    // Update progress
+                    const progress = Math.round((currentChunk / chunks) * 100);
+                    $('#hash-progress').css('width', progress + '%');
+                    
+                    // Load next chunk
+                    loadNext();
+                } else {
+                    // We've loaded all chunks, now calculate the hash
+                    const hashWordArray = CryptoJS.SHA256(spark);
+                    const endTime = performance.now();
+                    const timeTaken = Math.round(endTime - startTime);
+                    
+                    const hashString = updateHashOutput(hashWordArray);
+                    
+                    // Update UI
+                    $('#hash-progress-container').addClass('d-none');
+                    $('#hash-file-btn').prop('disabled', false);
+                    $('#cancel-hash-btn').prop('disabled', true);
+                    
+                    displayHashDetails(hashString, 'File', timeTaken);
+                    addToHistory(file.name, hashString, 'File');
+                    
+                    currentFileReader = null;
+                }
+            };
+            
+            currentFileReader.onerror = function() {
+                alert('Error reading file');
+                $('#hash-progress-container').addClass('d-none');
+                $('#hash-file-btn').prop('disabled', false);
+                $('#cancel-hash-btn').prop('disabled', true);
+                currentFileReader = null;
+            };
+            
+            // Function to load the next chunk
+            function loadNext() {
+                const start = currentChunk * chunkSize;
+                const end = Math.min(start + chunkSize, file.size);
+                const slice = file.slice(start, end);
+                currentFileReader.readAsArrayBuffer(slice);
+            }
+            
+            // Start reading the first chunk
+            loadNext();
+        }
+        
+        // Cancel file hash operation
+        function cancelFileHashing() {
+            if (currentFileReader) {
+                cancelFileHash = true;
+                currentFileReader.abort();
+            }
+        }
+        
+        // Fill with sample text
+        function fillSampleText() {
+            $('#input-text').val('The quick brown fox jumps over the lazy dog');
+        }
+        
+        // Clear input fields
+        function clearInputs() {
+            $('#input-text').val('');
+            $('#hash-output').val('');
+            $('#hash-details').addClass('d-none');
+        }
+        
+        // Clear file selection
+        function clearFileSelection() {
+            $('#input-file').val('');
+            $('#file-info').text('');
+            $('#hash-progress-container').addClass('d-none');
+            $('#hash-output').val('');
+            $('#hash-details').addClass('d-none');
+        }
+        
+        // Document ready
+        $(document).ready(function() {
+            // Initialize
+            displayHistory();
+            
+            // Input mode toggle
+            $('#input-mode-toggle').change(toggleInputMode);
+            
+            // Text hash button
+            $('#hash-text-btn').click(generateTextHash);
+            
+            // Text clear button
+            $('#clear-text-btn').click(clearInputs);
+            
+            // Sample text button
+            $('#sample-text-btn').click(fillSampleText);
+            
+            // File input change handler
+            $('#input-file').change(handleFileSelection);
+            
+            // Clear file button
+            $('#clear-file-btn').click(clearFileSelection);
+            
+            // File hash button
+            $('#hash-file-btn').click(generateFileHash);
+            
+            // Cancel hash button
+            $('#cancel-hash-btn').click(cancelFileHashing);
+            
+            // Output format change
+            $('input[name="output-format"]').change(function() {
+                // If we have a hash already, update the output format
+                const currentHash = $('#hash-output').val();
+                if (currentHash) {
+                    // We'll need to convert from one format to another
+                    // First, we need to get the WordArray
+                    let wordArray;
+                    const previousFormat = ($(this).val() === 'hex') ? 'base64' : 'hex';
+                    
+                    if (previousFormat === 'hex') {
+                        wordArray = CryptoJS.enc.Hex.parse(currentHash);
+                    } else {
+                        wordArray = CryptoJS.enc.Base64.parse(currentHash);
+                    }
+                    
+                    updateHashOutput(wordArray);
+                }
+            });
+            
+            // Copy hash button
+            $('#copy-hash-btn').click(function() {
+                const hash = $('#hash-output').val();
+                if (hash) {
+                    copyToClipboard(hash);
+                }
+            });
+            
+            // Copy history item
+            $(document).on('click', '.copy-history-btn', function() {
+                copyToClipboard($(this).data('hash'));
+            });
+            
+            // Clear history button
+            $('#clear-history').click(clearHistory);
+            
+            // Get related tools
+            getRelatedTools('security-tools');
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,84 @@
+<header class="bg-dark text-white">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-tools me-2"></i>Multi-Tools
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link active" aria-current="page" href="index.html">Home</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="imageToolsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Image Tools
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="imageToolsDropdown">
+                            <li><a class="dropdown-item" href="tools/image-tools/image-to-png.html">Image to PNG</a></li>
+                            <li><a class="dropdown-item" href="tools/image-tools/image-to-jpg.html">Image to JPG</a></li>
+                            <li><a class="dropdown-item" href="tools/image-tools/image-resizer.html">Image Resizer</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#image-tools">All Image Tools</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="textToolsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Text Tools
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="textToolsDropdown">
+                            <li><a class="dropdown-item" href="tools/text-tools/word-counter.html">Word Counter</a></li>
+                            <li><a class="dropdown-item" href="tools/text-tools/character-counter.html">Character Counter</a></li>
+                            <li><a class="dropdown-item" href="tools/text-tools/case-converter.html">Case Converter</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#text-tools">All Text Tools</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="calcToolsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            Calculators
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="calcToolsDropdown">
+                            <li><a class="dropdown-item" href="tools/calculators/percentage-calculator.html">Percentage Calculator</a></li>
+                            <li><a class="dropdown-item" href="tools/calculators/age-calculator.html">Age Calculator</a></li>
+                            <li><a class="dropdown-item" href="tools/calculators/bmi-calculator.html">BMI Calculator</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#calculators">All Calculators</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <button class="btn btn-outline-light" type="button" data-bs-toggle="modal" data-bs-target="#searchModal">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+
+<!-- Search Modal -->
+<div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="searchModalLabel">Search Tools</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <input type="text" id="modal-search-input" class="form-control" placeholder="Type to search...">
+                <div id="search-results" class="mt-3">
+                    <!-- Search results will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div> 

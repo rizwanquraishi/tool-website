@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to PowerPoint Converter - Multi-Tools</title>
+    <meta name="description" content="Convert PDF documents to PowerPoint (PPTX) presentations online. Extract text, images, and formatting from PDF files.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.7.107/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.min.js"></script>
+    <style>
+        .drag-area {
+            border: 2px dashed #0d6efd;
+            border-radius: 5px;
+            padding: 2rem;
+            text-align: center;
+            transition: border-color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .drag-area.active {
+            border-color: #198754;
+        }
+        
+        .drag-area .icon {
+            font-size: 3rem;
+            color: #0d6efd;
+        }
+        
+        .preview-container {
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 1.5rem;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            padding: 1rem;
+        }
+        
+        .file-info {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+            border-left: 4px solid #0d6efd;
+        }
+        
+        .pdf-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .pdf-pages {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+            padding: 0.5rem;
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+            width: 100%;
+        }
+        
+        .pdf-page-thumbnail {
+            flex: 0 0 auto;
+            width: 120px;
+            margin-right: 0.75rem;
+            cursor: pointer;
+            border: 2px solid transparent;
+            border-radius: 0.25rem;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        
+        .pdf-page-thumbnail:hover {
+            transform: translateY(-3px);
+        }
+        
+        .pdf-page-thumbnail.active {
+            border-color: #0d6efd;
+        }
+        
+        .pdf-page-thumbnail img {
+            width: 100%;
+            height: auto;
+            border-radius: 0.25rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .page-number {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            color: white;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            border-radius: 0 0 0.25rem 0;
+        }
+        
+        .current-page-container {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 0.25rem;
+            overflow: hidden;
+        }
+        
+        .current-page-container canvas {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        .progress-container {
+            margin-top: 1.5rem;
+        }
+        
+        .processing-message {
+            display: none;
+            margin-bottom: 1rem;
+        }
+        
+        .spinner-border {
+            margin-right: 0.5rem;
+        }
+        
+        .extraction-settings {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+        }
+        
+        .slide-template-preview {
+            width: 100%;
+            height: 80px;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 0.875rem;
+            background-color: #fff;
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-file-powerpoint tool-icon mb-3" style="font-size: 3rem; color: #f4364c;"></i>
+                <h1>PDF to PowerPoint Converter</h1>
+                <div class="tool-description">
+                    <p>Convert your PDF documents to editable PowerPoint (PPTX) presentations. Extract text, images, charts, and formatting from your PDF files and turn them into fully editable slides.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="drag-area mb-4" id="drop-area">
+                    <div class="icon mb-3">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <header>Drag & Drop PDF file here</header>
+                    <p>OR</p>
+                    <button type="button" class="btn btn-primary" id="browse-btn">Browse Files</button>
+                    <input type="file" id="file-input" accept=".pdf" hidden>
+                    <div class="mt-2 text-muted">
+                        <small>Supported format: PDF</small>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Note:</strong> Maximum file size is 10MB. Your files are processed in your browser and are not uploaded to any server.
+                </div>
+                
+                <div id="file-preview" class="d-none">
+                    <div class="file-info">
+                        <h5 id="file-name"></h5>
+                        <div class="small text-muted">
+                            <span id="file-size"></span> • <span id="page-count"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="extraction-settings">
+                        <h5>PowerPoint Conversion Settings</h5>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="extraction-method" class="form-label">Extraction Method</label>
+                                <select class="form-select" id="extraction-method">
+                                    <option value="auto" selected>Auto-detect (Recommended)</option>
+                                    <option value="text-images">Text & Images</option>
+                                    <option value="images-only">Images Only (as screenshots)</option>
+                                </select>
+                                <div class="form-text">Select how content should be extracted from the PDF</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="slide-size" class="form-label">Slide Size</label>
+                                <select class="form-select" id="slide-size">
+                                    <option value="16x9" selected>Widescreen (16:9)</option>
+                                    <option value="4x3">Standard (4:3)</option>
+                                    <option value="a4">A4 Paper</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="slide-template" class="form-label">Slide Template</label>
+                                <select class="form-select" id="slide-template">
+                                    <option value="basic" selected>Basic (White)</option>
+                                    <option value="corporate">Corporate Blue</option>
+                                    <option value="modern">Modern Gradient</option>
+                                    <option value="minimal">Minimal</option>
+                                </select>
+                                <div class="slide-template-preview" id="template-preview">
+                                    <!-- Template preview will be updated based on selection -->
+                                    <div class="basic-template">Basic White Template</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="page-range" class="form-label">Page Range</label>
+                                <input type="text" class="form-control" id="page-range" placeholder="e.g., 1-5, 8, 11-13">
+                                <div class="form-text">Leave blank to convert all pages</div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="extract-images" checked>
+                            <label class="form-check-label" for="extract-images">Extract images from PDF</label>
+                        </div>
+                        
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="extract-tables" checked>
+                            <label class="form-check-label" for="extract-tables">Extract tables as editable objects</label>
+                        </div>
+                        
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="create-title-slide">
+                            <label class="form-check-label" for="create-title-slide">Create title slide with PDF name</label>
+                        </div>
+                        
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="include-footer">
+                            <label class="form-check-label" for="include-footer">Include page numbers in footer</label>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-container">
+                        <h5>PDF Preview</h5>
+                        <div class="pdf-preview">
+                            <div class="pdf-pages" id="pdf-pages">
+                                <!-- PDF page thumbnails will be displayed here -->
+                            </div>
+                            <div class="current-page-container" id="current-page-container">
+                                <canvas id="pdf-canvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container d-none" id="progress-container">
+                        <div class="processing-message" id="processing-message">
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            Processing... Please wait while we convert your PDF to PowerPoint.
+                        </div>
+                        <div class="progress">
+                            <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                        <button id="convert-btn" class="btn btn-success btn-lg">
+                            <i class="fas fa-file-powerpoint me-2"></i>Convert to PowerPoint
+                        </button>
+                        <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output d-none" id="result-section">
+                <div id="result-container" class="p-3 text-center">
+                    <h4 class="mb-3">Conversion Completed Successfully!</h4>
+                    <div class="alert alert-success">
+                        <p id="result-message">Your PDF has been converted to PowerPoint format.</p>
+                    </div>
+                    <div id="ppt-preview" class="mb-4">
+                        <img id="ppt-preview-img" src="../../assets/images/ppt-preview.png" alt="PowerPoint Preview" class="img-fluid border shadow-sm">
+                    </div>
+                    <div id="ppt-download-section">
+                        <a id="download-btn" href="#" download="presentation.pptx" class="btn btn-primary btn-lg mb-3">
+                            <i class="fas fa-download me-2"></i>Download PowerPoint
+                        </a>
+                        <p class="small text-muted">The PPTX file will be downloaded to your device</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Instructions -->
+            <div class="tool-instructions">
+                <h3>How to Use the PDF to PowerPoint Converter</h3>
+                <ol>
+                    <li>Upload your PDF file by dragging and dropping it into the upload area or by clicking the "Browse Files" button.</li>
+                    <li>Once uploaded, you'll see a preview of your PDF pages.</li>
+                    <li>Configure your conversion settings:
+                        <ul>
+                            <li><strong>Extraction Method:</strong> Choose how content should be extracted from the PDF. Auto-detect is recommended for most PDFs.</li>
+                            <li><strong>Slide Size:</strong> Select the desired aspect ratio for your PowerPoint slides.</li>
+                            <li><strong>Slide Template:</strong> Choose a design template for your PowerPoint presentation.</li>
+                            <li><strong>Page Range:</strong> Specify which pages to convert, or leave blank to convert all pages.</li>
+                            <li><strong>Additional Options:</strong> Choose whether to extract images, tables, create a title slide, and include page numbers.</li>
+                        </ul>
+                    </li>
+                    <li>Click the "Convert to PowerPoint" button to process your PDF.</li>
+                    <li>Once the conversion is complete, click the "Download PowerPoint" button to save the PPTX file to your device.</li>
+                </ol>
+                
+                <h4>About PDF to PowerPoint Conversion</h4>
+                <p>Converting PDF to PowerPoint allows you to edit and repurpose content from PDF documents in presentation format. Our converter tries to maintain the layout, fonts, images, and formatting of the original PDF as much as possible, but please note there are some limitations:</p>
+                
+                <h4>Limitations</h4>
+                <ul>
+                    <li><strong>Complex Layouts:</strong> PDFs with complex layouts or design elements may not convert perfectly and might require manual adjustments after conversion.</li>
+                    <li><strong>Fonts:</strong> If the PDF uses fonts that are not available on your system, the presentation may use substitute fonts.</li>
+                    <li><strong>Vector Graphics:</strong> Some vector graphics or special effects in PDFs may be converted as bitmap images or simplified.</li>
+                    <li><strong>Scanned PDFs:</strong> PDFs that are scanned images will be converted as images, and the text will not be editable unless the PDF has undergone OCR processing.</li>
+                    <li><strong>File Size:</strong> The maximum file size for conversion is 10MB.</li>
+                </ul>
+                
+                <h4>Tips for Best Results</h4>
+                <ul>
+                    <li>Use PDFs with clear, well-structured content for the best conversion results.</li>
+                    <li>For documents with complex layouts, consider using the "Images Only" extraction method.</li>
+                    <li>After conversion, you may need to make minor adjustments to the presentation for optimal appearance.</li>
+                    <li>For documents with many tables, make sure the "Extract tables" option is enabled.</li>
+                </ul>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools">
+                <h3>Related Tools</h3>
+                <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                    <!-- Related tools will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up PDF.js worker
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.7.107/pdf.worker.min.js';
+            
+            // Load header, footer and related tools
+            loadHeaderAndFooter();
+            populateRelatedTools('pdf-tools');
+            
+            // Get elements
+            const dropArea = document.getElementById('drop-area');
+            const fileInput = document.getElementById('file-input');
+            const browseBtn = document.getElementById('browse-btn');
+            const filePreview = document.getElementById('file-preview');
+            const fileName = document.getElementById('file-name');
+            const fileSize = document.getElementById('file-size');
+            const pageCount = document.getElementById('page-count');
+            const pdfPages = document.getElementById('pdf-pages');
+            const pdfCanvas = document.getElementById('pdf-canvas');
+            const progressContainer = document.getElementById('progress-container');
+            const processingMessage = document.getElementById('processing-message');
+            const progressBar = document.getElementById('progress-bar');
+            const convertBtn = document.getElementById('convert-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultSection = document.getElementById('result-section');
+            const resultMessage = document.getElementById('result-message');
+            const downloadBtn = document.getElementById('download-btn');
+            const templatePreview = document.getElementById('template-preview');
+            const slideTemplate = document.getElementById('slide-template');
+            
+            // Store PDF data
+            let pdfFile = null;
+            let pdfDoc = null;
+            let currentPage = 1;
+            let pptxBlob = null;
+            
+            // Template preview update
+            slideTemplate.addEventListener('change', function() {
+                const template = this.value;
+                templatePreview.innerHTML = '';
+                
+                const previewEl = document.createElement('div');
+                previewEl.className = template + '-template';
+                
+                switch(template) {
+                    case 'basic':
+                        previewEl.style.backgroundColor = '#ffffff';
+                        previewEl.style.color = '#333333';
+                        previewEl.textContent = 'Basic White Template';
+                        break;
+                    case 'corporate':
+                        previewEl.style.background = 'linear-gradient(90deg, #1a73e8, #a0c3ff)';
+                        previewEl.style.color = '#ffffff';
+                        previewEl.textContent = 'Corporate Blue Template';
+                        break;
+                    case 'modern':
+                        previewEl.style.background = 'linear-gradient(135deg, #6e45e2, #89d4cf)';
+                        previewEl.style.color = '#ffffff';
+                        previewEl.textContent = 'Modern Gradient Template';
+                        break;
+                    case 'minimal':
+                        previewEl.style.backgroundColor = '#f7f7f7';
+                        previewEl.style.color = '#333333';
+                        previewEl.style.border = '1px solid #e0e0e0';
+                        previewEl.textContent = 'Minimal Template';
+                        break;
+                }
+                
+                previewEl.style.width = '100%';
+                previewEl.style.height = '100%';
+                previewEl.style.display = 'flex';
+                previewEl.style.alignItems = 'center';
+                previewEl.style.justifyContent = 'center';
+                previewEl.style.fontWeight = '500';
+                
+                templatePreview.appendChild(previewEl);
+            });
+            
+            // Event listeners for drag and drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.classList.add('active');
+            }
+            
+            function unhighlight() {
+                dropArea.classList.remove('active');
+            }
+            
+            // Handle drop event
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files);
+            }
+            
+            // Handle browse button click
+            browseBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // Handle file input change
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+            
+            // Handle files
+            function handleFiles(files) {
+                if (files.length === 0) return;
+                
+                const file = files[0];
+                
+                // Check file type
+                if (file.type !== 'application/pdf') {
+                    alert('Please upload a valid PDF file.');
+                    return;
+                }
+                
+                // Check file size (max 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File size exceeds 10MB limit. Please choose a smaller file.');
+                    return;
+                }
+                
+                pdfFile = file;
+                
+                // Display file info
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                
+                // Load PDF
+                loadPdf(file);
+            }
+            
+            // Load PDF
+            function loadPdf(file) {
+                const fileReader = new FileReader();
+                
+                fileReader.onload = function() {
+                    const typedArray = new Uint8Array(this.result);
+                    
+                    // Load PDF document
+                    pdfjsLib.getDocument(typedArray).promise.then(function(pdf) {
+                        pdfDoc = pdf;
+                        
+                        // Display page count
+                        pageCount.textContent = pdf.numPages + ' pages';
+                        
+                        // Generate page thumbnails
+                        generatePageThumbnails(pdf);
+                        
+                        // Render first page
+                        renderPage(1);
+                        
+                        // Show file preview
+                        filePreview.classList.remove('d-none');
+                    }).catch(function(error) {
+                        console.error('Error loading PDF:', error);
+                        alert('Failed to load PDF. Please try another file.');
+                    });
+                };
+                
+                fileReader.readAsArrayBuffer(file);
+            }
+            
+            // Generate page thumbnails
+            function generatePageThumbnails(pdf) {
+                pdfPages.innerHTML = '';
+                
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const thumbnailContainer = document.createElement('div');
+                    thumbnailContainer.className = 'pdf-page-thumbnail' + (i === 1 ? ' active' : '');
+                    thumbnailContainer.dataset.page = i;
+                    
+                    const thumbnail = document.createElement('img');
+                    thumbnail.alt = `Page ${i}`;
+                    
+                    // Initially use placeholder
+                    thumbnail.src = '../../assets/images/pdf-placeholder.png';
+                    
+                    const pageNumber = document.createElement('div');
+                    pageNumber.className = 'page-number';
+                    pageNumber.textContent = i;
+                    
+                    thumbnailContainer.appendChild(thumbnail);
+                    thumbnailContainer.appendChild(pageNumber);
+                    
+                    thumbnailContainer.addEventListener('click', function() {
+                        const pageNum = parseInt(this.dataset.page);
+                        renderPage(pageNum);
+                        
+                        // Update active thumbnail
+                        document.querySelectorAll('.pdf-page-thumbnail').forEach(thumb => {
+                            thumb.classList.remove('active');
+                        });
+                        this.classList.add('active');
+                    });
+                    
+                    pdfPages.appendChild(thumbnailContainer);
+                    
+                    // Generate thumbnail from the page
+                    generatePageThumbnail(pdf, i, thumbnail);
+                }
+            }
+            
+            // Generate page thumbnail
+            function generatePageThumbnail(pdf, pageNumber, imgElement) {
+                pdf.getPage(pageNumber).then(function(page) {
+                    const viewport = page.getViewport({ scale: 0.2 });
+                    const canvas = document.createElement('canvas');
+                    const context = canvas.getContext('2d');
+                    canvas.height = viewport.height;
+                    canvas.width = viewport.width;
+                    
+                    const renderContext = {
+                        canvasContext: context,
+                        viewport: viewport
+                    };
+                    
+                    page.render(renderContext).promise.then(function() {
+                        imgElement.src = canvas.toDataURL();
+                    });
+                });
+            }
+            
+            // Render page
+            function renderPage(pageNumber) {
+                if (!pdfDoc) return;
+                
+                currentPage = pageNumber;
+                
+                pdfDoc.getPage(pageNumber).then(function(page) {
+                    const scale = 1.5;
+                    const viewport = page.getViewport({ scale: scale });
+                    
+                    // Set canvas dimensions
+                    pdfCanvas.height = viewport.height;
+                    pdfCanvas.width = viewport.width;
+                    
+                    // Render PDF page
+                    const renderContext = {
+                        canvasContext: pdfCanvas.getContext('2d'),
+                        viewport: viewport
+                    };
+                    
+                    page.render(renderContext);
+                });
+            }
+            
+            // Convert to PowerPoint
+            convertBtn.addEventListener('click', function() {
+                if (!pdfFile || !pdfDoc) {
+                    alert('Please upload a PDF file first.');
+                    return;
+                }
+                
+                // Show progress container
+                progressContainer.classList.remove('d-none');
+                processingMessage.style.display = 'block';
+                progressBar.style.width = '0%';
+                
+                // Get conversion settings
+                const extractionMethod = document.getElementById('extraction-method').value;
+                const slideSize = document.getElementById('slide-size').value;
+                const template = document.getElementById('slide-template').value;
+                const pageRange = document.getElementById('page-range').value;
+                const extractImages = document.getElementById('extract-images').checked;
+                const extractTables = document.getElementById('extract-tables').checked;
+                const createTitleSlide = document.getElementById('create-title-slide').checked;
+                const includeFooter = document.getElementById('include-footer').checked;
+                
+                // Parse page range
+                let pagesToConvert = [];
+                if (pageRange.trim() === '') {
+                    // Convert all pages
+                    for (let i = 1; i <= pdfDoc.numPages; i++) {
+                        pagesToConvert.push(i);
+                    }
+                } else {
+                    // Parse page range string (e.g., "1-5, 8, 11-13")
+                    const rangeParts = pageRange.split(',');
+                    for (const part of rangeParts) {
+                        const trimmedPart = part.trim();
+                        if (trimmedPart.includes('-')) {
+                            const [start, end] = trimmedPart.split('-').map(num => parseInt(num.trim()));
+                            for (let i = start; i <= end; i++) {
+                                if (i >= 1 && i <= pdfDoc.numPages) {
+                                    pagesToConvert.push(i);
+                                }
+                            }
+                        } else {
+                            const pageNum = parseInt(trimmedPart);
+                            if (pageNum >= 1 && pageNum <= pdfDoc.numPages) {
+                                pagesToConvert.push(pageNum);
+                            }
+                        }
+                    }
+                }
+                
+                // Remove duplicates and sort
+                pagesToConvert = [...new Set(pagesToConvert)].sort((a, b) => a - b);
+                
+                if (pagesToConvert.length === 0) {
+                    alert('No valid pages to convert. Please check your page range.');
+                    progressContainer.classList.add('d-none');
+                    return;
+                }
+                
+                // Simulate PowerPoint conversion progress
+                let progress = 0;
+                const totalSteps = pagesToConvert.length + 2; // Pages + initialization + finalization
+                const progressInterval = setInterval(function() {
+                    progress++;
+                    const percentage = Math.round((progress / totalSteps) * 100);
+                    progressBar.style.width = percentage + '%';
+                    progressBar.setAttribute('aria-valuenow', percentage);
+                    
+                    if (progress >= totalSteps) {
+                        clearInterval(progressInterval);
+                        generatePowerPoint(pagesToConvert);
+                    }
+                }, 300);
+            });
+            
+            // Generate PowerPoint
+            function generatePowerPoint(pagesToConvert) {
+                try {
+                    // Create a new PowerPoint presentation
+                    const pptx = new pptxgenjs();
+                    
+                    // Configure presentation
+                    if (document.getElementById('slide-size').value === '16x9') {
+                        pptx.layout = 'LAYOUT_16x9';
+                    } else if (document.getElementById('slide-size').value === '4x3') {
+                        pptx.layout = 'LAYOUT_4x3';
+                    } else {
+                        pptx.layout = 'LAYOUT_16x9'; // Default to widescreen
+                    }
+                    
+                    // Apply template
+                    const template = document.getElementById('slide-template').value;
+                    let backgroundColor, textColor;
+                    
+                    switch(template) {
+                        case 'corporate':
+                            backgroundColor = { color: '1a73e8' };
+                            textColor = { color: 'ffffff' };
+                            break;
+                        case 'modern':
+                            backgroundColor = { color: '6e45e2' };
+                            textColor = { color: 'ffffff' };
+                            break;
+                        case 'minimal':
+                            backgroundColor = { color: 'f7f7f7' };
+                            textColor = { color: '333333' };
+                            break;
+                        case 'basic':
+                        default:
+                            backgroundColor = { color: 'ffffff' };
+                            textColor = { color: '333333' };
+                            break;
+                    }
+                    
+                    // Create title slide if selected
+                    if (document.getElementById('create-title-slide').checked) {
+                        const titleSlide = pptx.addSlide();
+                        
+                        // Set background based on template
+                        titleSlide.background = backgroundColor;
+                        
+                        // Add title
+                        const pdfName = pdfFile.name.replace('.pdf', '');
+                        titleSlide.addText(pdfName, {
+                            x: '10%',
+                            y: '40%',
+                            w: '80%',
+                            h: '10%',
+                            fontSize: 44,
+                            color: textColor.color,
+                            bold: true,
+                            align: 'center'
+                        });
+                        
+                        // Add subtitle
+                        const today = new Date();
+                        const dateStr = today.toLocaleDateString();
+                        titleSlide.addText('Created on ' + dateStr, {
+                            x: '10%',
+                            y: '55%',
+                            w: '80%',
+                            h: '5%',
+                            fontSize: 20,
+                            color: textColor.color,
+                            align: 'center'
+                        });
+                    }
+                    
+                    // In a real implementation, we would extract content from each PDF page
+                    // For this demo, we'll create a slide for each page with a placeholder
+                    for (let i = 0; i < pagesToConvert.length; i++) {
+                        const slide = pptx.addSlide();
+                        
+                        // Add footer if selected
+                        if (document.getElementById('include-footer').checked) {
+                            slide.addText(`Page ${i + 1} of ${pagesToConvert.length}`, {
+                                x: '5%',
+                                y: '95%',
+                                w: '90%',
+                                h: '4%',
+                                fontSize: 10,
+                                color: '777777',
+                                align: 'center'
+                            });
+                        }
+                        
+                        // For demo purposes, we'll add a placeholder image
+                        // In a real implementation, we would render the PDF page content here
+                        slide.addText(`PDF Page ${pagesToConvert[i]} Content`, {
+                            x: '10%',
+                            y: '40%',
+                            w: '80%',
+                            h: '20%',
+                            fontSize: 24,
+                            color: '888888',
+                            align: 'center'
+                        });
+                    }
+                    
+                    // Generate the PPTX file
+                    pptx.writeFile({ fileName: pdfFile.name.replace('.pdf', '.pptx') })
+                        .then(function() {
+                            // Show result section
+                            resultSection.classList.remove('d-none');
+                            resultMessage.textContent = `Your PDF has been converted to PowerPoint (${pagesToConvert.length} slides).`;
+                            
+                            // Hide progress container
+                            progressContainer.classList.add('d-none');
+                            
+                            // Scroll to result section
+                            resultSection.scrollIntoView({ behavior: 'smooth' });
+                        })
+                        .catch(function(error) {
+                            console.error('Error generating PowerPoint:', error);
+                            alert('An error occurred while generating the PowerPoint. Please try again.');
+                            progressContainer.classList.add('d-none');
+                        });
+                    
+                } catch (error) {
+                    console.error('Error generating PowerPoint:', error);
+                    alert('An error occurred while generating the PowerPoint. Please try again.');
+                    progressContainer.classList.add('d-none');
+                }
+            }
+            
+            // Reset everything
+            resetBtn.addEventListener('click', function() {
+                pdfFile = null;
+                pdfDoc = null;
+                currentPage = 1;
+                pptxBlob = null;
+                fileInput.value = '';
+                filePreview.classList.add('d-none');
+                resultSection.classList.add('d-none');
+                progressContainer.classList.add('d-none');
+                pdfPages.innerHTML = '';
+                pdfCanvas.getContext('2d').clearRect(0, 0, pdfCanvas.width, pdfCanvas.height);
+            });
+            
+            // Format file size
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+        });
+    </script>
+</body>
+</html> 

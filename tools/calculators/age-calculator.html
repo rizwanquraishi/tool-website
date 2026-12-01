@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Age Calculator - Multi-Tools</title>
+    <meta name="description" content="Calculate your exact age in years, months, days, hours, minutes and seconds with our free Age Calculator. Find out how many days until your next birthday.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-birthday-cake tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Age Calculator</h1>
+                <div class="tool-description">
+                    <p>Calculate your precise age in years, months, days, hours, minutes, and seconds. Find out how old you are and when your next birthday will be.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Calculate Your Age</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="date" class="form-control" id="birth-date" max="">
+                                    <label for="birth-date">Birth Date</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-floating">
+                                    <input type="datetime-local" class="form-control" id="calc-date">
+                                    <label for="calc-date">As Of Date (Optional)</label>
+                                </div>
+                                <div class="form-text">Leave blank to use current date and time</div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-12 d-grid">
+                                <button class="btn btn-primary" id="calculate-age-btn">Calculate Age</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Age Results</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="age-result" class="text-center p-4">
+                            <div class="alert alert-info">
+                                Enter your birthdate above and click "Calculate Age" to see your results.
+                            </div>
+                        </div>
+
+                        <div class="row mt-4" id="age-details" style="display: none;">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0">Age Breakdown</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-striped">
+                                            <tbody>
+                                                <tr>
+                                                    <th>In Years</th>
+                                                    <td id="age-years">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>In Months</th>
+                                                    <td id="age-months">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>In Weeks</th>
+                                                    <td id="age-weeks">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>In Days</th>
+                                                    <td id="age-days">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>In Hours</th>
+                                                    <td id="age-hours">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>In Minutes</th>
+                                                    <td id="age-minutes">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>In Seconds</th>
+                                                    <td id="age-seconds">-</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header bg-primary text-white">
+                                        <h5 class="mb-0">Birthday Information</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <table class="table table-striped">
+                                            <tbody>
+                                                <tr>
+                                                    <th>Day of Birth</th>
+                                                    <td id="birth-day-of-week">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Zodiac Sign</th>
+                                                    <td id="zodiac-sign">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Chinese Zodiac</th>
+                                                    <td id="chinese-zodiac">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Next Birthday</th>
+                                                    <td id="next-birthday">-</td>
+                                                </tr>
+                                                <tr>
+                                                    <th>Days Until Next Birthday</th>
+                                                    <td id="days-to-birthday">-</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>How to Use the Age Calculator</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Basic Usage</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Select your birth date using the date picker</li>
+                                    <li>Optionally, select a specific calculation date (defaults to current date and time)</li>
+                                    <li>Click the "Calculate Age" button</li>
+                                    <li>View your age in various units and additional birthday information</li>
+                                </ol>
+                                <p>The calculator shows your exact age broken down into years, months, weeks, days, hours, minutes, and seconds.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Additional Information</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>Besides your age, this calculator also provides:</p>
+                                <ul>
+                                    <li>The day of the week you were born</li>
+                                    <li>Your zodiac sign based on Western astrology</li>
+                                    <li>Your Chinese zodiac animal</li>
+                                    <li>The date of your next birthday</li>
+                                    <li>How many days until your next birthday</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle"></i> About Age Calculation</h5>
+                    <p>The age calculator uses the Gregorian calendar for calculations. It accounts for leap years and varying month lengths. For the most accurate calculation, include your birth time if known. The calculation is done in your local time zone.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set max date for birth date input to today
+            const today = new Date();
+            const birthDateInput = document.getElementById('birth-date');
+            if (birthDateInput) {
+                birthDateInput.max = today.toISOString().split('T')[0];
+            }
+            
+            // Set default value for calculation date
+            const calcDateInput = document.getElementById('calc-date');
+            if (calcDateInput) {
+                calcDateInput.value = today.toISOString().slice(0, 16);
+            }
+            
+            // Get calculation button and add event listener
+            const calculateBtn = document.getElementById('calculate-age-btn');
+            if (calculateBtn) {
+                calculateBtn.addEventListener('click', calculateAge);
+            }
+            
+            // Function to calculate age
+            function calculateAge() {
+                const birthDateValue = birthDateInput.value;
+                if (!birthDateValue) {
+                    document.getElementById('age-result').innerHTML = `
+                        <div class="alert alert-warning">
+                            Please enter your birth date to calculate your age.
+                        </div>
+                    `;
+                    document.getElementById('age-details').style.display = 'none';
+                    return;
+                }
+                
+                // Get the calculation date (use current date/time if not provided)
+                let calculationDate;
+                if (calcDateInput.value) {
+                    calculationDate = new Date(calcDateInput.value);
+                } else {
+                    calculationDate = new Date();
+                }
+                
+                // Create Date objects
+                const birthDate = new Date(birthDateValue);
+                
+                // Check if birth date is in the future
+                if (birthDate > calculationDate) {
+                    document.getElementById('age-result').innerHTML = `
+                        <div class="alert alert-warning">
+                            Birth date cannot be in the future. Please select a valid date.
+                        </div>
+                    `;
+                    document.getElementById('age-details').style.display = 'none';
+                    return;
+                }
+                
+                // Calculate the difference in milliseconds
+                const diffMs = calculationDate - birthDate;
+                
+                // Convert to different units
+                const diffSeconds = Math.floor(diffMs / 1000);
+                const diffMinutes = Math.floor(diffSeconds / 60);
+                const diffHours = Math.floor(diffMinutes / 60);
+                const diffDays = Math.floor(diffHours / 24);
+                const diffWeeks = Math.floor(diffDays / 7);
+                
+                // Calculate years, months and days
+                let years = calculationDate.getFullYear() - birthDate.getFullYear();
+                let months = calculationDate.getMonth() - birthDate.getMonth();
+                let days = calculationDate.getDate() - birthDate.getDate();
+                
+                // Adjust months and years if needed
+                if (days < 0) {
+                    months--;
+                    // Get the last day of the previous month
+                    const lastMonth = new Date(calculationDate.getFullYear(), calculationDate.getMonth(), 0);
+                    days += lastMonth.getDate();
+                }
+                
+                if (months < 0) {
+                    years--;
+                    months += 12;
+                }
+                
+                // Total months
+                const totalMonths = years * 12 + months;
+                
+                // Calculate next birthday
+                const nextBirthdayYear = (calculationDate.getMonth() > birthDate.getMonth() || 
+                                        (calculationDate.getMonth() === birthDate.getMonth() && 
+                                         calculationDate.getDate() >= birthDate.getDate())) ? 
+                                        calculationDate.getFullYear() + 1 : calculationDate.getFullYear();
+                
+                const nextBirthday = new Date(nextBirthdayYear, birthDate.getMonth(), birthDate.getDate());
+                
+                // Days until next birthday
+                const daysToBirthday = Math.ceil((nextBirthday - calculationDate) / (1000 * 60 * 60 * 24));
+                
+                // Get day of week for birth date
+                const daysOfWeek = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+                const dayOfWeek = daysOfWeek[birthDate.getDay()];
+                
+                // Get zodiac sign
+                const zodiacSign = getZodiacSign(birthDate.getMonth() + 1, birthDate.getDate());
+                
+                // Get Chinese zodiac
+                const chineseZodiac = getChineseZodiac(birthDate.getFullYear());
+                
+                // Display the results
+                document.getElementById('age-result').innerHTML = `
+                    <h3 class="mb-4">You are ${years} years, ${months} months, and ${days} days old</h3>
+                    <p class="mb-0 text-muted">as of ${calculationDate.toLocaleDateString()} ${calculationDate.toLocaleTimeString()}</p>
+                `;
+                
+                // Display detailed results
+                document.getElementById('age-years').textContent = years;
+                document.getElementById('age-months').textContent = totalMonths;
+                document.getElementById('age-weeks').textContent = diffWeeks;
+                document.getElementById('age-days').textContent = diffDays;
+                document.getElementById('age-hours').textContent = diffHours;
+                document.getElementById('age-minutes').textContent = diffMinutes;
+                document.getElementById('age-seconds').textContent = diffSeconds;
+                
+                document.getElementById('birth-day-of-week').textContent = dayOfWeek;
+                document.getElementById('zodiac-sign').textContent = zodiacSign;
+                document.getElementById('chinese-zodiac').textContent = chineseZodiac;
+                document.getElementById('next-birthday').textContent = nextBirthday.toLocaleDateString();
+                document.getElementById('days-to-birthday').textContent = daysToBirthday;
+                
+                // Show details
+                document.getElementById('age-details').style.display = 'flex';
+            }
+            
+            // Function to get zodiac sign
+            function getZodiacSign(month, day) {
+                const signs = [
+                    { name: "Capricorn", start: [1, 1], end: [1, 19] },
+                    { name: "Aquarius", start: [1, 20], end: [2, 18] },
+                    { name: "Pisces", start: [2, 19], end: [3, 20] },
+                    { name: "Aries", start: [3, 21], end: [4, 19] },
+                    { name: "Taurus", start: [4, 20], end: [5, 20] },
+                    { name: "Gemini", start: [5, 21], end: [6, 20] },
+                    { name: "Cancer", start: [6, 21], end: [7, 22] },
+                    { name: "Leo", start: [7, 23], end: [8, 22] },
+                    { name: "Virgo", start: [8, 23], end: [9, 22] },
+                    { name: "Libra", start: [9, 23], end: [10, 22] },
+                    { name: "Scorpio", start: [10, 23], end: [11, 21] },
+                    { name: "Sagittarius", start: [11, 22], end: [12, 21] },
+                    { name: "Capricorn", start: [12, 22], end: [12, 31] }
+                ];
+                
+                for (const sign of signs) {
+                    if (
+                        (month === sign.start[0] && day >= sign.start[1]) ||
+                        (month === sign.end[0] && day <= sign.end[1])
+                    ) {
+                        return sign.name;
+                    }
+                }
+                
+                return "Unknown";
+            }
+            
+            // Function to get Chinese zodiac
+            function getChineseZodiac(year) {
+                const animals = [
+                    "Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake",
+                    "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"
+                ];
+                
+                // Chinese zodiac cycles every 12 years, starting from 1900 (Rat)
+                return animals[(year - 1900) % 12];
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

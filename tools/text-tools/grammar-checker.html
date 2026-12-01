@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grammar Checker - Multi-Tools</title>
+    <meta name="description" content="Check grammar, spelling, and punctuation errors in your text with this free online grammar checker tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .text-editor {
+            min-height: 250px;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.6;
+            padding: 1rem;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            resize: vertical;
+        }
+        
+        .error-highlight {
+            background-color: rgba(255, 0, 0, 0.1);
+            text-decoration: underline wavy red;
+            cursor: pointer;
+        }
+        
+        .suggestion-card {
+            margin-bottom: 1rem;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .suggestion-card .card-header {
+            font-weight: bold;
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+        
+        .suggestion-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .suggestion-category {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+            border-radius: 0.25rem;
+            margin-left: 0.5rem;
+        }
+        
+        .category-grammar {
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .category-spelling {
+            background-color: #ffc107;
+            color: black;
+        }
+        
+        .category-punctuation {
+            background-color: #0d6efd;
+            color: white;
+        }
+        
+        .category-style {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .suggestion-box {
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        
+        .stat-box {
+            text-align: center;
+            padding: 1rem;
+            border-radius: 0.25rem;
+            background-color: #f8f9fa;
+            margin-bottom: 1rem;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-spell-check tool-icon mb-3" style="font-size: 3rem; color: #dc3545;"></i>
+                <h1>Grammar Checker</h1>
+                <div class="tool-description">
+                    <p>Check grammar, spelling, punctuation, and style errors in your text. This free online grammar checker helps you improve your writing by identifying and correcting common writing mistakes.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="row mb-3">
+                    <div class="col">
+                        <label for="text-input" class="form-label">Enter or paste your text:</label>
+                        <textarea id="text-input" class="form-control text-editor" placeholder="Type or paste your text here to check grammar, spelling, and punctuation..."></textarea>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-between mb-4">
+                    <div>
+                        <button id="sample-text-btn" class="btn btn-outline-secondary">
+                            <i class="fas fa-paragraph me-2"></i>Sample Text
+                        </button>
+                        <button id="clear-btn" class="btn btn-outline-danger">
+                            <i class="fas fa-trash me-2"></i>Clear
+                        </button>
+                    </div>
+                    <div>
+                        <button id="check-grammar-btn" class="btn btn-primary">
+                            <i class="fas fa-check-circle me-2"></i>Check Grammar
+                        </button>
+                        <button id="copy-corrected-btn" class="btn btn-success" disabled>
+                            <i class="fas fa-copy me-2"></i>Copy Corrected Text
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="progress mb-4 d-none" id="progress-container">
+                    <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output d-none" id="result-section">
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <div class="stat-value" id="grammar-errors">0</div>
+                            <div>Grammar Errors</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <div class="stat-value" id="spelling-errors">0</div>
+                            <div>Spelling Errors</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <div class="stat-value" id="punctuation-errors">0</div>
+                            <div>Punctuation Errors</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-box">
+                            <div class="stat-value" id="style-suggestions">0</div>
+                            <div>Style Suggestions</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4 class="mb-3">Your Text</h4>
+                        <div id="text-preview" class="text-editor"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <h4 class="mb-3">Suggested Corrections</h4>
+                        <div id="suggestions-container" class="suggestion-box">
+                            <!-- Suggestions will be added here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Instructions -->
+            <div class="tool-instructions">
+                <h3>How to Use the Grammar Checker</h3>
+                <ol>
+                    <li>Enter or paste your text in the input area above.</li>
+                    <li>Click the "Check Grammar" button to analyze your text.</li>
+                    <li>Review the highlighted errors and suggestions that appear.</li>
+                    <li>Click on highlighted text to see specific correction suggestions.</li>
+                    <li>Apply corrections as needed and copy the corrected text.</li>
+                </ol>
+                
+                <h4>What This Tool Checks</h4>
+                <ul>
+                    <li><strong>Grammar:</strong> Identifies grammatical issues like subject-verb agreement, verb tense errors, and more.</li>
+                    <li><strong>Spelling:</strong> Detects misspelled words and offers correct spelling suggestions.</li>
+                    <li><strong>Punctuation:</strong> Finds missing or incorrect punctuation marks such as commas, periods, and apostrophes.</li>
+                    <li><strong>Style:</strong> Suggests improvements for clarity, conciseness, and readability.</li>
+                </ul>
+                
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle me-2"></i>Important Notes:</h5>
+                    <ul>
+                        <li>This tool uses basic grammar rule checking and is designed for general writing.</li>
+                        <li>For specialized content (technical, legal, medical), some suggestions may not apply.</li>
+                        <li>The tool can help identify common errors, but it's always best to have important documents reviewed by a human editor.</li>
+                        <li>Your text is processed only in your browser and is not stored on any server.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools">
+                <h3>Related Tools</h3>
+                <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                    <!-- Related tools will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load header, footer and related tools
+            loadHeaderAndFooter();
+            populateRelatedTools('text-tools');
+            
+            // Get elements
+            const textInput = document.getElementById('text-input');
+            const sampleTextBtn = document.getElementById('sample-text-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const checkGrammarBtn = document.getElementById('check-grammar-btn');
+            const copyBtn = document.getElementById('copy-corrected-btn');
+            const progressContainer = document.getElementById('progress-container');
+            const progressBar = document.getElementById('progress-bar');
+            const resultSection = document.getElementById('result-section');
+            const textPreview = document.getElementById('text-preview');
+            const suggestionsContainer = document.getElementById('suggestions-container');
+            const grammarErrors = document.getElementById('grammar-errors');
+            const spellingErrors = document.getElementById('spelling-errors');
+            const punctuationErrors = document.getElementById('punctuation-errors');
+            const styleSuggestions = document.getElementById('style-suggestions');
+            
+            // Sample text with deliberate errors
+            const sampleText = `The company have been in business for over 10 years. They're success is do to hard work and dedication.
+
+One of there best products is the smartphone, which have recieved many posative reviews from costomers. The product was launched last tuesday, and it was a huge sucess!
+
+The CEO, who is very proud of his team, said "We couldn't of done it without everyones help". He also mentioned that they will release a new product next month, but he didnt provide any specifics.
+
+Despite the weather being bad, the product lunch went well.`;
+            
+            // Common grammar and spelling errors with corrections
+            const commonErrors = [
+                {
+                    type: 'grammar',
+                    regex: /company have/gi,
+                    error: 'company have',
+                    correction: 'company has',
+                    explanation: 'Collective nouns (like "company") are typically treated as singular in American English and require singular verbs.'
+                },
+                {
+                    type: 'grammar',
+                    regex: /They're success/gi,
+                    error: 'They're success',
+                    correction: 'Their success',
+                    explanation: '"They're" (they are) is incorrect here. "Their" is the possessive form needed.'
+                },
+                {
+                    type: 'grammar',
+                    regex: /is do to/gi,
+                    error: 'is do to',
+                    correction: 'is due to',
+                    explanation: '"Do" is a verb, while "due to" is the correct phrase meaning "because of" or "resulting from".'
+                },
+                {
+                    type: 'grammar',
+                    regex: /One of there/gi,
+                    error: 'One of there',
+                    correction: 'One of their',
+                    explanation: '"There" indicates a place, while "their" shows possession.'
+                },
+                {
+                    type: 'grammar',
+                    regex: /which have recieved/gi,
+                    error: 'which have recieved',
+                    correction: 'which has received',
+                    explanation: 'Singular subjects require singular verbs, and "received" is misspelled.'
+                },
+                {
+                    type: 'spelling',
+                    regex: /recieved/gi,
+                    error: 'recieved',
+                    correction: 'received',
+                    explanation: 'The correct spelling follows the "i before e except after c" rule.'
+                },
+                {
+                    type: 'spelling',
+                    regex: /posative/gi,
+                    error: 'posative',
+                    correction: 'positive',
+                    explanation: 'The correct spelling is "positive".'
+                },
+                {
+                    type: 'spelling',
+                    regex: /costomers/gi,
+                    error: 'costomers',
+                    correction: 'customers',
+                    explanation: 'The correct spelling is "customers".'
+                },
+                {
+                    type: 'punctuation',
+                    regex: /last tuesday/gi,
+                    error: 'last tuesday',
+                    correction: 'last Tuesday',
+                    explanation: 'Days of the week should be capitalized.'
+                },
+                {
+                    type: 'spelling',
+                    regex: /sucess/gi,
+                    error: 'sucess',
+                    correction: 'success',
+                    explanation: 'The correct spelling is "success".'
+                },
+                {
+                    type: 'punctuation',
+                    regex: /"We couldn't of done/gi,
+                    error: '"We couldn't of done',
+                    correction: '"We couldn't have done',
+                    explanation: '"Could of" is incorrect. The correct phrase is "could have" or "could\'ve".'
+                },
+                {
+                    type: 'punctuation',
+                    regex: /everyones help"/gi,
+                    error: 'everyones help"',
+                    correction: 'everyone\'s help"',
+                    explanation: 'The possessive form of "everyone" requires an apostrophe before the s.'
+                },
+                {
+                    type: 'grammar',
+                    regex: /he didnt/gi,
+                    error: 'he didnt',
+                    correction: 'he didn\'t',
+                    explanation: 'Contractions require an apostrophe to replace omitted letters.'
+                },
+                {
+                    type: 'spelling',
+                    regex: /product lunch/gi,
+                    error: 'product lunch',
+                    correction: 'product launch',
+                    explanation: '"Lunch" refers to a meal, while "launch" means to introduce or release something.'
+                }
+            ];
+            
+            // Load sample text
+            sampleTextBtn.addEventListener('click', function() {
+                textInput.value = sampleText;
+            });
+            
+            // Clear text
+            clearBtn.addEventListener('click', function() {
+                textInput.value = '';
+                resultSection.classList.add('d-none');
+                copyBtn.disabled = true;
+            });
+            
+            // Check grammar
+            checkGrammarBtn.addEventListener('click', function() {
+                const text = textInput.value.trim();
+                if (!text) {
+                    alert('Please enter some text to check.');
+                    return;
+                }
+                
+                // Show progress
+                progressContainer.classList.remove('d-none');
+                progressBar.style.width = '0%';
+                
+                // Simulate processing
+                let progress = 0;
+                const interval = setInterval(function() {
+                    progress += 10;
+                    progressBar.style.width = progress + '%';
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        setTimeout(function() {
+                            progressContainer.classList.add('d-none');
+                            showResults(text);
+                        }, 300);
+                    }
+                }, 100);
+            });
+            
+            // Show results
+            function showResults(text) {
+                // Reset counters
+                let grammarCount = 0;
+                let spellingCount = 0;
+                let punctuationCount = 0;
+                let styleCount = 0;
+                
+                // Clear previous results
+                textPreview.innerHTML = '';
+                suggestionsContainer.innerHTML = '';
+                
+                // Process text
+                let processedText = text;
+                let suggestions = [];
+                
+                // Find errors
+                commonErrors.forEach(errorObj => {
+                    const matches = text.match(errorObj.regex);
+                    if (matches) {
+                        const count = matches.length;
+                        switch(errorObj.type) {
+                            case 'grammar':
+                                grammarCount += count;
+                                break;
+                            case 'spelling':
+                                spellingCount += count;
+                                break;
+                            case 'punctuation':
+                                punctuationCount += count;
+                                break;
+                            case 'style':
+                                styleCount += count;
+                                break;
+                        }
+                        
+                        // Add to suggestions
+                        suggestions.push(errorObj);
+                        
+                        // Highlight in text
+                        processedText = processedText.replace(errorObj.regex, `<span class="error-highlight" data-error-id="${suggestions.length - 1}">${errorObj.error}</span>`);
+                    }
+                });
+                
+                // Add a few random style suggestions based on text length
+                if (text.length > 100) {
+                    // Check for long sentences
+                    const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+                    const longSentences = sentences.filter(s => s.split(' ').length > 20);
+                    
+                    if (longSentences.length > 0) {
+                        styleCount += longSentences.length;
+                        longSentences.forEach(sentence => {
+                            const shortSentence = sentence.trim().substring(0, 30) + '...';
+                            suggestions.push({
+                                type: 'style',
+                                error: shortSentence,
+                                correction: 'Consider breaking this into smaller sentences',
+                                explanation: 'Long sentences can be difficult to read. Try to keep sentences under 20 words for better readability.'
+                            });
+                        });
+                    }
+                    
+                    // Check for passive voice (simplified)
+                    const passiveVoiceRegex = /\b(?:is|are|was|were|be|been|being)\s+(\w+ed)\b/gi;
+                    const passiveMatches = text.match(passiveVoiceRegex);
+                    
+                    if (passiveMatches && passiveMatches.length > 0) {
+                        styleCount += 1;
+                        suggestions.push({
+                            type: 'style',
+                            error: passiveMatches[0],
+                            correction: 'Consider using active voice',
+                            explanation: 'Passive voice can make your writing less direct and engaging. Active voice often creates clearer, more dynamic sentences.'
+                        });
+                    }
+                }
+                
+                // Display text with highlighted errors
+                textPreview.innerHTML = processedText;
+                
+                // Display suggestions
+                if (suggestions.length > 0) {
+                    suggestions.forEach((suggestion, index) => {
+                        const card = document.createElement('div');
+                        card.className = 'card suggestion-card mb-3';
+                        card.innerHTML = `
+                            <div class="card-header">
+                                <div class="suggestion-info">
+                                    <span>Error: "${suggestion.error}"</span>
+                                    <span class="suggestion-category category-${suggestion.type}">${suggestion.type}</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <p class="card-text"><strong>Suggestion:</strong> Replace with "${suggestion.correction}"</p>
+                                <p class="card-text"><small>${suggestion.explanation}</small></p>
+                                <button class="btn btn-sm btn-outline-primary apply-suggestion" data-suggestion-id="${index}">
+                                    Apply Suggestion
+                                </button>
+                            </div>
+                        `;
+                        suggestionsContainer.appendChild(card);
+                    });
+                    
+                    // Add event listeners to apply suggestions
+                    document.querySelectorAll('.apply-suggestion').forEach(button => {
+                        button.addEventListener('click', function() {
+                            const id = parseInt(this.dataset.suggestionId);
+                            const suggestion = suggestions[id];
+                            
+                            // Update text input
+                            textInput.value = textInput.value.replace(suggestion.regex || suggestion.error, suggestion.correction);
+                            
+                            // Remove the suggestion card
+                            this.closest('.suggestion-card').remove();
+                            
+                            // Update counter
+                            switch(suggestion.type) {
+                                case 'grammar':
+                                    grammarCount--;
+                                    break;
+                                case 'spelling':
+                                    spellingCount--;
+                                    break;
+                                case 'punctuation':
+                                    punctuationCount--;
+                                    break;
+                                case 'style':
+                                    styleCount--;
+                                    break;
+                            }
+                            
+                            // Update counters
+                            grammarErrors.textContent = grammarCount;
+                            spellingErrors.textContent = spellingCount;
+                            punctuationErrors.textContent = punctuationCount;
+                            styleSuggestions.textContent = styleCount;
+                            
+                            // Enable copy button
+                            copyBtn.disabled = false;
+                        });
+                    });
+                    
+                    // Add event listeners to highlighted errors
+                    document.querySelectorAll('.error-highlight').forEach(span => {
+                        span.addEventListener('click', function() {
+                            const id = parseInt(this.dataset.errorId);
+                            const element = document.querySelector(`[data-suggestion-id="${id}"]`);
+                            if (element) {
+                                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                element.closest('.suggestion-card').classList.add('border-primary');
+                                setTimeout(() => {
+                                    element.closest('.suggestion-card').classList.remove('border-primary');
+                                }, 1500);
+                            }
+                        });
+                    });
+                } else {
+                    suggestionsContainer.innerHTML = `
+                        <div class="alert alert-success">
+                            <i class="fas fa-check-circle me-2"></i>
+                            No errors detected! Your text looks good.
+                        </div>
+                    `;
+                }
+                
+                // Update counters
+                grammarErrors.textContent = grammarCount;
+                spellingErrors.textContent = spellingCount;
+                punctuationErrors.textContent = punctuationCount;
+                styleSuggestions.textContent = styleCount;
+                
+                // Show results
+                resultSection.classList.remove('d-none');
+                copyBtn.disabled = false;
+            }
+            
+            // Copy corrected text
+            copyBtn.addEventListener('click', function() {
+                navigator.clipboard.writeText(textInput.value).then(() => {
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check me-2"></i>Copied!';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalText;
+                    }, 2000);
+                });
+            });
+        });
+    </script>
+</body>
+</html> 

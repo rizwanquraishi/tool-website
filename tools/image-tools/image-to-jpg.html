@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to JPG Converter - Multi-Tools</title>
+    <meta name="description" content="Convert images from PNG, GIF, WEBP, BMP, TIFF, SVG, ICO formats to JPG with this free online tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .drag-area {
+            border: 2px dashed #0d6efd;
+            border-radius: 5px;
+            padding: 2rem;
+            text-align: center;
+            transition: border-color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .drag-area.active {
+            border-color: #198754;
+        }
+        
+        .drag-area .icon {
+            font-size: 3rem;
+            color: #0d6efd;
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin-top: 1rem;
+        }
+        
+        .file-details {
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+        
+        .image-item {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background-color: #f8f9fa;
+            position: relative;
+        }
+        
+        .image-item .btn-action {
+            position: absolute;
+            top: 0.5rem;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.8rem;
+        }
+        
+        .image-item .btn-remove {
+            right: 0.5rem;
+            background-color: #dc3545;
+            color: white;
+        }
+        
+        .images-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+        
+        .jpg-settings {
+            border-top: 1px solid #dee2e6;
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-file-image tool-icon mb-3" style="font-size: 3rem; color: #0d6efd;"></i>
+                <h1>Image to JPG Converter</h1>
+                <div class="tool-description">
+                    <p>Convert images from various formats (PNG, GIF, WEBP, BMP, TIFF, SVG, ICO) to JPG format. Upload your images, adjust quality settings, and download the converted JPG files with just one click.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="drag-area mb-4" id="drop-area">
+                    <div class="icon mb-3">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <header>Drag & Drop images here</header>
+                    <p>OR</p>
+                    <button type="button" class="btn btn-primary" id="browse-btn">Browse Files</button>
+                    <input type="file" id="file-input" accept="image/*" multiple hidden>
+                </div>
+                
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Tip:</strong> You can select multiple files at once or add more images later.
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <h4 class="mb-3">Selected Images <span id="image-count" class="badge bg-primary">0</span></h4>
+                        <div id="images-container" class="images-container">
+                            <p class="text-muted text-center" id="no-images-message">No images added yet. Upload some images to begin.</p>
+                            <!-- Uploaded images will be shown here -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="jpg-settings">
+                    <h4 class="mb-3">JPG Settings</h4>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="image-quality" class="form-label">JPG Quality</label>
+                            <select class="form-select" id="image-quality">
+                                <option value="low">Low (smaller file size)</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                                <option value="maximum">Maximum (larger file size)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                    <button id="convert-jpg-btn" class="btn btn-primary btn-lg" disabled>
+                        <i class="fas fa-image me-2"></i>Convert to JPG
+                    </button>
+                    <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output d-none" id="result-section">
+                <div id="result-container" class="p-3 text-center">
+                    <h4 class="mb-3">Conversion Completed Successfully!</h4>
+                    <div class="alert alert-success">
+                        <p id="result-message">Your images have been converted to JPG format.</p>
+                    </div>
+                    <div id="jpg-download-section">
+                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-3" id="jpg-previews">
+                            <!-- JPG previews will be added here -->
+                        </div>
+                        <a id="download-all-jpg-btn" href="#" class="btn btn-primary btn-lg mb-3">
+                            <i class="fas fa-download me-2"></i>Download All JPGs (ZIP)
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-4">
+                <h3>How to Use This Tool</h3>
+                <ol>
+                    <li>Drag and drop image files onto the upload area, or click "Browse Files" to select multiple images.</li>
+                    <li>Set your preferred JPG quality (higher quality results in larger file sizes).</li>
+                    <li>Click "Convert to JPG" to convert your images.</li>
+                    <li>Preview the converted images and download them individually or all at once in a ZIP file.</li>
+                </ol>
+                
+                <div class="mt-4">
+                    <h4>Supported Image Formats</h4>
+                    <p>This tool can convert the following image formats to JPG:</p>
+                    <ul>
+                        <li>PNG</li>
+                        <li>GIF</li>
+                        <li>WEBP</li>
+                        <li>BMP</li>
+                        <li>TIFF</li>
+                        <li>SVG</li>
+                        <li>ICO</li>
+                    </ul>
+                </div>
+
+                <div class="alert alert-success mt-4">
+                    <i class="fas fa-lock me-2"></i>
+                    <strong>Privacy Note:</strong> All image processing happens entirely in your browser. Your files are never uploaded to our servers.
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const dropArea = document.getElementById('drop-area');
+            const browseBtn = document.getElementById('browse-btn');
+            const fileInput = document.getElementById('file-input');
+            const imagesContainer = document.getElementById('images-container');
+            const noImagesMessage = document.getElementById('no-images-message');
+            const imageCount = document.getElementById('image-count');
+            const convertJpgBtn = document.getElementById('convert-jpg-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const imageQuality = document.getElementById('image-quality');
+            const resultSection = document.getElementById('result-section');
+            const resultMessage = document.getElementById('result-message');
+            const jpgPreviews = document.getElementById('jpg-previews');
+            const downloadAllJpgBtn = document.getElementById('download-all-jpg-btn');
+            
+            // Array to store uploaded images
+            let uploadedImages = [];
+            let convertedJpgs = [];
+            
+            // Event Listeners
+            browseBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+            
+            // Drag and drop functionality
+            dropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropArea.classList.add('active');
+            });
+            
+            dropArea.addEventListener('dragleave', () => {
+                dropArea.classList.remove('active');
+            });
+            
+            dropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropArea.classList.remove('active');
+                
+                handleFiles(e.dataTransfer.files);
+            });
+            
+            // Convert JPG button listener
+            convertJpgBtn.addEventListener('click', () => {
+                convertToJPG();
+            });
+            
+            // Reset button listener
+            resetBtn.addEventListener('click', () => {
+                resetTool();
+            });
+            
+            // Functions
+            function handleFiles(files) {
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/bmp', 'image/tiff', 'image/svg+xml', 'image/x-icon'];
+                
+                // Filter valid image files
+                for (let i = 0; i < files.length; i++) {
+                    const file = files[i];
+                    if (validTypes.includes(file.type) || file.name.toLowerCase().endsWith('.tiff') || file.name.toLowerCase().endsWith('.svg') || file.name.toLowerCase().endsWith('.ico')) {
+                        addImageToSequence(file);
+                    } else {
+                        console.error('Invalid file type:', file.type);
+                    }
+                }
+                
+                // Update image count
+                updateImageCount();
+                
+                // Enable convert button if there are images
+                const hasImages = uploadedImages.length > 0;
+                convertJpgBtn.disabled = !hasImages;
+            }
+            
+            function addImageToSequence(file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    // Create a unique ID for this image
+                    const imageId = 'img-' + Date.now() + '-' + Math.round(Math.random() * 1000);
+                    
+                    // Add to uploaded images array
+                    uploadedImages.push({
+                        id: imageId,
+                        file: file,
+                        dataUrl: e.target.result
+                    });
+                    
+                    // Create image item UI
+                    createImageItem(imageId, e.target.result, file);
+                    
+                    // Hide no images message
+                    noImagesMessage.style.display = 'none';
+                    
+                    // Enable convert button
+                    convertJpgBtn.disabled = false;
+                };
+                
+                reader.readAsDataURL(file);
+            }
+            
+            function createImageItem(id, dataUrl, file) {
+                const imageItem = document.createElement('div');
+                imageItem.className = 'image-item';
+                imageItem.id = id;
+                
+                // Calculate file size in KB
+                const fileSizeKB = Math.round(file.size / 1024);
+                
+                imageItem.innerHTML = `
+                    <button type="button" class="btn-action btn-remove" data-id="${id}">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <div class="text-center">
+                        <img src="${dataUrl}" class="image-preview" alt="Preview">
+                        <div class="file-details">
+                            <strong>${file.name}</strong> (${fileSizeKB} KB)
+                        </div>
+                    </div>
+                `;
+                
+                // Add event listener for remove button
+                const removeBtn = imageItem.querySelector('.btn-remove');
+                removeBtn.addEventListener('click', function() {
+                    removeImage(id);
+                });
+                
+                // Add to container
+                imagesContainer.appendChild(imageItem);
+            }
+            
+            function removeImage(id) {
+                // Remove from array
+                uploadedImages = uploadedImages.filter(img => img.id !== id);
+                
+                // Remove from UI
+                const imageItem = document.getElementById(id);
+                if (imageItem) {
+                    imageItem.remove();
+                }
+                
+                // Update UI
+                updateImageCount();
+                
+                // Show no images message if needed
+                if (uploadedImages.length === 0) {
+                    noImagesMessage.style.display = 'block';
+                    convertJpgBtn.disabled = true;
+                }
+            }
+            
+            function updateImageCount() {
+                imageCount.textContent = uploadedImages.length;
+            }
+            
+            async function convertToJPG() {
+                // Show loading state
+                convertJpgBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Converting...';
+                convertJpgBtn.disabled = true;
+                
+                try {
+                    // Clear previous conversions
+                    convertedJpgs = [];
+                    jpgPreviews.innerHTML = '';
+                    
+                    // Get quality setting
+                    const quality = imageQuality.value;
+                    let jpgQuality = 0.8; // medium by default
+                    if (quality === 'low') jpgQuality = 0.5;
+                    if (quality === 'high') jpgQuality = 0.92;
+                    if (quality === 'maximum') jpgQuality = 1.0;
+                    
+                    // Process each image
+                    for (let i = 0; i < uploadedImages.length; i++) {
+                        // Create canvas for image processing
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        
+                        // Create image element
+                        const img = new Image();
+                        img.src = uploadedImages[i].dataUrl;
+                        
+                        // Wait for image to load
+                        await new Promise(resolve => {
+                            img.onload = resolve;
+                        });
+                        
+                        // Set canvas dimensions to match the image
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        
+                        // Draw image to canvas
+                        ctx.drawImage(img, 0, 0);
+                        
+                        // Convert to JPG
+                        const jpgDataUrl = canvas.toDataURL('image/jpeg', jpgQuality);
+                        
+                        // Store converted image
+                        const filename = uploadedImages[i].file.name.replace(/\.[^/.]+$/, "") + '.jpg';
+                        convertedJpgs.push({
+                            dataUrl: jpgDataUrl,
+                            filename: filename,
+                            originalSize: uploadedImages[i].file.size,
+                            convertedSize: Math.round((jpgDataUrl.length * 3) / 4) - jpgDataUrl.split(',')[0].length - 1
+                        });
+                        
+                        // Create preview
+                        const previewCol = document.createElement('div');
+                        previewCol.className = 'col';
+                        
+                        // Calculate size reduction percentage
+                        const originalSizeKB = Math.round(convertedJpgs[i].originalSize / 1024);
+                        const convertedSizeKB = Math.round(convertedJpgs[i].convertedSize / 1024);
+                        let sizeChange = "";
+                        
+                        if (convertedSizeKB < originalSizeKB) {
+                            const reductionPercent = Math.round(((originalSizeKB - convertedSizeKB) / originalSizeKB) * 100);
+                            sizeChange = `<span class="text-success">Size reduced by ${reductionPercent}%</span>`;
+                        } else if (convertedSizeKB > originalSizeKB) {
+                            const increasePercent = Math.round(((convertedSizeKB - originalSizeKB) / originalSizeKB) * 100);
+                            sizeChange = `<span class="text-warning">Size increased by ${increasePercent}%</span>`;
+                        } else {
+                            sizeChange = "Same size";
+                        }
+                        
+                        previewCol.innerHTML = `
+                            <div class="card h-100">
+                                <img src="${jpgDataUrl}" class="card-img-top" alt="Converted JPG">
+                                <div class="card-body">
+                                    <h5 class="card-title">${filename}</h5>
+                                    <p class="card-text">
+                                        ${originalSizeKB} KB → ${convertedSizeKB} KB<br>
+                                        ${sizeChange}
+                                    </p>
+                                    <a href="${jpgDataUrl}" download="${filename}" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-download me-1"></i>Download
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                        jpgPreviews.appendChild(previewCol);
+                    }
+                    
+                    // Update result message
+                    resultMessage.textContent = `${convertedJpgs.length} image${convertedJpgs.length > 1 ? 's' : ''} successfully converted to JPG format.`;
+                    
+                    // Show results section
+                    resultSection.classList.remove('d-none');
+                    
+                    // Setup download all button
+                    setupZipDownload();
+                    
+                    // Scroll to result
+                    resultSection.scrollIntoView({ behavior: 'smooth' });
+                    
+                } catch (error) {
+                    console.error('Error converting to JPG:', error);
+                    alert('Error converting images to JPG. Please try again with different images.');
+                } finally {
+                    // Reset button state
+                    convertJpgBtn.innerHTML = '<i class="fas fa-image me-2"></i>Convert to JPG';
+                    convertJpgBtn.disabled = false;
+                }
+            }
+            
+            function setupZipDownload() {
+                downloadAllJpgBtn.addEventListener('click', async function(e) {
+                    e.preventDefault();
+                    
+                    // Create new zip
+                    const zip = new JSZip();
+                    
+                    // Add all JPG files to the zip
+                    convertedJpgs.forEach(jpg => {
+                        // Convert data URL to blob
+                        const binary = atob(jpg.dataUrl.split(',')[1]);
+                        const array = [];
+                        for (let i = 0; i < binary.length; i++) {
+                            array.push(binary.charCodeAt(i));
+                        }
+                        const blob = new Blob([new Uint8Array(array)], {type: 'image/jpeg'});
+                        
+                        // Add to zip
+                        zip.file(jpg.filename, blob);
+                    });
+                    
+                    // Generate and download zip
+                    const zipBlob = await zip.generateAsync({type: 'blob'});
+                    const zipUrl = URL.createObjectURL(zipBlob);
+                    
+                    // Create temporary download link
+                    const link = document.createElement('a');
+                    link.href = zipUrl;
+                    link.download = 'converted_images.zip';
+                    link.click();
+                    
+                    // Clean up
+                    URL.revokeObjectURL(zipUrl);
+                });
+            }
+            
+            function resetTool() {
+                // Clear uploaded images
+                uploadedImages = [];
+                convertedJpgs = [];
+                
+                // Reset UI
+                imagesContainer.innerHTML = '';
+                noImagesMessage.style.display = 'block';
+                imageCount.textContent = '0';
+                jpgPreviews.innerHTML = '';
+                
+                // Reset file input
+                fileInput.value = '';
+                
+                // Hide result section
+                resultSection.classList.add('d-none');
+                
+                // Disable convert button
+                convertJpgBtn.disabled = true;
+                convertJpgBtn.innerHTML = '<i class="fas fa-image me-2"></i>Convert to JPG';
+                
+                // Reset select options
+                imageQuality.value = 'medium';
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool id
+            const currentToolId = "image-to-jpg";
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <i class="${tool.icon}" style="font-size: 2rem; color: #0d6efd;"></i>
+                            </div>
+                            <h5 class="card-title text-center">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <div class="d-grid">
+                                <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

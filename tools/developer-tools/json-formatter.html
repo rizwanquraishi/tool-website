@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JSON Formatter - Multi-Tools</title>
+    <meta name="description" content="Format and beautify your JSON data with this free online JSON Formatter tool. Validate, indent, and make your JSON pretty and readable.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .json-editor {
+            height: 300px;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            border-radius: 4px;
+        }
+        .json-output {
+            height: 300px;
+            font-family: monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            background-color: #f8f9fa;
+            overflow: auto;
+            white-space: pre;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #ced4da;
+        }
+        .indent-option {
+            width: 70px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-code tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>JSON Formatter</h1>
+                <div class="tool-description">
+                    <p>Format and beautify your JSON data to make it easier to read and understand. This tool helps you validate JSON, fix syntax errors, and generate properly indented, readable JSON.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="mb-3">
+                    <label for="json-input" class="form-label">Enter or paste your JSON data</label>
+                    <textarea class="form-control json-editor" id="json-input" placeholder='{"example": "Paste your JSON here", "array": [1, 2, 3]}'></textarea>
+                </div>
+                <div class="mb-3 row align-items-center">
+                    <div class="col-md-6">
+                        <label for="indent-select" class="form-label">Indentation</label>
+                        <select class="form-select indent-option" id="indent-select">
+                            <option value="2">2 spaces</option>
+                            <option value="4">4 spaces</option>
+                            <option value="tab">Tab</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="sort-keys" checked>
+                            <label class="form-check-label" for="sort-keys">
+                                Sort object keys alphabetically
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-4">
+                    <button id="format-btn" class="btn btn-primary">Format JSON</button>
+                    <button id="minify-btn" class="btn btn-secondary">Minify JSON</button>
+                    <button id="copy-btn" class="btn btn-success">Copy to Clipboard</button>
+                    <button id="reset-btn" class="btn btn-danger">Clear</button>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <label for="result-container" class="form-label">Formatted JSON</label>
+                <div id="result-container" class="json-output">
+                    <p class="text-muted text-center">Formatted JSON will appear here.</p>
+                </div>
+                <div id="error-container" class="alert alert-danger mt-3 d-none"></div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-4">
+                <h3>How to Use This JSON Formatter</h3>
+                <ol>
+                    <li>Enter or paste your JSON data into the input field.</li>
+                    <li>Choose your preferred indentation style (2 spaces, 4 spaces, or tab).</li>
+                    <li>Select whether to sort object keys alphabetically.</li>
+                    <li>Click "Format JSON" to beautify your JSON with proper indentation.</li>
+                    <li>Use "Minify JSON" to create a compact version without whitespace.</li>
+                    <li>Click "Copy to Clipboard" to copy the formatted JSON to your clipboard.</li>
+                </ol>
+                <div class="alert alert-info mt-3">
+                    <h5>About JSON</h5>
+                    <p>JSON (JavaScript Object Notation) is a lightweight data-interchange format. It's easy for humans to read and write and easy for machines to parse and generate. JSON is built on two structures:</p>
+                    <ul>
+                        <li>A collection of name/value pairs (objects)</li>
+                        <li>An ordered list of values (arrays)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tool-specific logic
+            const jsonInput = document.getElementById('json-input');
+            const indentSelect = document.getElementById('indent-select');
+            const sortKeys = document.getElementById('sort-keys');
+            const formatBtn = document.getElementById('format-btn');
+            const minifyBtn = document.getElementById('minify-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultContainer = document.getElementById('result-container');
+            const errorContainer = document.getElementById('error-container');
+            
+            // Format JSON function
+            function formatJSON(jsonString, indentAmount, shouldSortKeys, minify = false) {
+                try {
+                    // Parse the JSON string
+                    let parsedJson = JSON.parse(jsonString);
+                    
+                    // Sort keys if needed
+                    if (shouldSortKeys && !minify) {
+                        parsedJson = sortObjectKeys(parsedJson);
+                    }
+                    
+                    // Stringify with proper indentation
+                    let indent = indentAmount === 'tab' ? '\t' : Number(indentAmount);
+                    let formattedJson = JSON.stringify(parsedJson, null, minify ? 0 : indent);
+                    
+                    // Hide any previous error
+                    errorContainer.classList.add('d-none');
+                    
+                    return formattedJson;
+                } catch (error) {
+                    // Show error message
+                    errorContainer.textContent = `Error: ${error.message}`;
+                    errorContainer.classList.remove('d-none');
+                    return null;
+                }
+            }
+            
+            // Function to sort object keys recursively
+            function sortObjectKeys(obj) {
+                // If it's not an object or it's null, return it as is
+                if (typeof obj !== 'object' || obj === null) {
+                    return obj;
+                }
+                
+                // If it's an array, sort each element that is an object
+                if (Array.isArray(obj)) {
+                    return obj.map(item => sortObjectKeys(item));
+                }
+                
+                // If it's an object, sort its keys
+                const sortedObj = {};
+                Object.keys(obj).sort().forEach(key => {
+                    sortedObj[key] = sortObjectKeys(obj[key]);
+                });
+                
+                return sortedObj;
+            }
+            
+            // Format JSON button
+            formatBtn.addEventListener('click', function() {
+                const jsonString = jsonInput.value.trim();
+                if (!jsonString) {
+                    errorContainer.textContent = "Please enter JSON data.";
+                    errorContainer.classList.remove('d-none');
+                    return;
+                }
+                
+                const formattedJson = formatJSON(jsonString, indentSelect.value, sortKeys.checked);
+                if (formattedJson) {
+                    resultContainer.textContent = formattedJson;
+                }
+            });
+            
+            // Minify JSON button
+            minifyBtn.addEventListener('click', function() {
+                const jsonString = jsonInput.value.trim();
+                if (!jsonString) {
+                    errorContainer.textContent = "Please enter JSON data.";
+                    errorContainer.classList.remove('d-none');
+                    return;
+                }
+                
+                const minifiedJson = formatJSON(jsonString, indentSelect.value, sortKeys.checked, true);
+                if (minifiedJson) {
+                    resultContainer.textContent = minifiedJson;
+                }
+            });
+            
+            // Copy to clipboard button
+            copyBtn.addEventListener('click', function() {
+                const formattedJson = resultContainer.textContent;
+                if (formattedJson && formattedJson !== 'Formatted JSON will appear here.') {
+                    navigator.clipboard.writeText(formattedJson).then(() => {
+                        // Temporarily change button text to indicate success
+                        const originalText = copyBtn.textContent;
+                        copyBtn.textContent = 'Copied!';
+                        setTimeout(() => {
+                            copyBtn.textContent = originalText;
+                        }, 2000);
+                    }).catch(err => {
+                        console.error('Could not copy text: ', err);
+                    });
+                }
+            });
+            
+            // Reset button
+            resetBtn.addEventListener('click', function() {
+                jsonInput.value = '';
+                resultContainer.textContent = 'Formatted JSON will appear here.';
+                errorContainer.classList.add('d-none');
+            });
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category and tags
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

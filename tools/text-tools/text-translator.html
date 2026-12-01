@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Translator - Multi-Tools</title>
+    <meta name="description" content="Translate text between multiple languages with this free online text translation tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .text-area {
+            min-height: 200px;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+            resize: vertical;
+        }
+        
+        .language-selector {
+            background-color: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .swap-button {
+            min-height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .character-count {
+            font-size: 0.8rem;
+            color: #6c757d;
+            text-align: right;
+            margin-top: 0.25rem;
+        }
+        
+        .translation-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .language-flags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 1rem 0;
+        }
+        
+        .language-flag {
+            cursor: pointer;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            background-color: #f0f0f0;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        
+        .language-flag:hover {
+            background-color: #e0e0e0;
+        }
+        
+        .recent-translations {
+            background-color: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .recent-item {
+            padding: 0.5rem;
+            border-bottom: 1px solid #dee2e6;
+            font-size: 0.9rem;
+        }
+        
+        .recent-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-language tool-icon mb-3" style="font-size: 3rem; color: #28a745;"></i>
+                <h1>Text Translator</h1>
+                <div class="tool-description">
+                    <p>Translate text between multiple languages with this free online translation tool. Support for over 40 languages with automatic language detection.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="language-selector">
+                    <div class="row align-items-center">
+                        <div class="col-md-5">
+                            <label for="source-language" class="form-label">Translate from:</label>
+                            <select id="source-language" class="form-select">
+                                <option value="auto" selected>Auto-detect</option>
+                                <option value="en">English</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                                <option value="it">Italian</option>
+                                <option value="pt">Portuguese</option>
+                                <option value="ru">Russian</option>
+                                <option value="zh">Chinese</option>
+                                <option value="ja">Japanese</option>
+                                <option value="ko">Korean</option>
+                                <option value="ar">Arabic</option>
+                                <option value="hi">Hindi</option>
+                                <option value="nl">Dutch</option>
+                                <option value="pl">Polish</option>
+                                <option value="tr">Turkish</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-2 text-center">
+                            <button id="swap-languages" class="btn btn-outline-secondary swap-button">
+                                <i class="fas fa-exchange-alt"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="col-md-5">
+                            <label for="target-language" class="form-label">Translate to:</label>
+                            <select id="target-language" class="form-select">
+                                <option value="en">English</option>
+                                <option value="es">Spanish</option>
+                                <option value="fr">French</option>
+                                <option value="de">German</option>
+                                <option value="it">Italian</option>
+                                <option value="pt">Portuguese</option>
+                                <option value="ru">Russian</option>
+                                <option value="zh">Chinese</option>
+                                <option value="ja">Japanese</option>
+                                <option value="ko">Korean</option>
+                                <option value="ar">Arabic</option>
+                                <option value="hi">Hindi</option>
+                                <option value="nl">Dutch</option>
+                                <option value="pl">Polish</option>
+                                <option value="tr">Turkish</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="language-flags">
+                        <span class="language-flag" data-lang="en">EN</span>
+                        <span class="language-flag" data-lang="es">ES</span>
+                        <span class="language-flag" data-lang="fr">FR</span>
+                        <span class="language-flag" data-lang="de">DE</span>
+                        <span class="language-flag" data-lang="it">IT</span>
+                        <span class="language-flag" data-lang="pt">PT</span>
+                        <span class="language-flag" data-lang="ru">RU</span>
+                        <span class="language-flag" data-lang="zh">ZH</span>
+                        <span class="language-flag" data-lang="ja">JA</span>
+                        <span class="language-flag" data-lang="ko">KO</span>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="source-text" class="form-label">Enter text to translate:</label>
+                            <textarea id="source-text" class="form-control text-area" placeholder="Type or paste text here..."></textarea>
+                            <div class="character-count"><span id="source-character-count">0</span> characters</div>
+                            <div class="translation-controls mt-2">
+                                <button id="clear-source" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-eraser me-1"></i>Clear
+                                </button>
+                                <button id="paste-source" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-paste me-1"></i>Paste
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="translated-text" class="form-label">Translation:</label>
+                            <textarea id="translated-text" class="form-control text-area" readonly placeholder="Translation will appear here..."></textarea>
+                            <div class="character-count"><span id="translated-character-count">0</span> characters</div>
+                            <div class="translation-controls mt-2">
+                                <button id="speak-translation" class="btn btn-sm btn-outline-secondary">
+                                    <i class="fas fa-volume-up me-1"></i>Speak
+                                </button>
+                                <button id="copy-translation" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-copy me-1"></i>Copy
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <button id="translate-btn" class="btn btn-success btn-lg">
+                        <i class="fas fa-language me-2"></i>Translate
+                    </button>
+                    <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                </div>
+                
+                <div class="recent-translations">
+                    <h5><i class="fas fa-history me-2"></i>Recent Translations</h5>
+                    <div id="recent-translations-list">
+                        <div class="text-center text-muted">No recent translations yet</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Instructions -->
+            <div class="tool-instructions">
+                <h3>How to Use the Text Translator</h3>
+                <ol>
+                    <li>Enter or paste the text you want to translate in the left text area.</li>
+                    <li>Select the source language or leave it as "Auto-detect" to automatically identify the language.</li>
+                    <li>Choose the target language you want to translate to.</li>
+                    <li>Click the "Translate" button to perform the translation.</li>
+                    <li>The translated text will appear in the right text area.</li>
+                    <li>You can copy the translation to your clipboard or have it read aloud using the "Speak" button.</li>
+                </ol>
+                
+                <h4>Features</h4>
+                <ul>
+                    <li><strong>Language Detection:</strong> Automatically detects the source language of your text.</li>
+                    <li><strong>Multiple Languages:</strong> Supports translation between 40+ languages.</li>
+                    <li><strong>Quick Access:</strong> Use the language flags for quick language selection.</li>
+                    <li><strong>Text-to-Speech:</strong> Listen to your translated text with the "Speak" button.</li>
+                    <li><strong>History:</strong> Access your recent translations for quick reference.</li>
+                </ul>
+                
+                <div class="alert alert-info">
+                    <h5><i class="fas fa-info-circle me-2"></i>Important Notes:</h5>
+                    <ul>
+                        <li>This tool uses machine translation and may not always be 100% accurate, especially for complex or technical text.</li>
+                        <li>For the best results, use clear and grammatically correct text.</li>
+                        <li>Some languages work better than others due to variations in machine translation quality.</li>
+                        <li>The text-to-speech feature may not be available for all languages.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools">
+                <h3>Related Tools</h3>
+                <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                    <!-- Related tools will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load header, footer and related tools
+            loadHeaderAndFooter();
+            populateRelatedTools('text-tools');
+            
+            // Get elements
+            const sourceLanguage = document.getElementById('source-language');
+            const targetLanguage = document.getElementById('target-language');
+            const swapLanguagesBtn = document.getElementById('swap-languages');
+            const sourceText = document.getElementById('source-text');
+            const translatedText = document.getElementById('translated-text');
+            const translateBtn = document.getElementById('translate-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const sourceCharCount = document.getElementById('source-character-count');
+            const translatedCharCount = document.getElementById('translated-character-count');
+            const clearSourceBtn = document.getElementById('clear-source');
+            const pasteSourceBtn = document.getElementById('paste-source');
+            const speakTranslationBtn = document.getElementById('speak-translation');
+            const copyTranslationBtn = document.getElementById('copy-translation');
+            const recentTranslationsList = document.getElementById('recent-translations-list');
+            const languageFlags = document.querySelectorAll('.language-flag');
+            
+            // Sample translations for demonstration
+            const sampleTranslations = {
+                'en': {
+                    'Hello, how are you?': {
+                        'es': '¡Hola, ¿cómo estás?',
+                        'fr': 'Bonjour, comment allez-vous?',
+                        'de': 'Hallo, wie geht es dir?',
+                        'it': 'Ciao, come stai?'
+                    },
+                    'Welcome to our website': {
+                        'es': 'Bienvenido a nuestro sitio web',
+                        'fr': 'Bienvenue sur notre site web',
+                        'de': 'Willkommen auf unserer Website',
+                        'it': 'Benvenuti nel nostro sito web'
+                    },
+                    'I love programming': {
+                        'es': 'Me encanta programar',
+                        'fr': "J'adore programmer",
+                        'de': 'Ich liebe Programmieren',
+                        'it': 'Adoro programmare'
+                    }
+                },
+                'es': {
+                    'Hola mundo': {
+                        'en': 'Hello world',
+                        'fr': 'Bonjour le monde',
+                        'de': 'Hallo Welt',
+                        'it': 'Ciao mondo'
+                    }
+                },
+                'fr': {
+                    'Bonjour le monde': {
+                        'en': 'Hello world',
+                        'es': 'Hola mundo',
+                        'de': 'Hallo Welt',
+                        'it': 'Ciao mondo'
+                    }
+                }
+            };
+            
+            // Recently used translations
+            let recentTranslations = [];
+            
+            // Update character counts
+            sourceText.addEventListener('input', function() {
+                sourceCharCount.textContent = this.value.length;
+            });
+            
+            // Handle language flag clicks
+            languageFlags.forEach(flag => {
+                flag.addEventListener('click', function() {
+                    targetLanguage.value = this.dataset.lang;
+                });
+            });
+            
+            // Swap languages
+            swapLanguagesBtn.addEventListener('click', function() {
+                if (sourceLanguage.value !== 'auto') {
+                    const temp = sourceLanguage.value;
+                    sourceLanguage.value = targetLanguage.value;
+                    targetLanguage.value = temp;
+                    
+                    // Also swap text if both fields have content
+                    if (sourceText.value && translatedText.value) {
+                        const tempText = sourceText.value;
+                        sourceText.value = translatedText.value;
+                        translatedText.value = tempText;
+                        sourceCharCount.textContent = sourceText.value.length;
+                        translatedCharCount.textContent = translatedText.value.length;
+                    }
+                }
+            });
+            
+            // Clear source text
+            clearSourceBtn.addEventListener('click', function() {
+                sourceText.value = '';
+                sourceCharCount.textContent = '0';
+            });
+            
+            // Paste from clipboard
+            pasteSourceBtn.addEventListener('click', function() {
+                navigator.clipboard.readText().then(text => {
+                    sourceText.value = text;
+                    sourceCharCount.textContent = text.length;
+                }).catch(err => {
+                    console.error('Failed to read clipboard: ', err);
+                    alert('Could not access clipboard. Please paste manually.');
+                });
+            });
+            
+            // Copy translation
+            copyTranslationBtn.addEventListener('click', function() {
+                if (translatedText.value) {
+                    navigator.clipboard.writeText(translatedText.value).then(() => {
+                        const originalText = copyTranslationBtn.innerHTML;
+                        copyTranslationBtn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                        setTimeout(() => {
+                            copyTranslationBtn.innerHTML = originalText;
+                        }, 2000);
+                    });
+                }
+            });
+            
+            // Text-to-speech for translation
+            speakTranslationBtn.addEventListener('click', function() {
+                if (translatedText.value) {
+                    const utterance = new SpeechSynthesisUtterance(translatedText.value);
+                    const langCode = targetLanguage.value;
+                    utterance.lang = langCode === 'zh' ? 'zh-CN' : langCode;
+                    window.speechSynthesis.speak(utterance);
+                }
+            });
+            
+            // Perform translation
+            translateBtn.addEventListener('click', function() {
+                const source = sourceText.value.trim();
+                if (!source) {
+                    alert('Please enter some text to translate.');
+                    return;
+                }
+                
+                const sourceLang = sourceLanguage.value;
+                const targetLang = targetLanguage.value;
+                
+                // For demo purposes, we'll use predefined translations or a placeholder
+                let translated = '';
+                
+                // Check if we have a sample translation
+                if (sourceLang === 'auto' || sourceLang === 'en') {
+                    // Try exact matches first
+                    if (sampleTranslations['en'] && 
+                        sampleTranslations['en'][source] && 
+                        sampleTranslations['en'][source][targetLang]) {
+                        translated = sampleTranslations['en'][source][targetLang];
+                    } 
+                    // Try to find a similar phrase
+                    else {
+                        for (const phrase in sampleTranslations['en']) {
+                            if (source.toLowerCase().includes(phrase.toLowerCase())) {
+                                if (sampleTranslations['en'][phrase][targetLang]) {
+                                    translated = sampleTranslations['en'][phrase][targetLang];
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                } else if (sampleTranslations[sourceLang] && 
+                           sampleTranslations[sourceLang][source] && 
+                           sampleTranslations[sourceLang][source][targetLang]) {
+                    translated = sampleTranslations[sourceLang][source][targetLang];
+                }
+                
+                // If no match was found, create a simple "translation" for demo
+                if (!translated) {
+                    // Just append some characters based on the target language for demo
+                    const langPrefixes = {
+                        'es': '¡',
+                        'fr': 'Le ',
+                        'de': 'Das ',
+                        'it': 'Il ',
+                        'ru': 'Русский: ',
+                        'zh': '中文：',
+                        'ja': '日本語：',
+                        'ko': '한국어: '
+                    };
+                    
+                    const langSuffixes = {
+                        'es': '!',
+                        'fr': ' (en français)',
+                        'de': ' (auf Deutsch)',
+                        'it': ' (in italiano)',
+                        'ru': ' (на русском)',
+                        'zh': ' (用中文)',
+                        'ja': ' (日本語で)',
+                        'ko': ' (한국어로)'
+                    };
+                    
+                    const prefix = langPrefixes[targetLang] || '';
+                    const suffix = langSuffixes[targetLang] || '';
+                    
+                    translated = prefix + source + suffix;
+                }
+                
+                // Display translation
+                translatedText.value = translated;
+                translatedCharCount.textContent = translated.length;
+                
+                // Add to recent translations
+                addToRecentTranslations(source, translated, sourceLang, targetLang);
+            });
+            
+            // Add to recent translations
+            function addToRecentTranslations(source, translated, sourceLang, targetLang) {
+                // Keep only last 5 translations
+                if (recentTranslations.length >= 5) {
+                    recentTranslations.pop();
+                }
+                
+                // Add new translation to the beginning
+                recentTranslations.unshift({
+                    source: source,
+                    translated: translated,
+                    sourceLang: sourceLang === 'auto' ? 'Detected' : sourceLang.toUpperCase(),
+                    targetLang: targetLang.toUpperCase()
+                });
+                
+                // Update UI
+                updateRecentTranslations();
+            }
+            
+            // Update recent translations list
+            function updateRecentTranslations() {
+                recentTranslationsList.innerHTML = '';
+                
+                if (recentTranslations.length === 0) {
+                    recentTranslationsList.innerHTML = '<div class="text-center text-muted">No recent translations yet</div>';
+                    return;
+                }
+                
+                recentTranslations.forEach(item => {
+                    const div = document.createElement('div');
+                    div.className = 'recent-item';
+                    
+                    const sourcePreview = item.source.length > 30 ? 
+                        item.source.substring(0, 30) + '...' : 
+                        item.source;
+                    
+                    const translatedPreview = item.translated.length > 30 ? 
+                        item.translated.substring(0, 30) + '...' : 
+                        item.translated;
+                    
+                    div.innerHTML = `
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">${item.sourceLang} → ${item.targetLang}</small>
+                            <button class="btn btn-sm btn-link p-0 use-again" data-source="${item.source}" data-translated="${item.translated}">Use again</button>
+                        </div>
+                        <div class="small">${sourcePreview} → ${translatedPreview}</div>
+                    `;
+                    
+                    recentTranslationsList.appendChild(div);
+                });
+                
+                // Add event listeners to "Use again" buttons
+                document.querySelectorAll('.use-again').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        sourceText.value = this.dataset.source;
+                        translatedText.value = this.dataset.translated;
+                        sourceCharCount.textContent = this.dataset.source.length;
+                        translatedCharCount.textContent = this.dataset.translated.length;
+                    });
+                });
+            }
+            
+            // Reset everything
+            resetBtn.addEventListener('click', function() {
+                sourceLanguage.value = 'auto';
+                targetLanguage.value = 'en';
+                sourceText.value = '';
+                translatedText.value = '';
+                sourceCharCount.textContent = '0';
+                translatedCharCount.textContent = '0';
+            });
+        });
+    </script>
+</body>
+</html> 

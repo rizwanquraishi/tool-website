@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MD5 Hash Generator - Multi-Tools Website</title>
+    <meta name="description" content="Generate MD5 hashes from text or files for verification and legacy system compatibility.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .hash-output {
+            font-family: monospace;
+            word-break: break-all;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+        .file-drop-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 4px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+        .file-drop-area.highlight {
+            border-color: #0d6efd;
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+        .file-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 100%;
+            cursor: pointer;
+            opacity: 0;
+        }
+        .file-msg {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fas fa-fingerprint me-2"></i>MD5 Hash Generator</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Generate MD5 hashes from text or files for verification and legacy system compatibility.</p>
+                        
+                        <ul class="nav nav-tabs mb-3" id="hashTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="text-tab" data-bs-toggle="tab" data-bs-target="#text" type="button" role="tab" aria-controls="text" aria-selected="true">
+                                    <i class="fas fa-font me-1"></i>Text
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="file-tab" data-bs-toggle="tab" data-bs-target="#file" type="button" role="tab" aria-controls="file" aria-selected="false">
+                                    <i class="fas fa-file me-1"></i>File
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content" id="hashTabContent">
+                            <!-- Text Tab -->
+                            <div class="tab-pane fade show active" id="text" role="tabpanel" aria-labelledby="text-tab">
+                                <div class="mb-3">
+                                    <label for="textInput" class="form-label">Enter text to hash</label>
+                                    <textarea class="form-control" id="textInput" rows="5" placeholder="Type or paste text here..."></textarea>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-3">
+                                    <button class="btn btn-primary" id="hashTextBtn">
+                                        <i class="fas fa-fingerprint me-1"></i>Generate Hash
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- File Tab -->
+                            <div class="tab-pane fade" id="file" role="tabpanel" aria-labelledby="file-tab">
+                                <div class="mb-3">
+                                    <label class="form-label">Select or drop a file</label>
+                                    <div class="file-drop-area position-relative mb-3">
+                                        <div class="file-msg">
+                                            <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                            <p id="fileMsg">Drag & drop a file here or click to browse</p>
+                                        </div>
+                                        <input type="file" class="file-input" id="fileInput">
+                                    </div>
+                                    <div class="progress mb-2" style="display: none;" id="progressContainer">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" id="progressBar" style="width: 0%"></div>
+                                    </div>
+                                    <p class="text-muted small">Note: Files are processed locally in your browser. No data is uploaded to any server.</p>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-3">
+                                    <button class="btn btn-primary" id="hashFileBtn" disabled>
+                                        <i class="fas fa-fingerprint me-1"></i>Generate Hash
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="resultContainer" style="display: none;">
+                            <hr>
+                            <h3 class="h5 mb-3">MD5 Hash Result</h3>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small" id="hashSource"></span>
+                                <button class="btn btn-sm btn-outline-primary" id="copyBtn">
+                                    <i class="fas fa-copy me-1"></i>Copy
+                                </button>
+                            </div>
+                            <div class="hash-output mb-3" id="hashOutput"></div>
+                            <div class="alert alert-warning" role="alert">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <span>Security Notice: MD5 is considered cryptographically broken and unsuitable for further use in security applications. It's provided here for compatibility with legacy systems and verification purposes only. For security-critical applications, consider using SHA-256 instead.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const textInput = document.getElementById('textInput');
+            const fileInput = document.getElementById('fileInput');
+            const fileMsg = document.getElementById('fileMsg');
+            const fileDropArea = document.querySelector('.file-drop-area');
+            const hashTextBtn = document.getElementById('hashTextBtn');
+            const hashFileBtn = document.getElementById('hashFileBtn');
+            const resultContainer = document.getElementById('resultContainer');
+            const hashOutput = document.getElementById('hashOutput');
+            const hashSource = document.getElementById('hashSource');
+            const copyBtn = document.getElementById('copyBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            
+            // Text hash generation
+            hashTextBtn.addEventListener('click', function() {
+                const text = textInput.value.trim();
+                if (!text) {
+                    alert('Please enter some text to hash.');
+                    return;
+                }
+                
+                const hash = CryptoJS.MD5(text).toString();
+                displayHash(hash, 'Text');
+            });
+            
+            // File drag and drop handling
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                fileDropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                fileDropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                fileDropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                fileDropArea.classList.add('highlight');
+            }
+            
+            function unhighlight() {
+                fileDropArea.classList.remove('highlight');
+            }
+            
+            fileDropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    handleFiles(files[0]);
+                }
+            }
+            
+            // File input change handler
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    handleFiles(this.files[0]);
+                }
+            });
+            
+            function handleFiles(file) {
+                fileMsg.textContent = `Selected: ${file.name} (${formatFileSize(file.size)})`;
+                hashFileBtn.disabled = false;
+            }
+            
+            // Format file size
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            // File hash generation
+            hashFileBtn.addEventListener('click', function() {
+                if (!fileInput.files.length) {
+                    alert('Please select a file first.');
+                    return;
+                }
+                
+                const file = fileInput.files[0];
+                hashFile(file);
+            });
+            
+            function hashFile(file) {
+                const reader = new FileReader();
+                const chunkSize = 5 * 1024 * 1024; // 5MB chunks
+                let offset = 0;
+                let hash = CryptoJS.algo.MD5.create();
+                
+                // Show progress
+                progressContainer.style.display = 'block';
+                progressBar.style.width = '0%';
+                hashFileBtn.disabled = true;
+                
+                // Process file in chunks to handle large files
+                function readNextChunk() {
+                    const slice = file.slice(offset, offset + chunkSize);
+                    reader.readAsArrayBuffer(slice);
+                }
+                
+                reader.onload = function(e) {
+                    const chunk = e.target.result;
+                    const wordArray = CryptoJS.lib.WordArray.create(chunk);
+                    hash.update(wordArray);
+                    
+                    offset += chunk.byteLength;
+                    const progress = Math.min(100, Math.round((offset / file.size) * 100));
+                    progressBar.style.width = progress + '%';
+                    progressBar.textContent = progress + '%';
+                    
+                    if (offset < file.size) {
+                        readNextChunk();
+                    } else {
+                        // We've read the whole file
+                        const finalHash = hash.finalize().toString();
+                        displayHash(finalHash, `File: ${file.name}`);
+                        progressContainer.style.display = 'none';
+                        hashFileBtn.disabled = false;
+                    }
+                };
+                
+                reader.onerror = function() {
+                    alert('Error reading file. Please try again.');
+                    progressContainer.style.display = 'none';
+                    hashFileBtn.disabled = false;
+                };
+                
+                readNextChunk();
+            }
+            
+            // Display hash result
+            function displayHash(hash, source) {
+                hashOutput.textContent = hash;
+                hashSource.textContent = `Source: ${source}`;
+                resultContainer.style.display = 'block';
+                
+                // Scroll to result
+                resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            
+            // Copy hash to clipboard
+            copyBtn.addEventListener('click', function() {
+                const hash = hashOutput.textContent;
+                navigator.clipboard.writeText(hash).then(() => {
+                    // Show feedback
+                    copyBtn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = '<i class="fas fa-copy me-1"></i>Copy';
+                    }, 2000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

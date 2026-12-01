@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text to Speech Converter - Multi-Tools</title>
+    <meta name="description" content="Convert text to speech with our free online Text to Speech tool. Choose from multiple voices and languages and save the audio output.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-volume-up tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Text to Speech Converter</h1>
+                <div class="tool-description">
+                    <p>Convert written text to natural-sounding speech with our free Text to Speech Converter. Choose from various voices, adjust speech rate and pitch, and download the audio output. Perfect for creating voiceovers, accessibility content, or for those who prefer listening to reading. Try changing the voice or adjusting the settings to see how it affects the output!</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label for="text-input" class="form-label fw-bold">Enter or paste your text:</label>
+                            <textarea class="form-control" id="text-input" rows="10" placeholder="Type or paste your text here..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <button id="clear-text" class="btn btn-outline-secondary">
+                                    <i class="fas fa-trash-alt me-2"></i>Clear Text
+                                </button>
+                                <button id="sample-text" class="btn btn-outline-primary">
+                                    <i class="fas fa-pen me-2"></i>Load Sample Text
+                                </button>
+                                <input type="file" id="file-input" accept=".txt" class="d-none">
+                                <button id="upload-text" class="btn btn-outline-success">
+                                    <i class="fas fa-upload me-2"></i>Upload Text File
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Voice Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="voice-select" class="form-label">Voice:</label>
+                                    <select class="form-select" id="voice-select">
+                                        <!-- Voice options will be populated by JavaScript -->
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="language-filter" class="form-label">Language Filter:</label>
+                                    <select class="form-select" id="language-filter">
+                                        <option value="all" selected>All Languages</option>
+                                        <!-- Language options will be populated by JavaScript -->
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="rate" class="form-label">Rate: <span id="rate-value">1.0</span>x</label>
+                                    <input type="range" class="form-range" id="rate" min="0.5" max="2" step="0.1" value="1.0">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="pitch" class="form-label">Pitch: <span id="pitch-value">1.0</span></label>
+                                    <input type="range" class="form-range" id="pitch" min="0.5" max="2" step="0.1" value="1.0">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="volume" class="form-label">Volume: <span id="volume-value">1.0</span></label>
+                                    <input type="range" class="form-range" id="volume" min="0" max="1" step="0.1" value="1.0">
+                                </div>
+                                <div class="mb-3 form-check">
+                                    <input type="checkbox" class="form-check-input" id="highlight-text">
+                                    <label class="form-check-label" for="highlight-text">Highlight text while speaking</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output mt-4">
+                <div id="output-container" class="text-center">
+                    <div id="audio-controls" class="mb-4">
+                        <button id="play-btn" class="btn btn-primary btn-lg me-2" disabled>
+                            <i class="fas fa-play me-2"></i>Speak
+                        </button>
+                        <button id="pause-btn" class="btn btn-secondary btn-lg me-2" disabled>
+                            <i class="fas fa-pause me-2"></i>Pause
+                        </button>
+                        <button id="stop-btn" class="btn btn-danger btn-lg me-2" disabled>
+                            <i class="fas fa-stop me-2"></i>Stop
+                        </button>
+                        <button id="download-btn" class="btn btn-success btn-lg" disabled>
+                            <i class="fas fa-download me-2"></i>Download Audio
+                        </button>
+                    </div>
+                    <div id="text-highlight-container" class="border p-3 rounded bg-light text-start d-none">
+                        <div id="highlighted-text"></div>
+                    </div>
+                    <div id="audio-player-container" class="d-none mt-3">
+                        <audio id="audio-player" controls class="w-100"></audio>
+                    </div>
+                    <div id="speech-status" class="mt-3"></div>
+                </div>
+            </div>
+
+            <!-- Character Counter -->
+            <div class="character-counter mt-3 text-end text-secondary">
+                <span id="char-count">0</span> characters (maximum 5000 per conversion)
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>How to Use This Text to Speech Converter</h3>
+                <ol>
+                    <li><strong>Enter your text</strong> in the text area or upload a text file using the "Upload Text File" button.</li>
+                    <li><strong>Select a voice</strong> from the dropdown menu. You can filter voices by language.</li>
+                    <li><strong>Adjust the speech settings</strong> like rate, pitch, and volume as desired.</li>
+                    <li>Click the <strong>"Speak"</strong> button to hear the synthesized speech.</li>
+                    <li>Use the <strong>"Pause"</strong> and <strong>"Stop"</strong> buttons to control playback.</li>
+                    <li>Click the <strong>"Download Audio"</strong> button to save the speech as an audio file.</li>
+                </ol>
+                
+                <div class="alert alert-info mt-3">
+                    <h5><i class="fas fa-info-circle me-2"></i>About Text to Speech Technology</h5>
+                    <p>This tool uses your browser's built-in Speech Synthesis API, which offers the following benefits:</p>
+                    <ul>
+                        <li>All processing happens locally in your browser – no data is sent to any server.</li>
+                        <li>Voice options depend on your operating system and browser.</li>
+                        <li>For best results, use shorter paragraphs and add punctuation for natural pauses.</li>
+                        <li>Text length is limited to 5000 characters per conversion.</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-warning mt-3">
+                    <h5><i class="fas fa-exclamation-triangle me-2"></i>Browser Compatibility</h5>
+                    <p>The Speech Synthesis API is not supported in all browsers. For the best experience, we recommend using Google Chrome, Microsoft Edge, or Safari.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if speech synthesis is supported
+            if (!window.speechSynthesis) {
+                displayBrowserSupportError();
+                return;
+            }
+
+            // Elements
+            const textInput = document.getElementById('text-input');
+            const voiceSelect = document.getElementById('voice-select');
+            const languageFilter = document.getElementById('language-filter');
+            const rateInput = document.getElementById('rate');
+            const rateValue = document.getElementById('rate-value');
+            const pitchInput = document.getElementById('pitch');
+            const pitchValue = document.getElementById('pitch-value');
+            const volumeInput = document.getElementById('volume');
+            const volumeValue = document.getElementById('volume-value');
+            const highlightCheckbox = document.getElementById('highlight-text');
+            const playBtn = document.getElementById('play-btn');
+            const pauseBtn = document.getElementById('pause-btn');
+            const stopBtn = document.getElementById('stop-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            const clearTextBtn = document.getElementById('clear-text');
+            const sampleTextBtn = document.getElementById('sample-text');
+            const uploadTextBtn = document.getElementById('upload-text');
+            const fileInput = document.getElementById('file-input');
+            const charCount = document.getElementById('char-count');
+            const speechStatus = document.getElementById('speech-status');
+            const highlightContainer = document.getElementById('text-highlight-container');
+            const highlightedText = document.getElementById('highlighted-text');
+            const audioPlayerContainer = document.getElementById('audio-player-container');
+            const audioPlayer = document.getElementById('audio-player');
+
+            // Speech synthesis variables
+            let voices = [];
+            let utterance = null;
+            let recordedChunks = [];
+            let mediaRecorder = null;
+            let currentWordIndex = 0;
+            let wordList = [];
+            let characterLimit = 5000;
+
+            // Sample text
+            const sampleText = `Welcome to the Text to Speech Converter tool. This advanced tool lets you convert text to natural-sounding speech with just a click. You can adjust the voice, rate, pitch, and volume to customize your speech output. This tool is perfect for creating voiceovers, accessibility content, or for those who prefer listening to reading. Try changing the voice or adjusting the settings to see how it affects the output!`;
+
+            // Initialize voices and UI
+            initVoices();
+            updateCharCount();
+            
+            // Text input event listeners
+            textInput.addEventListener('input', function() {
+                updateCharCount();
+                playBtn.disabled = !textInput.value.trim();
+                
+                if (highlightCheckbox.checked) {
+                    prepareHighlightedText();
+                }
+            });
+
+            // Voice settings event listeners
+            rateInput.addEventListener('input', function() {
+                rateValue.textContent = rateInput.value;
+            });
+
+            pitchInput.addEventListener('input', function() {
+                pitchValue.textContent = pitchInput.value;
+            });
+
+            volumeInput.addEventListener('input', function() {
+                volumeValue.textContent = volumeInput.value;
+            });
+
+            languageFilter.addEventListener('change', function() {
+                populateVoices(languageFilter.value);
+            });
+
+            highlightCheckbox.addEventListener('change', function() {
+                if (highlightCheckbox.checked) {
+                    prepareHighlightedText();
+                    highlightContainer.classList.remove('d-none');
+                } else {
+                    highlightContainer.classList.add('d-none');
+                }
+            });
+
+            // Button event listeners
+            playBtn.addEventListener('click', function() {
+                speakText();
+            });
+
+            pauseBtn.addEventListener('click', function() {
+                pauseSpeech();
+            });
+
+            stopBtn.addEventListener('click', function() {
+                stopSpeech();
+            });
+
+            downloadBtn.addEventListener('click', function() {
+                downloadAudio();
+            });
+
+            clearTextBtn.addEventListener('click', function() {
+                clearText();
+            });
+
+            sampleTextBtn.addEventListener('click', function() {
+                loadSampleText();
+            });
+
+            uploadTextBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+
+            fileInput.addEventListener('change', function(e) {
+                uploadTextFile(e);
+            });
+
+            // Initialize voices
+            function initVoices() {
+                // Get available voices
+                voices = speechSynthesis.getVoices();
+                
+                // If voices array is empty, wait for voiceschanged event
+                if (voices.length === 0) {
+                    speechSynthesis.addEventListener('voiceschanged', function() {
+                        voices = speechSynthesis.getVoices();
+                        populateVoiceList();
+                    });
+                } else {
+                    populateVoiceList();
+                }
+            }
+
+            // Populate voice list
+            function populateVoiceList() {
+                // Collect unique languages
+                const languages = new Set();
+                voices.forEach(voice => {
+                    languages.add(voice.lang.split('-')[0]);
+                });
+                
+                // Populate language filter
+                languageFilter.innerHTML = '<option value="all" selected>All Languages</option>';
+                Array.from(languages).sort().forEach(lang => {
+                    const option = document.createElement('option');
+                    const langName = getLanguageName(lang);
+                    option.value = lang;
+                    option.textContent = langName;
+                    languageFilter.appendChild(option);
+                });
+                
+                // Populate voices
+                populateVoices(languageFilter.value);
+            }
+
+            // Populate voices based on language filter
+            function populateVoices(languageFilter) {
+                voiceSelect.innerHTML = '';
+                
+                let filteredVoices = voices;
+                if (languageFilter !== 'all') {
+                    filteredVoices = voices.filter(voice => voice.lang.startsWith(languageFilter));
+                }
+                
+                filteredVoices.forEach(voice => {
+                    const option = document.createElement('option');
+                    option.value = voice.name;
+                    option.textContent = `${voice.name} (${voice.lang})`;
+                    option.setAttribute('data-lang', voice.lang);
+                    voiceSelect.appendChild(option);
+                });
+                
+                // Select default voice (browser's default or first in the list)
+                const defaultVoice = filteredVoices.find(voice => voice.default) || filteredVoices[0];
+                if (defaultVoice) {
+                    voiceSelect.value = defaultVoice.name;
+                }
+            }
+
+            // Get language name from language code
+            function getLanguageName(langCode) {
+                const languageNames = {
+                    'en': 'English',
+                    'es': 'Spanish',
+                    'fr': 'French',
+                    'de': 'German',
+                    'it': 'Italian',
+                    'pt': 'Portuguese',
+                    'ru': 'Russian',
+                    'ja': 'Japanese',
+                    'ko': 'Korean',
+                    'zh': 'Chinese',
+                    'ar': 'Arabic',
+                    'hi': 'Hindi',
+                    'nl': 'Dutch',
+                    'pl': 'Polish',
+                    'tr': 'Turkish',
+                    'sv': 'Swedish',
+                    'fi': 'Finnish',
+                    'no': 'Norwegian',
+                    'da': 'Danish',
+                    'cs': 'Czech',
+                    'hu': 'Hungarian',
+                    'el': 'Greek',
+                    'he': 'Hebrew',
+                    'th': 'Thai',
+                    'vi': 'Vietnamese',
+                    'id': 'Indonesian'
+                };
+                
+                return languageNames[langCode] || `Language (${langCode})`;
+            }
+
+            // Speak the text
+            function speakText() {
+                const text = textInput.value.trim();
+                if (!text) return;
+                
+                // Check character limit
+                if (text.length > characterLimit) {
+                    alert(`Text is too long. Maximum ${characterLimit} characters allowed.`);
+                    return;
+                }
+                
+                // Cancel any ongoing speech
+                stopSpeech(false);
+                
+                // Create new utterance
+                utterance = new SpeechSynthesisUtterance(text);
+                
+                // Get selected voice
+                const selectedVoiceName = voiceSelect.value;
+                const selectedVoice = voices.find(voice => voice.name === selectedVoiceName);
+                if (selectedVoice) {
+                    utterance.voice = selectedVoice;
+                }
+                
+                // Set speech parameters
+                utterance.rate = parseFloat(rateInput.value);
+                utterance.pitch = parseFloat(pitchInput.value);
+                utterance.volume = parseFloat(volumeInput.value);
+                
+                // Set up word boundary event for highlighting
+                currentWordIndex = 0;
+                if (highlightCheckbox.checked) {
+                    prepareHighlightedText();
+                    
+                    utterance.onboundary = function(event) {
+                        if (event.name === 'word') {
+                            highlightWord(event.charIndex, event.charLength);
+                        }
+                    };
+                }
+                
+                // Set up other events
+                utterance.onstart = function() {
+                    updateButtons(true);
+                    updateStatus('Speaking...');
+                };
+                
+                utterance.onend = function() {
+                    updateButtons(false);
+                    updateStatus('Finished speaking.');
+                };
+                
+                utterance.onerror = function(event) {
+                    updateButtons(false);
+                    updateStatus('Error: ' + event.error);
+                };
+                
+                // Start speaking
+                speechSynthesis.speak(utterance);
+                updateButtons(true);
+            }
+
+            // Pause speech
+            function pauseSpeech() {
+                if (speechSynthesis.speaking) {
+                    if (speechSynthesis.paused) {
+                        speechSynthesis.resume();
+                        pauseBtn.innerHTML = '<i class="fas fa-pause me-2"></i>Pause';
+                        updateStatus('Speaking...');
+                    } else {
+                        speechSynthesis.pause();
+                        pauseBtn.innerHTML = '<i class="fas fa-play me-2"></i>Resume';
+                        updateStatus('Paused');
+                    }
+                }
+            }
+
+            // Stop speech
+            function stopSpeech(updateUI = true) {
+                speechSynthesis.cancel();
+                if (updateUI) {
+                    updateButtons(false);
+                    updateStatus('Stopped');
+                }
+            }
+
+            // Prepare text for highlighting
+            function prepareHighlightedText() {
+                const text = textInput.value;
+                wordList = text.split(/\s+/);
+                
+                highlightedText.innerHTML = '';
+                wordList.forEach((word, index) => {
+                    const span = document.createElement('span');
+                    span.textContent = word + ' ';
+                    span.dataset.index = index;
+                    highlightedText.appendChild(span);
+                });
+                
+                currentWordIndex = 0;
+            }
+
+            // Highlight current word
+            function highlightWord(charIndex, charLength) {
+                const text = textInput.value;
+                const wordEnd = charIndex + charLength;
+                
+                // Find the word at the current character index
+                let wordStart = charIndex;
+                while (wordStart > 0 && !/\s/.test(text.charAt(wordStart - 1))) {
+                    wordStart--;
+                }
+                
+                // Count words to find the current word index
+                const textUpToWord = text.substring(0, wordStart);
+                const wordCount = textUpToWord.split(/\s+/).length - 1;
+                
+                // Update highlight
+                const spans = highlightedText.querySelectorAll('span');
+                spans.forEach((span, i) => {
+                    if (i === wordCount) {
+                        span.classList.add('bg-warning');
+                    } else {
+                        span.classList.remove('bg-warning');
+                    }
+                });
+                
+                // Scroll to the highlighted word
+                const activeSpan = highlightedText.querySelector('.bg-warning');
+                if (activeSpan) {
+                    activeSpan.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            // Download audio as MP3
+            function downloadAudio() {
+                alert("Audio download is not available in this version. This feature requires a server-side component or the experimental Web Audio API recording features that aren't fully supported in all browsers.");
+                
+                // Note: A complete implementation would use MediaRecorder API to record the audio output
+                // and allow downloading, but this requires additional setup with audio output redirection
+                // which varies by browser and often requires user permissions.
+            }
+
+            // Update UI buttons based on speech state
+            function updateButtons(isSpeaking) {
+                playBtn.disabled = isSpeaking;
+                pauseBtn.disabled = !isSpeaking;
+                stopBtn.disabled = !isSpeaking;
+                
+                // Reset the pause button text
+                if (!isSpeaking) {
+                    pauseBtn.innerHTML = '<i class="fas fa-pause me-2"></i>Pause';
+                }
+            }
+
+            // Update status message
+            function updateStatus(message) {
+                speechStatus.textContent = message;
+            }
+
+            // Update character count
+            function updateCharCount() {
+                const count = textInput.value.length;
+                charCount.textContent = count;
+                
+                if (count > characterLimit) {
+                    charCount.classList.add('text-danger', 'fw-bold');
+                } else {
+                    charCount.classList.remove('text-danger', 'fw-bold');
+                }
+                
+                // Update UI based on text content
+                const hasText = textInput.value.trim().length > 0;
+                playBtn.disabled = !hasText;
+            }
+
+            // Clear text
+            function clearText() {
+                textInput.value = '';
+                updateCharCount();
+                stopSpeech();
+                playBtn.disabled = true;
+                highlightedText.innerHTML = '';
+                highlightContainer.classList.add('d-none');
+            }
+
+            // Load sample text
+            function loadSampleText() {
+                textInput.value = sampleText;
+                updateCharCount();
+                playBtn.disabled = false;
+                
+                if (highlightCheckbox.checked) {
+                    prepareHighlightedText();
+                    highlightContainer.classList.remove('d-none');
+                }
+            }
+
+            // Upload text file
+            function uploadTextFile(event) {
+                const file = event.target.files[0];
+                if (!file) return;
+                
+                if (file.type !== 'text/plain' && !file.name.endsWith('.txt')) {
+                    alert('Please upload a plain text (.txt) file.');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    textInput.value = e.target.result;
+                    updateCharCount();
+                    playBtn.disabled = false;
+                    
+                    if (highlightCheckbox.checked) {
+                        prepareHighlightedText();
+                        highlightContainer.classList.remove('d-none');
+                    }
+                };
+                reader.onerror = function() {
+                    alert('Error reading file');
+                };
+                reader.readAsText(file);
+                
+                // Reset file input
+                fileInput.value = '';
+            }
+
+            // Display browser support error
+            function displayBrowserSupportError() {
+                const toolControls = document.querySelector('.tool-controls');
+                const toolOutput = document.querySelector('.tool-output');
+                
+                const errorMessage = document.createElement('div');
+                errorMessage.className = 'alert alert-danger';
+                errorMessage.innerHTML = `
+                    <h4><i class="fas fa-exclamation-triangle me-2"></i>Browser Not Supported</h4>
+                    <p>Unfortunately, your browser does not support the Speech Synthesis API required for this tool.</p>
+                    <p>Please try using Google Chrome, Microsoft Edge, or Safari for the best experience.</p>
+                `;
+                
+                toolControls.innerHTML = '';
+                toolControls.appendChild(errorMessage);
+                toolOutput.style.display = 'none';
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

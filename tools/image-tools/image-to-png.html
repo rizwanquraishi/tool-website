@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to PNG Converter - Multi-Tools</title>
+    <meta name="description" content="Convert your images to PNG format with this easy-to-use online tool. Supports JPG, JPEG, WEBP, GIF, and BMP formats.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .drag-area {
+            border: 2px dashed #0d6efd;
+            border-radius: 5px;
+            padding: 2rem;
+            text-align: center;
+            transition: border-color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .drag-area.active {
+            border-color: #198754;
+        }
+        
+        .drag-area .icon {
+            font-size: 3rem;
+            color: #0d6efd;
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin-top: 1rem;
+        }
+        
+        .file-details {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-image tool-icon mb-3" style="font-size: 3rem; color: #0d6efd;"></i>
+                <h1>Image to PNG Converter</h1>
+                <div class="tool-description">
+                    <p>Convert your images from various formats (JPG, JPEG, WEBP, GIF, BMP) to PNG format with this free online tool. No watermarks, no registration required.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="drag-area mb-4" id="drop-area">
+                    <div class="icon mb-3">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <header>Drag & Drop your image here</header>
+                    <p>OR</p>
+                    <button type="button" class="btn btn-primary" id="browse-btn">Browse File</button>
+                    <input type="file" id="file-input" accept="image/*" hidden>
+                </div>
+                
+                <div class="text-center mb-4 d-none" id="preview-container">
+                    <h4 class="mb-3">Image Preview</h4>
+                    <img id="image-preview" class="image-preview" src="" alt="Preview">
+                    <div class="file-details" id="file-details"></div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-4">
+                    <button id="convert-btn" class="btn btn-success btn-lg" disabled>Convert to PNG</button>
+                    <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output d-none" id="result-section">
+                <div id="result-container" class="p-3 text-center">
+                    <h4 class="mb-3">Conversion Complete!</h4>
+                    <img id="result-image" class="image-preview mb-3" src="" alt="Converted Image">
+                    <div class="file-details mb-3" id="result-details"></div>
+                    <a id="download-btn" href="#" download="converted-image.png" class="btn btn-primary btn-lg">
+                        <i class="fas fa-download me-2"></i>Download PNG
+                    </a>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-4">
+                <h3>How to Use This Tool</h3>
+                <ol>
+                    <li>Drag and drop your image file onto the upload area, or click "Browse File" to select an image from your device.</li>
+                    <li>Once your image is uploaded, you'll see a preview of the image.</li>
+                    <li>Click the "Convert to PNG" button to convert your image.</li>
+                    <li>After conversion is complete, click the "Download PNG" button to save your converted image.</li>
+                </ol>
+                
+                <div class="mt-4">
+                    <h4>About PNG Format</h4>
+                    <p>PNG (Portable Network Graphics) is a raster-graphics file format that supports lossless data compression. PNG was created as an improved, non-patented replacement for GIF, and is widely used on the web.</p>
+                    <p>PNG files support transparency and are ideal for images with sharp edges, text, and graphics with flat colors.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const dropArea = document.getElementById('drop-area');
+            const browseBtn = document.getElementById('browse-btn');
+            const fileInput = document.getElementById('file-input');
+            const previewContainer = document.getElementById('preview-container');
+            const imagePreview = document.getElementById('image-preview');
+            const fileDetails = document.getElementById('file-details');
+            const convertBtn = document.getElementById('convert-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultSection = document.getElementById('result-section');
+            const resultImage = document.getElementById('result-image');
+            const resultDetails = document.getElementById('result-details');
+            const downloadBtn = document.getElementById('download-btn');
+            
+            // File object to store the selected image
+            let file = null;
+            
+            // Event Listeners
+            browseBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                file = this.files[0];
+                if (file) {
+                    showPreview();
+                }
+            });
+            
+            // Drag and drop functionality
+            dropArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropArea.classList.add('active');
+            });
+            
+            dropArea.addEventListener('dragleave', () => {
+                dropArea.classList.remove('active');
+            });
+            
+            dropArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropArea.classList.remove('active');
+                
+                file = e.dataTransfer.files[0];
+                if (file) {
+                    showPreview();
+                }
+            });
+            
+            // Convert button listener
+            convertBtn.addEventListener('click', () => {
+                convertImage();
+            });
+            
+            // Reset button listener
+            resetBtn.addEventListener('click', () => {
+                resetTool();
+            });
+            
+            // Functions
+            function showPreview() {
+                // Check if file is an image
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Please select a valid image file (JPG, PNG, GIF, WEBP, BMP)');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    imagePreview.src = e.target.result;
+                    previewContainer.classList.remove('d-none');
+                    
+                    // Show file details
+                    const fileSizeKB = Math.round(file.size / 1024);
+                    fileDetails.innerHTML = `
+                        <p><strong>File Name:</strong> ${file.name}</p>
+                        <p><strong>File Type:</strong> ${file.type}</p>
+                        <p><strong>File Size:</strong> ${fileSizeKB} KB</p>
+                    `;
+                    
+                    // Enable convert button
+                    convertBtn.disabled = false;
+                };
+                
+                reader.readAsDataURL(file);
+            }
+            
+            function convertImage() {
+                // Show loading state
+                convertBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Converting...';
+                convertBtn.disabled = true;
+                
+                // Create canvas to convert the image
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                
+                // Create a new image object
+                const img = new Image();
+                img.src = imagePreview.src;
+                
+                img.onload = function() {
+                    // Set canvas dimensions to match the image
+                    canvas.width = img.width;
+                    canvas.height = img.height;
+                    
+                    // Draw the image on the canvas
+                    ctx.drawImage(img, 0, 0);
+                    
+                    // Convert to PNG
+                    setTimeout(() => {
+                        // Get the PNG data URL
+                        const pngUrl = canvas.toDataURL('image/png');
+                        
+                        // Set the result image source
+                        resultImage.src = pngUrl;
+                        
+                        // Set download link
+                        downloadBtn.href = pngUrl;
+                        
+                        // Calculate file size (approximate)
+                        fetch(pngUrl)
+                            .then(res => res.blob())
+                            .then(blob => {
+                                const fileSizeKB = Math.round(blob.size / 1024);
+                                
+                                // Update result details
+                                resultDetails.innerHTML = `
+                                    <p><strong>Original Format:</strong> ${file.type.split('/')[1].toUpperCase()}</p>
+                                    <p><strong>New Format:</strong> PNG</p>
+                                    <p><strong>Original Size:</strong> ${Math.round(file.size / 1024)} KB</p>
+                                    <p><strong>New Size:</strong> ${fileSizeKB} KB</p>
+                                    <p><strong>Dimensions:</strong> ${img.width} x ${img.height} px</p>
+                                `;
+                                
+                                // Show the result section
+                                resultSection.classList.remove('d-none');
+                                
+                                // Reset convert button
+                                convertBtn.innerHTML = 'Convert to PNG';
+                                convertBtn.disabled = false;
+                                
+                                // Scroll to result
+                                resultSection.scrollIntoView({ behavior: 'smooth' });
+                            });
+                    }, 500); // Small delay to show the loading state
+                };
+            }
+            
+            function resetTool() {
+                file = null;
+                fileInput.value = '';
+                previewContainer.classList.add('d-none');
+                resultSection.classList.add('d-none');
+                convertBtn.disabled = true;
+                convertBtn.innerHTML = 'Convert to PNG';
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool id
+            const currentToolId = "image-to-png";
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <i class="${tool.icon}" style="font-size: 2rem; color: #0d6efd;"></i>
+                            </div>
+                            <h5 class="card-title text-center">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <div class="d-grid">
+                                <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

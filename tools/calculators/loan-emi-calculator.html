@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan EMI Calculator - Multi-Tools</title>
+    <meta name="description" content="Calculate your loan EMI (Equated Monthly Installment) with our free online Loan EMI Calculator. Plan your loan repayments with detailed amortization schedule.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-calculator tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Loan EMI Calculator</h1>
+                <div class="tool-description">
+                    <p>Calculate your Equated Monthly Installment (EMI) and plan your loan repayments with our free Loan EMI Calculator. Get a detailed breakdown of your principal and interest payments, total interest payable, and a complete amortization schedule for home loans, car loans, personal loans, or any other loan type.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Enter Loan Details</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="loan-amount" class="form-label">Loan Amount</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">$</span>
+                                    <input type="number" class="form-control" id="loan-amount" placeholder="e.g., 100000" min="1" step="1000" value="100000">
+                                </div>
+                                <input type="range" class="form-range mt-2" min="1000" max="1000000" step="1000" id="loan-amount-slider" value="100000">
+                                <div class="d-flex justify-content-between">
+                                    <small>$1K</small>
+                                    <small>$1M</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="interest-rate" class="form-label">Interest Rate (% per annum)</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control" id="interest-rate" placeholder="e.g., 8.5" min="0.1" max="50" step="0.1" value="8.5">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <input type="range" class="form-range mt-2" min="0.1" max="30" step="0.1" id="interest-rate-slider" value="8.5">
+                                <div class="d-flex justify-content-between">
+                                    <small>0.1%</small>
+                                    <small>30%</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="loan-term" class="form-label">Loan Term</label>
+                                <div class="row g-2">
+                                    <div class="col-8">
+                                        <input type="number" class="form-control" id="loan-term" placeholder="e.g., 20" min="1" max="40" value="20">
+                                    </div>
+                                    <div class="col-4">
+                                        <select class="form-select" id="term-type">
+                                            <option value="years" selected>Years</option>
+                                            <option value="months">Months</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <input type="range" class="form-range mt-2" min="1" max="40" step="1" id="loan-term-slider" value="20">
+                                <div class="d-flex justify-content-between">
+                                    <small>1 Year</small>
+                                    <small>40 Years</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="start-date" class="form-label">Loan Start Date</label>
+                                <input type="date" class="form-control" id="start-date">
+                                <div class="form-check mt-3">
+                                    <input class="form-check-input" type="checkbox" id="include-fees">
+                                    <label class="form-check-label" for="include-fees">
+                                        Include processing fee
+                                    </label>
+                                </div>
+                                <div class="input-group mt-2 loan-fees d-none">
+                                    <input type="number" class="form-control" id="processing-fee" placeholder="e.g., 1.5" min="0" max="5" step="0.1" value="1">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <button class="btn btn-primary" id="calculate-emi-btn">Calculate EMI</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <!-- Summary Results -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Loan Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row" id="result-container">
+                            <div class="col-md-4 mb-3">
+                                <div class="card text-center h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Monthly EMI</h5>
+                                        <p class="display-6" id="monthly-emi">$0</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card text-center h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Total Interest</h5>
+                                        <p class="display-6" id="total-interest">$0</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="card text-center h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Total Payment</h5>
+                                        <p class="display-6" id="total-payment">$0</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Loan Breakdown Chart -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header bg-light">
+                                        <h5 class="mb-0">Payment Breakdown</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-container" style="position: relative; height: 200px;">
+                                            <canvas id="payment-chart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card mb-3">
+                                    <div class="card-header bg-light">
+                                        <h5 class="mb-0">Additional Information</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <ul class="list-group list-group-flush">
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Loan Amount
+                                                <span id="summary-loan-amount">$0</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Interest Rate
+                                                <span id="summary-interest-rate">0%</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Loan Term
+                                                <span id="summary-loan-term">0 years</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Processing Fee
+                                                <span id="summary-processing-fee">$0</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                First Payment Date
+                                                <span id="summary-first-payment">-</span>
+                                            </li>
+                                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                Last Payment Date
+                                                <span id="summary-last-payment">-</span>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Amortization Schedule -->
+                <div class="card mb-4">
+                    <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Amortization Schedule</h5>
+                        <button id="export-schedule-btn" class="btn btn-sm btn-light">
+                            <i class="fas fa-download me-1"></i>Export
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover" id="amortization-table">
+                                <thead>
+                                    <tr>
+                                        <th>Payment #</th>
+                                        <th>Payment Date</th>
+                                        <th>Monthly Payment</th>
+                                        <th>Principal</th>
+                                        <th>Interest</th>
+                                        <th>Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="text-center">Calculate EMI to view amortization schedule</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-4">
+                <h3>How to Use This Loan EMI Calculator</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Understanding EMI</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>EMI (Equated Monthly Installment) is the fixed amount that you pay to the lender each month until the loan is fully paid off. It consists of both principal and interest components.</p>
+                                <p>The EMI formula is:</p>
+                                <div class="alert alert-light">
+                                    <strong>EMI = [P × R × (1+R)^N]/[(1+R)^N-1]</strong> where:
+                                    <ul>
+                                        <li>P = Principal loan amount</li>
+                                        <li>R = Monthly interest rate (annual rate ÷ 12 ÷ 100)</li>
+                                        <li>N = Number of monthly installments</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Calculation Steps</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Enter your <strong>loan amount</strong> in dollars</li>
+                                    <li>Input the <strong>interest rate</strong> (annual rate)</li>
+                                    <li>Specify the <strong>loan term</strong> in years or months</li>
+                                    <li>Optionally, set the <strong>loan start date</strong> and include processing fees</li>
+                                    <li>Click "Calculate EMI" to view results</li>
+                                </ol>
+                                <p>The calculator will show your monthly payment, total interest, total payment, and a complete amortization schedule.</p>
+                                <p>You can export the amortization schedule for your records by clicking the "Export" button.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle me-2"></i>Loan Calculator Tips</h5>
+                    <ul>
+                        <li><strong>Lower interest rates</strong> significantly reduce your total interest payments over time</li>
+                        <li><strong>Shorter loan terms</strong> typically mean higher monthly payments but less total interest</li>
+                        <li><strong>Making additional payments</strong> towards the principal can help pay off your loan earlier and save on interest</li>
+                        <li>This calculator assumes a <strong>fixed interest rate</strong> throughout the loan term</li>
+                        <li>For the most accurate information specific to your loan, always consult with your lender</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get input elements
+            const loanAmount = document.getElementById('loan-amount');
+            const loanAmountSlider = document.getElementById('loan-amount-slider');
+            const interestRate = document.getElementById('interest-rate');
+            const interestRateSlider = document.getElementById('interest-rate-slider');
+            const loanTerm = document.getElementById('loan-term');
+            const loanTermSlider = document.getElementById('loan-term-slider');
+            const termType = document.getElementById('term-type');
+            const startDate = document.getElementById('start-date');
+            const includeFees = document.getElementById('include-fees');
+            const processingFee = document.getElementById('processing-fee');
+            const calculateEmiBtn = document.getElementById('calculate-emi-btn');
+            const exportScheduleBtn = document.getElementById('export-schedule-btn');
+            
+            // Get result elements
+            const monthlyEmi = document.getElementById('monthly-emi');
+            const totalInterest = document.getElementById('total-interest');
+            const totalPayment = document.getElementById('total-payment');
+            const summaryLoanAmount = document.getElementById('summary-loan-amount');
+            const summaryInterestRate = document.getElementById('summary-interest-rate');
+            const summaryLoanTerm = document.getElementById('summary-loan-term');
+            const summaryProcessingFee = document.getElementById('summary-processing-fee');
+            const summaryFirstPayment = document.getElementById('summary-first-payment');
+            const summaryLastPayment = document.getElementById('summary-last-payment');
+            const amortizationTable = document.getElementById('amortization-table').querySelector('tbody');
+            
+            // Chart elements
+            let paymentChart = null;
+            
+            // Set default date to today
+            const today = new Date();
+            startDate.value = formatDate(today);
+            
+            // Sync sliders with input fields
+            loanAmount.addEventListener('input', function() {
+                loanAmountSlider.value = this.value;
+            });
+            
+            loanAmountSlider.addEventListener('input', function() {
+                loanAmount.value = this.value;
+            });
+            
+            interestRate.addEventListener('input', function() {
+                interestRateSlider.value = this.value;
+            });
+            
+            interestRateSlider.addEventListener('input', function() {
+                interestRate.value = this.value;
+            });
+            
+            loanTerm.addEventListener('input', function() {
+                if (termType.value === 'years') {
+                    loanTermSlider.value = this.value;
+                }
+            });
+            
+            loanTermSlider.addEventListener('input', function() {
+                loanTerm.value = this.value;
+                termType.value = 'years';
+            });
+            
+            // Toggle processing fee input
+            includeFees.addEventListener('change', function() {
+                const feeInputs = document.querySelectorAll('.loan-fees');
+                feeInputs.forEach(input => {
+                    if (this.checked) {
+                        input.classList.remove('d-none');
+                    } else {
+                        input.classList.add('d-none');
+                    }
+                });
+            });
+            
+            // Calculate EMI button click event
+            calculateEmiBtn.addEventListener('click', function() {
+                // Get input values
+                const principal = parseFloat(loanAmount.value);
+                const rate = parseFloat(interestRate.value);
+                let months = parseInt(loanTerm.value);
+                
+                // Convert years to months if needed
+                if (termType.value === 'years') {
+                    months = months * 12;
+                }
+                
+                // Validate inputs
+                if (isNaN(principal) || isNaN(rate) || isNaN(months) || principal <= 0 || rate <= 0 || months <= 0) {
+                    alert('Please enter valid values for loan amount, interest rate, and loan term.');
+                    return;
+                }
+                
+                // Calculate processing fee if included
+                let processingFeeAmount = 0;
+                if (includeFees.checked) {
+                    const feePercentage = parseFloat(processingFee.value) || 0;
+                    processingFeeAmount = (principal * feePercentage) / 100;
+                }
+                
+                // Calculate EMI
+                const emiResult = calculateEMI(principal, rate, months);
+                
+                // Calculate amortization schedule
+                const schedule = calculateAmortizationSchedule(principal, rate, months, emiResult, startDate.value);
+                
+                // Display results
+                displayResults(emiResult, principal, rate, months, processingFeeAmount, schedule);
+            });
+            
+            // Calculate EMI function
+            function calculateEMI(principal, annualRate, months) {
+                // Monthly interest rate
+                const monthlyRate = (annualRate / 12) / 100;
+                
+                // Calculate EMI using formula: [P x R x (1+R)^N]/[(1+R)^N-1]
+                let emi = 0;
+                if (monthlyRate > 0) {
+                    emi = principal * monthlyRate * Math.pow(1 + monthlyRate, months) / (Math.pow(1 + monthlyRate, months) - 1);
+                } else {
+                    // If interest rate is 0, simply divide principal by months
+                    emi = principal / months;
+                }
+                
+                // Calculate total payment and total interest
+                const totalAmount = emi * months;
+                const totalInterestAmount = totalAmount - principal;
+                
+                return {
+                    monthlyPayment: emi,
+                    totalPayment: totalAmount,
+                    totalInterest: totalInterestAmount
+                };
+            }
+            
+            // Calculate amortization schedule
+            function calculateAmortizationSchedule(principal, annualRate, months, emiResult, startDateStr) {
+                const monthlyRate = (annualRate / 12) / 100;
+                const emi = emiResult.monthlyPayment;
+                
+                let balance = principal;
+                const schedule = [];
+                
+                // Set payment start date
+                let paymentDate = new Date(startDateStr || new Date());
+                // Move to next month for first payment
+                paymentDate.setMonth(paymentDate.getMonth() + 1);
+                
+                for (let i = 1; i <= months; i++) {
+                    // Calculate interest for this month
+                    const interestForMonth = balance * monthlyRate;
+                    
+                    // Calculate principal for this month
+                    let principalForMonth = emi - interestForMonth;
+                    
+                    // Adjust for last payment to handle floating point precision
+                    if (i === months) {
+                        principalForMonth = balance;
+                    }
+                    
+                    // Update balance
+                    balance -= principalForMonth;
+                    if (balance < 0) balance = 0;
+                    
+                    // Add to schedule
+                    schedule.push({
+                        paymentNumber: i,
+                        paymentDate: new Date(paymentDate),
+                        monthlyPayment: emi,
+                        principal: principalForMonth,
+                        interest: interestForMonth,
+                        balance: balance
+                    });
+                    
+                    // Move to next month
+                    paymentDate.setMonth(paymentDate.getMonth() + 1);
+                }
+                
+                return schedule;
+            }
+            
+            // Display results
+            function displayResults(emiResult, principal, rate, months, processingFeeAmount, schedule) {
+                // Format currency
+                const formatCurrency = (value) => {
+                    return '$' + value.toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+                };
+                
+                // Update summary results
+                monthlyEmi.textContent = formatCurrency(emiResult.monthlyPayment);
+                totalInterest.textContent = formatCurrency(emiResult.totalInterest);
+                totalPayment.textContent = formatCurrency(emiResult.totalPayment + processingFeeAmount);
+                
+                // Update additional information
+                summaryLoanAmount.textContent = formatCurrency(principal);
+                summaryInterestRate.textContent = rate + '%';
+                summaryLoanTerm.textContent = termType.value === 'years' ? loanTerm.value + ' years' : loanTerm.value + ' months';
+                summaryProcessingFee.textContent = formatCurrency(processingFeeAmount);
+                
+                // Set payment dates
+                if (schedule.length > 0) {
+                    summaryFirstPayment.textContent = formatDateFull(schedule[0].paymentDate);
+                    summaryLastPayment.textContent = formatDateFull(schedule[schedule.length - 1].paymentDate);
+                }
+                
+                // Clear and populate amortization table
+                amortizationTable.innerHTML = '';
+                
+                // Only show a subset of rows if there are many
+                const maxRowsToShow = 120; // Show first 10 years
+                const schedulesToShow = schedule.length > maxRowsToShow ? 
+                    [...schedule.slice(0, 12), ...schedule.slice(12, schedule.length, Math.floor(schedule.length / 10))] : 
+                    schedule;
+                
+                schedulesToShow.forEach((payment, index) => {
+                    const row = document.createElement('tr');
+                    
+                    // Skip some rows if too many
+                    if (index > 12 && index < schedule.length - 12 && schedule.length > maxRowsToShow) {
+                        // Only show yearly entries
+                        if (payment.paymentNumber % 12 !== 0) {
+                            return;
+                        }
+                    }
+                    
+                    row.innerHTML = `
+                        <td>${payment.paymentNumber}</td>
+                        <td>${formatDateFull(payment.paymentDate)}</td>
+                        <td>${formatCurrency(payment.monthlyPayment)}</td>
+                        <td>${formatCurrency(payment.principal)}</td>
+                        <td>${formatCurrency(payment.interest)}</td>
+                        <td>${formatCurrency(payment.balance)}</td>
+                    `;
+                    
+                    amortizationTable.appendChild(row);
+                });
+                
+                // If we truncated the table, add a note
+                if (schedule.length > maxRowsToShow) {
+                    const noteRow = document.createElement('tr');
+                    noteRow.innerHTML = `
+                        <td colspan="6" class="text-center">
+                            <em>Table shows annual entries after first year. Total payments: ${schedule.length}</em>
+                        </td>
+                    `;
+                    amortizationTable.appendChild(noteRow);
+                }
+                
+                // Create or update chart
+                createPaymentChart(principal, emiResult.totalInterest, processingFeeAmount);
+            }
+            
+            // Create payment breakdown chart
+            function createPaymentChart(principal, totalInterestAmount, processingFeeAmount) {
+                const ctx = document.getElementById('payment-chart').getContext('2d');
+                
+                // Destroy previous chart if it exists
+                if (paymentChart) {
+                    paymentChart.destroy();
+                }
+                
+                // Create new chart
+                paymentChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: ['Principal', 'Interest', 'Processing Fee'],
+                        datasets: [{
+                            data: [principal, totalInterestAmount, processingFeeAmount],
+                            backgroundColor: [
+                                'rgba(54, 162, 235, 0.7)',
+                                'rgba(255, 99, 132, 0.7)',
+                                'rgba(255, 205, 86, 0.7)'
+                            ],
+                            borderColor: [
+                                'rgba(54, 162, 235, 1)',
+                                'rgba(255, 99, 132, 1)',
+                                'rgba(255, 205, 86, 1)'
+                            ],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = Math.round((value / total) * 100);
+                                        
+                                        return `${label}: $${value.toLocaleString('en-US', { maximumFractionDigits: 2 })} (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Export amortization schedule to CSV
+            exportScheduleBtn.addEventListener('click', function() {
+                const table = document.getElementById('amortization-table');
+                if (!table || table.rows.length <= 1) {
+                    alert('Please calculate EMI first to generate an amortization schedule.');
+                    return;
+                }
+                
+                let csv = [];
+                
+                // Get headers
+                let headers = [];
+                for (let i = 0; i < table.rows[0].cells.length; i++) {
+                    headers.push(table.rows[0].cells[i].textContent);
+                }
+                csv.push(headers.join(','));
+                
+                // Get rows
+                for (let i = 1; i < table.rows.length; i++) {
+                    let row = [];
+                    for (let j = 0; j < table.rows[i].cells.length; j++) {
+                        let text = table.rows[i].cells[j].textContent.replace(/,/g, '').trim();
+                        row.push(text);
+                    }
+                    csv.push(row.join(','));
+                }
+                
+                // Download CSV
+                downloadCSV(csv.join('\n'), 'amortization_schedule.csv');
+            });
+            
+            // Download CSV function
+            function downloadCSV(csv, filename) {
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                
+                link.setAttribute('href', url);
+                link.setAttribute('download', filename);
+                link.style.visibility = 'hidden';
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            
+            // Format date for input (YYYY-MM-DD)
+            function formatDate(date) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            
+            // Format date for display (Month Day, Year)
+            function formatDateFull(date) {
+                return new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

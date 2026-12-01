@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to Base64 Converter - Encode Images Online | Tools</title>
+    <meta name="description" content="Convert images to Base64 encoded strings for use in CSS, HTML or directly in your code.">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .drag-area {
+            border: 2px dashed var(--primary-color);
+            border-radius: 5px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .drag-area.active {
+            border-color: var(--accent-color);
+            background-color: rgba(var(--accent-rgb), 0.1);
+        }
+        
+        .drag-area i {
+            font-size: 50px;
+            color: var(--primary-color);
+        }
+        
+        .drag-area h3 {
+            margin: 15px 0;
+        }
+        
+        .drag-area p {
+            margin-bottom: 15px;
+        }
+        
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .image-preview {
+            position: relative;
+            width: 200px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            background-color: var(--surface-color);
+        }
+        
+        .image-preview img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .image-info {
+            padding: 10px;
+            font-size: 14px;
+        }
+        
+        .base64-settings {
+            background-color: var(--surface-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .format-options {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .format-option {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--surface-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .format-option.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .result-container {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .result-preview {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .result-preview img {
+            max-width: 300px;
+            max-height: 200px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .base64-output {
+            position: relative;
+            margin-top: 15px;
+        }
+        
+        .base64-text {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--surface-color);
+            color: var(--text-color);
+            font-family: monospace;
+            font-size: 12px;
+            resize: vertical;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .copy-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .encode-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .encode-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .file-size-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: rgba(var(--primary-rgb), 0.1);
+            border-radius: 5px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .copy-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--surface-color);
+            color: var(--text-color);
+            padding: 10px 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .copy-toast.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="../../index.html">Tools</a>
+                </div>
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li><a href="../../index.html">Home</a></li>
+                        <li><a href="../../categories.html">Categories</a></li>
+                        <li><a href="../../about.html">About</a></li>
+                    </ul>
+                </nav>
+                <div class="theme-toggle">
+                    <button id="theme-toggle-btn">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="tool-header">
+                <h1>Image to Base64 Converter</h1>
+                <p>Convert images to Base64 encoded strings for use in CSS, HTML or directly in your code.</p>
+            </div>
+
+            <div class="tool-container">
+                <div class="drag-area" id="drop-area">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag & Drop Image Here</h3>
+                    <p>or</p>
+                    <button class="btn primary-btn" id="browse-btn">Browse Files</button>
+                    <input type="file" id="file-input" accept="image/*" hidden>
+                </div>
+
+                <div id="selected-image-container" class="hidden">
+                    <h3>Selected Image</h3>
+                    <div class="preview-container" id="preview-container"></div>
+                    
+                    <div class="base64-settings" id="settings-panel">
+                        <h3>Base64 Options</h3>
+                        <div class="setting-group">
+                            <label>Output Format:</label>
+                            <div class="format-options">
+                                <div class="format-option active" data-format="data-url">Data URL</div>
+                                <div class="format-option" data-format="base64-only">Base64 Only</div>
+                            </div>
+                            <p class="setting-help">Data URL includes the prefix (e.g., data:image/png;base64,)</p>
+                        </div>
+                    </div>
+                    
+                    <button class="btn primary-btn" id="encode-btn">Convert to Base64</button>
+                </div>
+
+                <div id="result-container" class="result-container">
+                    <h3>Base64 Result</h3>
+                    
+                    <div class="result-preview">
+                        <div>
+                            <h4>Original Image:</h4>
+                            <img id="original-image" src="" alt="Original image">
+                        </div>
+                        <div>
+                            <h4>Base64 Image Preview:</h4>
+                            <img id="base64-image" src="" alt="Base64 encoded image">
+                        </div>
+                    </div>
+                    
+                    <div class="file-size-info">
+                        <div>Original Size: <span id="original-size">0 KB</span></div>
+                        <div>Base64 Size: <span id="base64-size">0 KB</span></div>
+                    </div>
+                    
+                    <div class="base64-output">
+                        <label for="base64-text">Base64 String:</label>
+                        <textarea id="base64-text" class="base64-text" readonly></textarea>
+                        <button id="copy-btn" class="copy-btn">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn" id="convert-another-btn">
+                            <i class="fas fa-redo"></i> Convert Another Image
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tool-section">
+                    <h2>How to Use This Base64 Converter</h2>
+                    <ol>
+                        <li>Upload an image by dragging and dropping or browsing your files.</li>
+                        <li>Choose your preferred output format (Data URL or Base64 Only).</li>
+                        <li>Click "Convert to Base64" to process your image.</li>
+                        <li>View the result and copy the Base64 string to your clipboard.</li>
+                        <li>Use the Base64 encoded image in your HTML, CSS, or code.</li>
+                    </ol>
+                    <div class="note">
+                        <p><strong>Note:</strong> All processing happens in your browser. Your images are not uploaded to any server, ensuring your privacy.</p>
+                    </div>
+                </div>
+
+                <div class="tool-section">
+                    <h2>Uses for Base64 Encoded Images</h2>
+                    <p>Base64 encoding converts binary image data to text strings that can be used in various ways:</p>
+                    <ul>
+                        <li><strong>HTML:</strong> Embed images directly in HTML without external files using the <code>&lt;img src="data:image/png;base64,..."&gt;</code> format.</li>
+                        <li><strong>CSS:</strong> Include images directly in CSS with <code>background-image: url(data:image/png;base64,...)</code>.</li>
+                        <li><strong>Emails:</strong> Embed images in HTML emails to ensure they display properly.</li>
+                        <li><strong>APIs:</strong> Send image data in JSON responses.</li>
+                        <li><strong>Performance:</strong> Reduce HTTP requests for small images to improve page load times.</li>
+                    </ul>
+                </div>
+
+                <div class="tool-section">
+                    <h2>Supported Image Formats</h2>
+                    <p>This tool supports conversion of the following image formats to Base64:</p>
+                    <ul>
+                        <li>JPEG/JPG</li>
+                        <li>PNG</li>
+                        <li>WebP</li>
+                        <li>GIF</li>
+                        <li>SVG</li>
+                        <li>BMP</li>
+                        <li>ICO</li>
+                    </ul>
+                </div>
+
+                <div class="tool-section" id="related-tools">
+                    <h2>Related Tools</h2>
+                    <div class="tools-grid" id="related-tools-container"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; <span id="current-year"></span> Tools. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div id="copy-toast" class="copy-toast">Copied to clipboard!</div>
+
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="../../assets/js/theme.js"></script>
+    
+    <script>
+        // DOM Elements
+        const dropArea = document.getElementById('drop-area');
+        const fileInput = document.getElementById('file-input');
+        const browseBtn = document.getElementById('browse-btn');
+        const previewContainer = document.getElementById('preview-container');
+        const selectedImageContainer = document.getElementById('selected-image-container');
+        const encodeBtn = document.getElementById('encode-btn');
+        const resultContainer = document.getElementById('result-container');
+        const originalImage = document.getElementById('original-image');
+        const base64Image = document.getElementById('base64-image');
+        const base64Text = document.getElementById('base64-text');
+        const copyBtn = document.getElementById('copy-btn');
+        const convertAnotherBtn = document.getElementById('convert-another-btn');
+        const formatOptions = document.querySelectorAll('.format-option');
+        const originalSizeElement = document.getElementById('original-size');
+        const base64SizeElement = document.getElementById('base64-size');
+        const copyToast = document.getElementById('copy-toast');
+        
+        // Variables
+        let selectedImage = null;
+        let selectedFormat = 'data-url';
+        
+        // Event Listeners
+        browseBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+        dropArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropArea.classList.add('active');
+        });
+        dropArea.addEventListener('dragleave', () => {
+            dropArea.classList.remove('active');
+        });
+        dropArea.addEventListener('drop', handleFileDrop);
+        encodeBtn.addEventListener('click', encodeImage);
+        copyBtn.addEventListener('click', copyToClipboard);
+        convertAnotherBtn.addEventListener('click', resetTool);
+        
+        formatOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                formatOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                selectedFormat = option.dataset.format;
+            });
+        });
+        
+        // Functions
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                processSelectedImage(file);
+            }
+        }
+        
+        function handleFileDrop(e) {
+            e.preventDefault();
+            dropArea.classList.remove('active');
+            
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                processSelectedImage(file);
+            }
+        }
+        
+        function processSelectedImage(file) {
+            selectedImage = file;
+            
+            // Show selected image container
+            dropArea.classList.add('hidden');
+            selectedImageContainer.classList.remove('hidden');
+            
+            // Clear previous preview
+            previewContainer.innerHTML = '';
+            
+            // Display image preview
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const previewElement = document.createElement('div');
+                previewElement.className = 'image-preview';
+                
+                previewElement.innerHTML = `
+                    <img src="${e.target.result}" alt="${file.name}">
+                    <div class="image-info">
+                        <div>${truncateFilename(file.name, 20)}</div>
+                        <div>${formatFileSize(file.size)}</div>
+                    </div>
+                `;
+                
+                previewContainer.appendChild(previewElement);
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function truncateFilename(filename, maxLength) {
+            if (filename.length <= maxLength) return filename;
+            
+            const extension = filename.split('.').pop();
+            const name = filename.substring(0, filename.length - extension.length - 1);
+            
+            if (name.length <= maxLength - 3 - extension.length) {
+                return filename;
+            }
+            
+            return name.substring(0, maxLength - 3 - extension.length) + '...' + extension;
+        }
+        
+        function encodeImage() {
+            if (!selectedImage) return;
+            
+            // Show loading state
+            encodeBtn.disabled = true;
+            encodeBtn.innerHTML = '<span class="spinner"></span> Converting...';
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64String = e.target.result;
+                
+                // Set original image
+                originalImage.src = base64String;
+                
+                // Set base64 image (same as original to verify it works)
+                base64Image.src = base64String;
+                
+                // Set base64 text based on selected format
+                if (selectedFormat === 'base64-only') {
+                    const base64Only = base64String.split(',')[1];
+                    base64Text.value = base64Only;
+                    
+                    // Calculate size
+                    const originalSize = selectedImage.size;
+                    originalSizeElement.textContent = formatFileSize(originalSize);
+                    
+                    // Base64 size calculation (approx 33% larger than binary)
+                    const base64Size = Math.ceil(base64Only.length * 0.75);
+                    base64SizeElement.textContent = formatFileSize(base64Size);
+                } else {
+                    base64Text.value = base64String;
+                    
+                    // Calculate size
+                    const originalSize = selectedImage.size;
+                    originalSizeElement.textContent = formatFileSize(originalSize);
+                    
+                    // Data URL size calculation
+                    const dataUrlPrefix = base64String.split(',')[0] + ',';
+                    const base64Only = base64String.split(',')[1];
+                    const base64Size = Math.ceil(base64Only.length * 0.75);
+                    const totalSize = base64Size + dataUrlPrefix.length;
+                    base64SizeElement.textContent = formatFileSize(totalSize);
+                }
+                
+                // Show result
+                resultContainer.style.display = 'block';
+                
+                // Reset loading state
+                encodeBtn.disabled = false;
+                encodeBtn.innerHTML = 'Convert to Base64';
+            };
+            
+            // Read file as data URL (base64)
+            reader.readAsDataURL(selectedImage);
+        }
+        
+        function copyToClipboard() {
+            base64Text.select();
+            document.execCommand('copy');
+            
+            // Show toast
+            copyToast.classList.add('show');
+            setTimeout(() => {
+                copyToast.classList.remove('show');
+            }, 2000);
+        }
+        
+        function resetTool() {
+            selectedImage = null;
+            fileInput.value = '';
+            
+            // Reset UI
+            dropArea.classList.remove('hidden');
+            selectedImageContainer.classList.add('hidden');
+            resultContainer.style.display = 'none';
+            previewContainer.innerHTML = '';
+            base64Text.value = '';
+            
+            // Reset format
+            formatOptions.forEach(opt => opt.classList.remove('active'));
+            formatOptions[0].classList.add('active');
+            selectedFormat = 'data-url';
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Load related tools
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentYear = new Date().getFullYear();
+            document.getElementById('current-year').textContent = currentYear;
+            
+            // Populate related tools
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            const currentTool = 'image-to-base64';
+            const relatedTools = toolsData.filter(tool => 
+                tool.category === 'image-tools' && tool.id !== currentTool
+            ).slice(0, 6);
+            
+            relatedTools.forEach(tool => {
+                const toolElement = document.createElement('div');
+                toolElement.className = 'tool-card';
+                toolElement.innerHTML = `
+                    <div class="tool-icon">
+                        <i class="${tool.icon}"></i>
+                    </div>
+                    <div class="tool-info">
+                        <h3>${tool.name}</h3>
+                        <p>${tool.description}</p>
+                    </div>
+                    <a href="${tool.url}" class="tool-link"></a>
+                `;
+                relatedToolsContainer.appendChild(toolElement);
+            });
+        });
+    </script>
+</body>
+</html> 

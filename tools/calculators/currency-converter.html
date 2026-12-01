@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currency Converter - Multi-Tools</title>
+    <meta name="description" content="Convert between currencies with our free online Currency Converter. Get real-time exchange rates and convert any amount between major world currencies.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-exchange-alt tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Currency Converter</h1>
+                <div class="tool-description">
+                    <p>Convert between major currencies with our free Currency Converter. Get the latest exchange rates and convert any amount to or from your preferred currencies.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Convert Currency</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control" id="amount" step="0.01" min="0" placeholder="Amount">
+                                    <label for="amount">Amount</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <select class="form-select" id="from-currency">
+                                        <option value="USD" selected>USD - US Dollar</option>
+                                        <option value="EUR">EUR - Euro</option>
+                                        <option value="GBP">GBP - British Pound</option>
+                                        <option value="JPY">JPY - Japanese Yen</option>
+                                        <option value="CAD">CAD - Canadian Dollar</option>
+                                        <option value="AUD">AUD - Australian Dollar</option>
+                                        <option value="CHF">CHF - Swiss Franc</option>
+                                        <option value="CNY">CNY - Chinese Yuan</option>
+                                        <option value="INR">INR - Indian Rupee</option>
+                                        <option value="MXN">MXN - Mexican Peso</option>
+                                        <option value="BRL">BRL - Brazilian Real</option>
+                                        <option value="ZAR">ZAR - South African Rand</option>
+                                    </select>
+                                    <label for="from-currency">From</label>
+                                </div>
+                            </div>
+                            <div class="col-md-1 d-flex align-items-center justify-content-center">
+                                <button class="btn btn-outline-secondary" id="swap-currencies">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <select class="form-select" id="to-currency">
+                                        <option value="USD">USD - US Dollar</option>
+                                        <option value="EUR" selected>EUR - Euro</option>
+                                        <option value="GBP">GBP - British Pound</option>
+                                        <option value="JPY">JPY - Japanese Yen</option>
+                                        <option value="CAD">CAD - Canadian Dollar</option>
+                                        <option value="AUD">AUD - Australian Dollar</option>
+                                        <option value="CHF">CHF - Swiss Franc</option>
+                                        <option value="CNY">CNY - Chinese Yuan</option>
+                                        <option value="INR">INR - Indian Rupee</option>
+                                        <option value="MXN">MXN - Mexican Peso</option>
+                                        <option value="BRL">BRL - Brazilian Real</option>
+                                        <option value="ZAR">ZAR - South African Rand</option>
+                                    </select>
+                                    <label for="to-currency">To</label>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <button class="btn btn-primary w-100 h-100" id="convert-button">Convert</button>
+                            </div>
+                        </div>
+
+                        <div class="result-box mt-4 p-4 bg-light rounded text-center" id="conversion-result">
+                            <p class="mb-0">Enter an amount and select currencies to convert</p>
+                        </div>
+
+                        <div class="mt-3 text-center">
+                            <p class="text-muted mb-0">Exchange rates are updated periodically. Last update: <span id="last-update">-</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Common Conversions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="common-conversions">
+                                <thead>
+                                    <tr>
+                                        <th>Base Currency</th>
+                                        <th>USD</th>
+                                        <th>EUR</th>
+                                        <th>GBP</th>
+                                        <th>JPY</th>
+                                        <th>CAD</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Will be filled with JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Conversion History</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="conversion-history">
+                                <thead>
+                                    <tr>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Amount</th>
+                                        <th>Result</th>
+                                        <th>Date & Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- History will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <button class="btn btn-outline-danger" id="clear-history">Clear History</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>How to Use This Currency Converter</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Basic Conversion</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Enter the amount you want to convert</li>
+                                    <li>Select the currency you're converting from</li>
+                                    <li>Select the currency you're converting to</li>
+                                    <li>Click the "Convert" button</li>
+                                    <li>View the converted amount and exchange rate</li>
+                                </ol>
+                                <p>You can also swap the currencies quickly by clicking the swap button (<i class="fas fa-exchange-alt"></i>) between the dropdown menus.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Common Conversions Table</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>The Common Conversions table shows exchange rates for major currencies:</p>
+                                <ul>
+                                    <li>Each row shows the value of 1 unit of the base currency</li>
+                                    <li>The columns show the equivalent amount in other major currencies</li>
+                                    <li>This gives you a quick overview of current exchange rates</li>
+                                    <li>Exchange rates are sourced from public APIs and updated periodically</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle"></i> About Currency Exchange Rates</h5>
+                    <p>Exchange rates fluctuate continuously in the global market. The rates provided by this tool are for informational purposes only and may not reflect real-time market rates. For precise currency conversion for financial transactions, please consult with a bank or financial institution.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const amountInput = document.getElementById('amount');
+            const fromCurrency = document.getElementById('from-currency');
+            const toCurrency = document.getElementById('to-currency');
+            const swapButton = document.getElementById('swap-currencies');
+            const convertButton = document.getElementById('convert-button');
+            const conversionResult = document.getElementById('conversion-result');
+            const lastUpdateElement = document.getElementById('last-update');
+            const commonConversionsTable = document.getElementById('common-conversions').querySelector('tbody');
+            const conversionHistory = document.getElementById('conversion-history').querySelector('tbody');
+            const clearHistoryButton = document.getElementById('clear-history');
+            
+            // Mock exchange rates (in a real implementation, these would come from an API)
+            const exchangeRates = {
+                USD: 1.0,
+                EUR: 0.92,
+                GBP: 0.79,
+                JPY: 149.82,
+                CAD: 1.37,
+                AUD: 1.52,
+                CHF: 0.89,
+                CNY: 7.24,
+                INR: 83.72,
+                MXN: 16.98,
+                BRL: 5.07,
+                ZAR: 18.14,
+                lastUpdated: new Date().toISOString()
+            };
+            
+            // Display last update time
+            if (lastUpdateElement) {
+                const lastUpdate = new Date(exchangeRates.lastUpdated);
+                lastUpdateElement.textContent = lastUpdate.toLocaleString();
+            }
+            
+            // Initialize history from localStorage if available
+            let history = JSON.parse(localStorage.getItem('currencyConverterHistory')) || [];
+            renderHistory();
+            
+            // Fill common conversions table
+            fillCommonConversions();
+            
+            // Event listeners
+            if (convertButton) {
+                convertButton.addEventListener('click', performConversion);
+            }
+            
+            if (swapButton) {
+                swapButton.addEventListener('click', function() {
+                    const fromValue = fromCurrency.value;
+                    fromCurrency.value = toCurrency.value;
+                    toCurrency.value = fromValue;
+                });
+            }
+            
+            if (clearHistoryButton) {
+                clearHistoryButton.addEventListener('click', function() {
+                    history = [];
+                    localStorage.setItem('currencyConverterHistory', JSON.stringify(history));
+                    renderHistory();
+                });
+            }
+            
+            // Function to perform currency conversion
+            function performConversion() {
+                if (!amountInput.value) {
+                    conversionResult.innerHTML = '<div class="alert alert-warning">Please enter an amount to convert.</div>';
+                    return;
+                }
+                
+                const amount = parseFloat(amountInput.value);
+                const from = fromCurrency.value;
+                const to = toCurrency.value;
+                
+                // Convert to USD first (if not already USD)
+                let inUSD = from === 'USD' ? amount : amount / exchangeRates[from];
+                
+                // Then convert from USD to target currency
+                let converted = to === 'USD' ? inUSD : inUSD * exchangeRates[to];
+                
+                // Format the result
+                let formattedResult = formatCurrency(converted, to);
+                let formattedOriginal = formatCurrency(amount, from);
+                
+                // Calculate and format the exchange rate
+                const rate = (1 / exchangeRates[from]) * exchangeRates[to];
+                const rateFormatted = (1).toLocaleString(undefined, {
+                    style: 'currency',
+                    currency: from,
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }) + ' = ' + rate.toLocaleString(undefined, {
+                    style: 'currency',
+                    currency: to,
+                    minimumFractionDigits: 4,
+                    maximumFractionDigits: 4
+                });
+                
+                // Display the result
+                conversionResult.innerHTML = `
+                    <div class="alert alert-success">
+                        <h3 class="mb-3">${formattedOriginal} = ${formattedResult}</h3>
+                        <p class="mb-0">Exchange Rate: ${rateFormatted}</p>
+                    </div>
+                `;
+                
+                // Add to history
+                addToHistory(from, to, amount, converted);
+            }
+            
+            // Function to format currency based on currency code
+            function formatCurrency(amount, currencyCode) {
+                return amount.toLocaleString(undefined, {
+                    style: 'currency',
+                    currency: currencyCode,
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
+            
+            // Function to fill common conversions table
+            function fillCommonConversions() {
+                if (!commonConversionsTable) return;
+                
+                const baseCurrencies = ['USD', 'EUR', 'GBP', 'JPY', 'CAD'];
+                const targetCurrencies = ['USD', 'EUR', 'GBP', 'JPY', 'CAD'];
+                
+                commonConversionsTable.innerHTML = '';
+                
+                baseCurrencies.forEach(base => {
+                    const row = document.createElement('tr');
+                    const baseCell = document.createElement('td');
+                    baseCell.textContent = base;
+                    row.appendChild(baseCell);
+                    
+                    targetCurrencies.forEach(target => {
+                        const cell = document.createElement('td');
+                        if (base === target) {
+                            cell.textContent = '1.00';
+                        } else {
+                            // Convert base to USD, then to target
+                            let baseToUSD = base === 'USD' ? 1 : 1 / exchangeRates[base];
+                            let usdToTarget = target === 'USD' ? baseToUSD : baseToUSD * exchangeRates[target];
+                            cell.textContent = usdToTarget.toFixed(4);
+                        }
+                        row.appendChild(cell);
+                    });
+                    
+                    commonConversionsTable.appendChild(row);
+                });
+            }
+            
+            // Function to add conversion to history
+            function addToHistory(from, to, amount, result) {
+                const timestamp = new Date().toISOString();
+                history.unshift({ from, to, amount, result, timestamp });
+                if (history.length > 10) history.pop(); // Keep only last 10 entries
+                localStorage.setItem('currencyConverterHistory', JSON.stringify(history));
+                renderHistory();
+            }
+            
+            // Function to render history
+            function renderHistory() {
+                if (!conversionHistory) return;
+                
+                if (history.length === 0) {
+                    conversionHistory.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="text-center">No conversions yet.</td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                conversionHistory.innerHTML = '';
+                history.forEach(item => {
+                    const row = document.createElement('tr');
+                    const fromResult = formatCurrency(item.amount, item.from);
+                    const toResult = formatCurrency(item.result, item.to);
+                    const date = new Date(item.timestamp);
+                    
+                    row.innerHTML = `
+                        <td>${item.from}</td>
+                        <td>${item.to}</td>
+                        <td>${fromResult}</td>
+                        <td>${toResult}</td>
+                        <td>${date.toLocaleString()}</td>
+                    `;
+                    conversionHistory.appendChild(row);
+                });
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

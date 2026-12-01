@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Zone Converter - Multi-Tools Website</title>
+    <meta name="description" content="Convert times between different time zones easily with this free online tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .time-card {
+            transition: all 0.3s ease;
+        }
+        .time-card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        .result-time {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .timezone-select {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fas fa-clock me-2"></i>Time Zone Converter</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Convert times between different time zones easily with this free online tool.</p>
+                        
+                        <div class="row g-4">
+                            <!-- Source Time -->
+                            <div class="col-md-6">
+                                <div class="card h-100 time-card">
+                                    <div class="card-header bg-light">
+                                        <h2 class="h5 mb-0">Source Time</h2>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label for="sourceDate" class="form-label">Date</label>
+                                            <input type="date" class="form-control" id="sourceDate">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="sourceTime" class="form-label">Time</label>
+                                            <input type="time" class="form-control" id="sourceTime">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="sourceTimezone" class="form-label">Time Zone</label>
+                                            <select class="form-select timezone-select" id="sourceTimezone"></select>
+                                        </div>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="useCurrentTime" checked>
+                                            <label class="form-check-label" for="useCurrentTime">
+                                                Use current time
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Target Time -->
+                            <div class="col-md-6">
+                                <div class="card h-100 time-card">
+                                    <div class="card-header bg-light">
+                                        <h2 class="h5 mb-0">Target Time</h2>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <label for="targetTimezone" class="form-label">Time Zone</label>
+                                            <select class="form-select timezone-select" id="targetTimezone"></select>
+                                        </div>
+                                        <div class="result mt-4 text-center">
+                                            <div class="text-muted mb-2">Converted Time</div>
+                                            <div class="result-time" id="resultTime">--:--</div>
+                                            <div class="text-muted mt-2" id="resultDate">--/--/----</div>
+                                            <div class="badge bg-secondary mt-2" id="timeDifference">Time difference: --h</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                            <button class="btn btn-primary" id="convertBtn">
+                                <i class="fas fa-exchange-alt me-1"></i>Convert
+                            </button>
+                            <button class="btn btn-outline-secondary" id="swapBtn">
+                                <i class="fas fa-sync me-1"></i>Swap Time Zones
+                            </button>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <div class="alert alert-info" role="alert">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <span>Time zone conversions account for Daylight Saving Time (DST) where applicable.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/luxon/3.3.0/luxon.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const sourceDate = document.getElementById('sourceDate');
+            const sourceTime = document.getElementById('sourceTime');
+            const sourceTimezone = document.getElementById('sourceTimezone');
+            const targetTimezone = document.getElementById('targetTimezone');
+            const useCurrentTime = document.getElementById('useCurrentTime');
+            const resultTime = document.getElementById('resultTime');
+            const resultDate = document.getElementById('resultDate');
+            const timeDifference = document.getElementById('timeDifference');
+            const convertBtn = document.getElementById('convertBtn');
+            const swapBtn = document.getElementById('swapBtn');
+            
+            // Initialize Luxon
+            const { DateTime } = luxon;
+            
+            // Populate time zones
+            function populateTimeZones() {
+                const timeZones = [
+                    { value: 'UTC', label: 'UTC - Coordinated Universal Time' },
+                    { value: 'America/New_York', label: 'EST/EDT - Eastern Time (US & Canada)' },
+                    { value: 'America/Chicago', label: 'CST/CDT - Central Time (US & Canada)' },
+                    { value: 'America/Denver', label: 'MST/MDT - Mountain Time (US & Canada)' },
+                    { value: 'America/Los_Angeles', label: 'PST/PDT - Pacific Time (US & Canada)' },
+                    { value: 'America/Anchorage', label: 'AKST/AKDT - Alaska Time' },
+                    { value: 'Pacific/Honolulu', label: 'HST - Hawaii Time' },
+                    { value: 'Europe/London', label: 'GMT/BST - London, Dublin, Edinburgh' },
+                    { value: 'Europe/Paris', label: 'CET/CEST - Paris, Berlin, Rome, Madrid' },
+                    { value: 'Europe/Athens', label: 'EET/EEST - Athens, Helsinki, Bucharest' },
+                    { value: 'Asia/Dubai', label: 'GST - Dubai, Abu Dhabi' },
+                    { value: 'Asia/Kolkata', label: 'IST - India Standard Time' },
+                    { value: 'Asia/Singapore', label: 'SGT - Singapore, Malaysia' },
+                    { value: 'Asia/Tokyo', label: 'JST - Tokyo, Seoul' },
+                    { value: 'Asia/Shanghai', label: 'CST - China Standard Time' },
+                    { value: 'Australia/Sydney', label: 'AEST/AEDT - Sydney, Melbourne' },
+                    { value: 'Pacific/Auckland', label: 'NZST/NZDT - Auckland, Wellington' },
+                    { value: 'America/Sao_Paulo', label: 'BRT/BRST - São Paulo, Rio de Janeiro' },
+                    { value: 'Africa/Johannesburg', label: 'SAST - Johannesburg, Pretoria' }
+                ];
+                
+                // Sort time zones by label
+                timeZones.sort((a, b) => a.label.localeCompare(b.label));
+                
+                // Add UTC at the top
+                timeZones.unshift({ value: 'UTC', label: 'UTC - Coordinated Universal Time' });
+                
+                // Remove duplicates
+                const uniqueTimeZones = timeZones.filter((tz, index, self) => 
+                    index === self.findIndex((t) => t.value === tz.value)
+                );
+                
+                // Populate source time zone select
+                sourceTimezone.innerHTML = '';
+                uniqueTimeZones.forEach(tz => {
+                    const option = document.createElement('option');
+                    option.value = tz.value;
+                    option.textContent = tz.label;
+                    sourceTimezone.appendChild(option);
+                });
+                
+                // Populate target time zone select
+                targetTimezone.innerHTML = '';
+                uniqueTimeZones.forEach(tz => {
+                    const option = document.createElement('option');
+                    option.value = tz.value;
+                    option.textContent = tz.label;
+                    targetTimezone.appendChild(option);
+                });
+                
+                // Set default time zones
+                const localTz = DateTime.local().zoneName;
+                
+                // Try to find the local time zone in our list
+                const localTzOption = Array.from(sourceTimezone.options).find(option => 
+                    option.value === localTz || 
+                    (localTz.includes('/') && option.value.includes(localTz.split('/')[1]))
+                );
+                
+                if (localTzOption) {
+                    sourceTimezone.value = localTzOption.value;
+                }
+                
+                // Set target to UTC by default
+                targetTimezone.value = 'UTC';
+            }
+            
+            // Set current date and time
+            function setCurrentDateTime() {
+                const now = DateTime.local();
+                sourceDate.value = now.toFormat('yyyy-MM-dd');
+                sourceTime.value = now.toFormat('HH:mm');
+            }
+            
+            // Convert time
+            function convertTime() {
+                let sourceDateTime;
+                
+                if (useCurrentTime.checked) {
+                    // Use current time
+                    sourceDateTime = DateTime.local().setZone(sourceTimezone.value);
+                } else {
+                    // Use selected date and time
+                    if (!sourceDate.value || !sourceTime.value) {
+                        alert('Please select both date and time.');
+                        return;
+                    }
+                    
+                    const dateTimeStr = `${sourceDate.value}T${sourceTime.value}`;
+                    sourceDateTime = DateTime.fromISO(dateTimeStr, { zone: sourceTimezone.value });
+                    
+                    if (!sourceDateTime.isValid) {
+                        alert('Invalid date or time. Please check your input.');
+                        return;
+                    }
+                }
+                
+                // Convert to target time zone
+                const targetDateTime = sourceDateTime.setZone(targetTimezone.value);
+                
+                // Display result
+                resultTime.textContent = targetDateTime.toFormat('HH:mm:ss');
+                resultDate.textContent = targetDateTime.toFormat('ccc, dd LLL yyyy');
+                
+                // Calculate time difference
+                const offsetDiff = targetDateTime.offset - sourceDateTime.offset;
+                const hoursDiff = offsetDiff / 60;
+                const sign = hoursDiff >= 0 ? '+' : '';
+                timeDifference.textContent = `Time difference: ${sign}${hoursDiff} hours`;
+            }
+            
+            // Toggle current time
+            useCurrentTime.addEventListener('change', function() {
+                sourceDate.disabled = this.checked;
+                sourceTime.disabled = this.checked;
+                
+                if (this.checked) {
+                    setCurrentDateTime();
+                }
+            });
+            
+            // Convert button click
+            convertBtn.addEventListener('click', convertTime);
+            
+            // Swap time zones
+            swapBtn.addEventListener('click', function() {
+                const temp = sourceTimezone.value;
+                sourceTimezone.value = targetTimezone.value;
+                targetTimezone.value = temp;
+                convertTime();
+            });
+            
+            // Initialize
+            populateTimeZones();
+            setCurrentDateTime();
+            sourceDate.disabled = useCurrentTime.checked;
+            sourceTime.disabled = useCurrentTime.checked;
+            convertTime();
+            
+            // Auto-update current time if using it
+            setInterval(() => {
+                if (useCurrentTime.checked) {
+                    setCurrentDateTime();
+                    convertTime();
+                }
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

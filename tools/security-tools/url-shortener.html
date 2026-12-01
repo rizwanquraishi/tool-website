@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener - Multi-Tools</title>
+    <meta name="description" content="Generate shortened URLs for easier sharing and tracking. Create short, custom links with our free URL shortening tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-link tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>URL Shortener</h1>
+                <div class="tool-description">
+                    <p>Create shortened URLs that are easier to share, manage, and track. Get clean, short links that redirect to your original URL.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> This tool uses third-party services to create shortened URLs. Please review each service's terms before use.
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">URL Shortener</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="url-shortener-form">
+                            <div class="mb-3">
+                                <label for="long-url" class="form-label">Long URL to Shorten:</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-globe"></i></span>
+                                    <input type="url" class="form-control" id="long-url" 
+                                        placeholder="https://example.com/very/long/url/that/needs/shortening" required>
+                                    <button class="btn btn-outline-secondary" type="button" id="paste-url">
+                                        <i class="fas fa-paste"></i> Paste
+                                    </button>
+                                </div>
+                                <div class="form-text">Enter the full URL that you want to shorten (including https://)</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">URL Shortening Service:</label>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="service" id="tinyurl" value="tinyurl" checked>
+                                        <label class="form-check-label" for="tinyurl">TinyURL</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="service" id="bitly" value="bitly">
+                                        <label class="form-check-label" for="bitly">Bitly</label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input" type="radio" name="service" id="rebrandly" value="rebrandly">
+                                        <label class="form-check-label" for="rebrandly">Rebrandly</label>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div id="api-key-container" class="mb-3 d-none">
+                                <label for="api-key" class="form-label">API Key:</label>
+                                <div class="input-group">
+                                    <input type="password" class="form-control" id="api-key" placeholder="Enter your API key">
+                                    <button class="btn btn-outline-secondary" type="button" id="toggle-key">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <div class="form-text" id="api-key-help">Some services require an API key. Your key is stored locally in your browser and never sent to our servers.</div>
+                            </div>
+                            
+                            <div id="custom-alias-container" class="mb-3">
+                                <label for="custom-alias" class="form-label">Custom Alias (Optional):</label>
+                                <input type="text" class="form-control" id="custom-alias" placeholder="your-custom-text">
+                                <div class="form-text">Add a custom text to make your short URL more recognizable (availability depends on the service)</div>
+                            </div>
+                            
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary" id="shorten-btn">
+                                    <i class="fas fa-compress-alt"></i> Shorten URL
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" id="reset-btn">
+                                    <i class="fas fa-undo"></i> Reset
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Shortened URL</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="no-results" class="text-center">
+                            <p>Your shortened URL will appear here.</p>
+                        </div>
+                        <div id="results-container" class="d-none">
+                            <div class="mb-3">
+                                <label for="shortened-url" class="form-label">Shortened URL:</label>
+                                <div class="input-group">
+                                    <input type="text" class="form-control" id="shortened-url" readonly>
+                                    <button class="btn btn-outline-primary" type="button" id="copy-url">
+                                        <i class="fas fa-copy"></i> Copy
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-2">
+                                    <a href="#" class="btn btn-outline-primary w-100" id="open-url" target="_blank">
+                                        <i class="fas fa-external-link-alt"></i> Open URL
+                                    </a>
+                                </div>
+                                <div class="col-md-6 mb-2">
+                                    <a href="#" class="btn btn-outline-secondary w-100" id="share-url">
+                                        <i class="fas fa-share-alt"></i> Share URL
+                                    </a>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <div class="form-text">
+                                    <strong>Original URL:</strong> <span id="original-url-display"></span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-warning d-none mt-3" id="copy-alert">
+                            Copied to clipboard!
+                        </div>
+                        
+                        <div class="alert alert-danger d-none mt-3" id="error-alert">
+                            <i class="fas fa-exclamation-triangle"></i> <span id="error-message"></span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Links -->
+                <div class="card mt-4" id="history-container">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Recently Shortened URLs</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="no-history" class="text-center">
+                            <p>Your recently shortened URLs will appear here.</p>
+                        </div>
+                        <div id="history-list" class="d-none">
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Short URL</th>
+                                            <th>Original URL</th>
+                                            <th>Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="history-table-body">
+                                        <!-- History items will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button class="btn btn-sm btn-danger" id="clear-history">
+                                    <i class="fas fa-trash"></i> Clear History
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>About URL Shorteners</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">How to Use</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li><strong>Enter the Long URL</strong> - Paste or type the full URL you want to shorten (including https://).</li>
+                                    <li><strong>Choose a Service</strong> - Select which URL shortening service you want to use:
+                                        <ul>
+                                            <li><strong>TinyURL</strong> - Simple, no account needed</li>
+                                            <li><strong>Bitly</strong> - More features, requires API key</li>
+                                            <li><strong>Rebrandly</strong> - Custom domain options, requires API key</li>
+                                        </ul>
+                                    </li>
+                                    <li><strong>Add API Key</strong> (if required) - For some services, you'll need to provide an API key.</li>
+                                    <li><strong>Custom Alias</strong> (optional) - Add a custom text to make your URL more recognizable.</li>
+                                    <li>Click <strong>Shorten URL</strong> to generate your shortened link.</li>
+                                    <li>Copy, open, or share your new shortened URL.</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Benefits of URL Shortening</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul>
+                                    <li><strong>Improved Sharing</strong> - Short URLs are easier to share in emails, messages, and social media.</li>
+                                    <li><strong>Better Appearance</strong> - Clean, short links look more professional and are less intimidating.</li>
+                                    <li><strong>Tracking Capability</strong> - Many URL shorteners offer click statistics to track link performance.</li>
+                                    <li><strong>Character Limits</strong> - Stay within character limits on platforms like Twitter.</li>
+                                    <li><strong>QR Code Compatibility</strong> - Shorter URLs create less complex QR codes that are easier to scan.</li>
+                                    <li><strong>Branding Opportunities</strong> - Some services let you use custom domains for brand consistency.</li>
+                                </ul>
+                                <div class="alert alert-warning mt-3">
+                                    <strong>Note:</strong> URL shorteners rely on third-party services that may change their terms or cease operations. For critical links, consider using a dedicated service with reliable uptime.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle"></i> Privacy Note</h5>
+                    <p>This tool uses third-party URL shortening services. Your URL data is sent to these services when creating a shortened URL. API keys are stored only in your browser's local storage and are never sent to our servers. Please review each service's privacy policy for details on how they handle your data.</p>
+                </div>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools-section mt-5">
+                <h3>Related Tools</h3>
+                <div class="row mt-3" id="related-tools">
+                    <!-- Related tools will be populated here -->
+                </div>
+            </div>
+
+            <!-- Ad Space -->
+            <div class="ad-space my-5">
+                <div class="ad-placeholder">
+                    <p class="mb-0">Advertisement Space</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/jquery-3.6.0.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    
+    <script>
+        // URL shortening services configuration
+        const services = {
+            tinyurl: {
+                name: 'TinyURL',
+                apiKeyRequired: false,
+                customAliasSupported: true,
+                endpoint: 'https://tinyurl.com/api-create.php',
+                method: 'GET'
+            },
+            bitly: {
+                name: 'Bitly',
+                apiKeyRequired: true,
+                customAliasSupported: false,
+                endpoint: 'https://api-ssl.bitly.com/v4/shorten',
+                method: 'POST'
+            },
+            rebrandly: {
+                name: 'Rebrandly',
+                apiKeyRequired: true,
+                customAliasSupported: true,
+                endpoint: 'https://api.rebrandly.com/v1/links',
+                method: 'POST'
+            }
+        };
+        
+        // Local storage keys
+        const STORAGE_KEYS = {
+            BITLY_API_KEY: 'bitly_api_key',
+            REBRANDLY_API_KEY: 'rebrandly_api_key',
+            URL_HISTORY: 'url_shortener_history'
+        };
+        
+        // Get URL history from local storage
+        function getURLHistory() {
+            const history = localStorage.getItem(STORAGE_KEYS.URL_HISTORY);
+            return history ? JSON.parse(history) : [];
+        }
+        
+        // Save URL history to local storage
+        function saveURLHistory(history) {
+            localStorage.setItem(STORAGE_KEYS.URL_HISTORY, JSON.stringify(history));
+        }
+        
+        // Add a new URL to history
+        function addToHistory(originalUrl, shortUrl) {
+            const history = getURLHistory();
+            const now = new Date();
+            
+            // Add new entry to the beginning
+            history.unshift({
+                originalUrl: originalUrl,
+                shortUrl: shortUrl,
+                date: now.toISOString()
+            });
+            
+            // Limit to 10 entries
+            while (history.length > 10) {
+                history.pop();
+            }
+            
+            saveURLHistory(history);
+            displayHistory();
+        }
+        
+        // Display history in the UI
+        function displayHistory() {
+            const history = getURLHistory();
+            const historyTableBody = $('#history-table-body');
+            
+            if (history.length === 0) {
+                $('#history-list').addClass('d-none');
+                $('#no-history').removeClass('d-none');
+                return;
+            }
+            
+            $('#no-history').addClass('d-none');
+            $('#history-list').removeClass('d-none');
+            
+            historyTableBody.empty();
+            
+            history.forEach((item, index) => {
+                const date = new Date(item.date);
+                const formattedDate = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+                
+                // Truncate URLs for display
+                const displayOriginal = truncateUrl(item.originalUrl, 40);
+                const displayShort = truncateUrl(item.shortUrl, 25);
+                
+                const row = `
+                    <tr>
+                        <td><a href="${item.shortUrl}" target="_blank">${displayShort}</a></td>
+                        <td><span title="${item.originalUrl}">${displayOriginal}</span></td>
+                        <td>${formattedDate}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary copy-history-btn" data-url="${item.shortUrl}">
+                                <i class="fas fa-copy"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                
+                historyTableBody.append(row);
+            });
+        }
+        
+        // Truncate URL for display
+        function truncateUrl(url, maxLength) {
+            if (url.length <= maxLength) return url;
+            return url.substring(0, maxLength - 3) + '...';
+        }
+        
+        // Clear URL history
+        function clearHistory() {
+            if (confirm('Are you sure you want to clear your URL history?')) {
+                localStorage.removeItem(STORAGE_KEYS.URL_HISTORY);
+                displayHistory();
+            }
+        }
+        
+        // Show error message
+        function showError(message) {
+            $('#error-message').text(message);
+            $('#error-alert').removeClass('d-none');
+            setTimeout(() => {
+                $('#error-alert').addClass('d-none');
+            }, 5000);
+        }
+        
+        // Copy to clipboard function
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            // Show copy alert
+            const copyAlert = $('#copy-alert');
+            copyAlert.removeClass('d-none');
+            setTimeout(() => {
+                copyAlert.addClass('d-none');
+            }, 2000);
+        }
+        
+        // Share URL using Web Share API (if available)
+        function shareUrl(url) {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Shortened URL',
+                    text: 'Check out this shortened URL',
+                    url: url
+                }).catch(err => {
+                    console.error('Share failed:', err);
+                });
+            } else {
+                copyToClipboard(url);
+                alert('Share not supported on this browser. URL copied to clipboard instead.');
+            }
+        }
+        
+        // TinyURL shortening
+        async function shortenWithTinyURL(longUrl, alias) {
+            let endpoint = `https://tinyurl.com/api-create.php?url=${encodeURIComponent(longUrl)}`;
+            
+            if (alias) {
+                endpoint += `&alias=${encodeURIComponent(alias)}`;
+            }
+            
+            try {
+                const response = await fetch(endpoint);
+                
+                if (!response.ok) {
+                    throw new Error('Failed to shorten URL with TinyURL');
+                }
+                
+                const shortUrl = await response.text();
+                return shortUrl;
+            } catch (error) {
+                throw new Error('Failed to connect to TinyURL service: ' + error.message);
+            }
+        }
+        
+        // Bitly shortening
+        async function shortenWithBitly(longUrl, apiKey) {
+            const endpoint = 'https://api-ssl.bitly.com/v4/shorten';
+            
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${apiKey}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        long_url: longUrl
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to shorten URL with Bitly');
+                }
+                
+                return data.link;
+            } catch (error) {
+                throw new Error('Failed to connect to Bitly service: ' + error.message);
+            }
+        }
+        
+        // Rebrandly shortening
+        async function shortenWithRebrandly(longUrl, apiKey, alias) {
+            const endpoint = 'https://api.rebrandly.com/v1/links';
+            const body = {
+                destination: longUrl
+            };
+            
+            if (alias) {
+                body.slashtag = alias;
+            }
+            
+            try {
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': apiKey,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(body)
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.message || 'Failed to shorten URL with Rebrandly');
+                }
+                
+                return data.shortUrl;
+            } catch (error) {
+                throw new Error('Failed to connect to Rebrandly service: ' + error.message);
+            }
+        }
+        
+        // Handle form submission
+        async function handleSubmit(event) {
+            event.preventDefault();
+            
+            const longUrl = $('#long-url').val().trim();
+            const service = $('input[name="service"]:checked').val();
+            const alias = $('#custom-alias').val().trim();
+            const apiKey = $('#api-key').val().trim();
+            
+            // Validate URL
+            if (!longUrl) {
+                showError('Please enter a URL to shorten');
+                return;
+            }
+            
+            // Validate URL format
+            try {
+                new URL(longUrl);
+            } catch (e) {
+                showError('Please enter a valid URL (including http:// or https://)');
+                return;
+            }
+            
+            // Check if API key is required but not provided
+            if (services[service].apiKeyRequired && !apiKey) {
+                showError(`${services[service].name} requires an API key`);
+                return;
+            }
+            
+            // Disable form during submission
+            $('#shorten-btn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Shortening...');
+            $('#results-container').addClass('d-none');
+            $('#no-results').removeClass('d-none');
+            $('#error-alert').addClass('d-none');
+            
+            try {
+                let shortUrl;
+                
+                switch (service) {
+                    case 'tinyurl':
+                        shortUrl = await shortenWithTinyURL(longUrl, alias);
+                        break;
+                    case 'bitly':
+                        // Save API key to local storage
+                        localStorage.setItem(STORAGE_KEYS.BITLY_API_KEY, apiKey);
+                        shortUrl = await shortenWithBitly(longUrl, apiKey);
+                        break;
+                    case 'rebrandly':
+                        // Save API key to local storage
+                        localStorage.setItem(STORAGE_KEYS.REBRANDLY_API_KEY, apiKey);
+                        shortUrl = await shortenWithRebrandly(longUrl, apiKey, alias);
+                        break;
+                    default:
+                        throw new Error('Invalid service selected');
+                }
+                
+                // Display results
+                $('#shortened-url').val(shortUrl);
+                $('#original-url-display').text(truncateUrl(longUrl, 50));
+                $('#open-url').attr('href', shortUrl);
+                $('#share-url').data('url', shortUrl);
+                
+                $('#no-results').addClass('d-none');
+                $('#results-container').removeClass('d-none');
+                
+                // Add to history
+                addToHistory(longUrl, shortUrl);
+                
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                // Re-enable form
+                $('#shorten-btn').prop('disabled', false).html('<i class="fas fa-compress-alt"></i> Shorten URL');
+            }
+        }
+        
+        // Reset form
+        function resetForm() {
+            $('#url-shortener-form')[0].reset();
+            $('#error-alert').addClass('d-none');
+            $('#results-container').addClass('d-none');
+            $('#no-results').removeClass('d-none');
+            updateServiceOptions();
+        }
+        
+        // Update form based on selected service
+        function updateServiceOptions() {
+            const service = $('input[name="service"]:checked').val();
+            const serviceConfig = services[service];
+            
+            // API Key field
+            if (serviceConfig.apiKeyRequired) {
+                $('#api-key-container').removeClass('d-none');
+                
+                // Load saved API key if available
+                const savedKey = localStorage.getItem(
+                    service === 'bitly' ? STORAGE_KEYS.BITLY_API_KEY : STORAGE_KEYS.REBRANDLY_API_KEY
+                );
+                
+                if (savedKey) {
+                    $('#api-key').val(savedKey);
+                }
+                
+                // Update help text
+                $('#api-key-help').text(`${serviceConfig.name} requires an API key. Your key is stored locally in your browser.`);
+            } else {
+                $('#api-key-container').addClass('d-none');
+            }
+            
+            // Custom alias field
+            if (serviceConfig.customAliasSupported) {
+                $('#custom-alias-container').removeClass('d-none');
+            } else {
+                $('#custom-alias-container').addClass('d-none');
+            }
+        }
+        
+        // Document ready
+        $(document).ready(function() {
+            // Initialize service options
+            updateServiceOptions();
+            
+            // Display history
+            displayHistory();
+            
+            // Form submission
+            $('#url-shortener-form').submit(handleSubmit);
+            
+            // Reset button
+            $('#reset-btn').click(resetForm);
+            
+            // Service selection change
+            $('input[name="service"]').change(updateServiceOptions);
+            
+            // Copy button
+            $('#copy-url').click(function() {
+                copyToClipboard($('#shortened-url').val());
+            });
+            
+            // Share button
+            $('#share-url').click(function() {
+                shareUrl($(this).data('url'));
+                return false;
+            });
+            
+            // Paste button
+            $('#paste-url').click(async function() {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    $('#long-url').val(text);
+                } catch (err) {
+                    alert('Failed to read clipboard contents');
+                }
+            });
+            
+            // Toggle API key visibility
+            $('#toggle-key').click(function() {
+                const apiKeyInput = $('#api-key');
+                const icon = $(this).find('i');
+                
+                if (apiKeyInput.attr('type') === 'password') {
+                    apiKeyInput.attr('type', 'text');
+                    icon.removeClass('fa-eye').addClass('fa-eye-slash');
+                } else {
+                    apiKeyInput.attr('type', 'password');
+                    icon.removeClass('fa-eye-slash').addClass('fa-eye');
+                }
+            });
+            
+            // Copy history items
+            $(document).on('click', '.copy-history-btn', function() {
+                copyToClipboard($(this).data('url'));
+            });
+            
+            // Clear history button
+            $('#clear-history').click(clearHistory);
+            
+            // Get related tools
+            getRelatedTools('security-tools');
+        });
+    </script>
+</body>
+</html> 

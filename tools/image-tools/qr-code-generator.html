@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator - Multi-Tools</title>
+    <meta name="description" content="Generate QR codes for URLs, text, contact information, and more with this free online tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+    <style>
+        .tool-icon {
+            font-size: 3rem;
+            color: #0d6efd;
+        }
+        
+        .qr-form-panel {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .qr-code-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        #qrcode {
+            margin: 1.5rem auto;
+            padding: 1rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .color-picker {
+            width: 40px;
+            height: 40px;
+            padding: 0;
+            border: none;
+            border-radius: 50%;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        
+        .color-picker::-webkit-color-swatch-wrapper {
+            padding: 0; 
+        }
+        
+        .color-picker::-webkit-color-swatch {
+            border: none;
+            border-radius: 50%;
+        }
+        
+        .form-control-size {
+            width: 70px;
+        }
+        
+        .preview-container {
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .qr-tabs .nav-link {
+            color: #495057;
+            background-color: #e9ecef;
+            border-color: #dee2e6;
+            margin-right: 5px;
+        }
+        
+        .qr-tabs .nav-link.active {
+            color: #0d6efd;
+            background-color: #fff;
+            border-color: #dee2e6 #dee2e6 #fff;
+            font-weight: 500;
+        }
+        
+        .qr-content-panel {
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            border-radius: 0 0 5px 5px;
+            padding: 1.5rem;
+        }
+        
+        .btn-action {
+            min-width: 120px;
+        }
+        
+        #downloadLink {
+            display: inline-block;
+            margin-top: 1rem;
+        }
+        
+        .qr-options-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .qr-option-item {
+            flex: 1;
+            min-width: 200px;
+        }
+        
+        @media (max-width: 768px) {
+            .qr-option-item {
+                flex: 0 0 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header mb-4">
+                <i class="fas fa-qrcode tool-icon mb-3"></i>
+                <h1>QR Code Generator</h1>
+                <div class="tool-description">
+                    <p>Generate custom QR codes for URLs, text, contact information, and more. Personalize with colors and download in high quality.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="row">
+                    <div class="col-lg-7">
+                        <div class="qr-form-panel">
+                            <!-- QR Content Type Tabs -->
+                            <ul class="nav nav-tabs qr-tabs mb-3" id="qrContentTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="url-tab" data-bs-toggle="tab" data-bs-target="#url" type="button" role="tab" aria-controls="url" aria-selected="true">
+                                        <i class="fas fa-link me-2"></i>URL
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="text-tab" data-bs-toggle="tab" data-bs-target="#text" type="button" role="tab" aria-controls="text" aria-selected="false">
+                                        <i class="fas fa-font me-2"></i>Text
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="contact-tab" data-bs-toggle="tab" data-bs-target="#contact" type="button" role="tab" aria-controls="contact" aria-selected="false">
+                                        <i class="fas fa-address-card me-2"></i>Contact
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="wifi-tab" data-bs-toggle="tab" data-bs-target="#wifi" type="button" role="tab" aria-controls="wifi" aria-selected="false">
+                                        <i class="fas fa-wifi me-2"></i>WiFi
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <!-- QR Content Tab Panels -->
+                            <div class="tab-content qr-content-panel" id="qrContentTabContent">
+                                <!-- URL Tab -->
+                                <div class="tab-pane fade show active" id="url" role="tabpanel" aria-labelledby="url-tab">
+                                    <div class="form-group mb-3">
+                                        <label for="urlInput" class="form-label">Enter website URL:</label>
+                                        <div class="input-group">
+                                            <span class="input-group-text"><i class="fas fa-globe"></i></span>
+                                            <input type="url" class="form-control" id="urlInput" placeholder="https://example.com" value="https://">
+                                        </div>
+                                        <div class="form-text">Include https:// for proper linking</div>
+                                    </div>
+                                </div>
+
+                                <!-- Text Tab -->
+                                <div class="tab-pane fade" id="text" role="tabpanel" aria-labelledby="text-tab">
+                                    <div class="form-group mb-3">
+                                        <label for="textInput" class="form-label">Enter your text:</label>
+                                        <textarea class="form-control" id="textInput" rows="4" placeholder="Enter text to encode in QR code"></textarea>
+                                    </div>
+                                </div>
+
+                                <!-- Contact Tab -->
+                                <div class="tab-pane fade" id="contact" role="tabpanel" aria-labelledby="contact-tab">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="nameInput" class="form-label">Name:</label>
+                                                <input type="text" class="form-control" id="nameInput" placeholder="John Doe">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="phoneInput" class="form-label">Phone:</label>
+                                                <input type="tel" class="form-control" id="phoneInput" placeholder="+1234567890">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="emailInput" class="form-label">Email:</label>
+                                                <input type="email" class="form-control" id="emailInput" placeholder="email@example.com">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="webInput" class="form-label">Website:</label>
+                                                <input type="url" class="form-control" id="webInput" placeholder="https://example.com">
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-group">
+                                                <label for="addressInput" class="form-label">Address:</label>
+                                                <input type="text" class="form-control" id="addressInput" placeholder="123 Main St, City, Country">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- WiFi Tab -->
+                                <div class="tab-pane fade" id="wifi" role="tabpanel" aria-labelledby="wifi-tab">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="ssidInput" class="form-label">Network Name (SSID):</label>
+                                                <input type="text" class="form-control" id="ssidInput" placeholder="WiFi Network Name">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="passwordInput" class="form-label">Password:</label>
+                                                <input type="password" class="form-control" id="passwordInput" placeholder="WiFi Password">
+                                                <div class="form-check mt-2">
+                                                    <input class="form-check-input" type="checkbox" id="showPassword">
+                                                    <label class="form-check-label" for="showPassword">Show password</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="form-group">
+                                                <label for="encryptionType" class="form-label">Encryption Type:</label>
+                                                <select class="form-select" id="encryptionType">
+                                                    <option value="WPA">WPA/WPA2</option>
+                                                    <option value="WEP">WEP</option>
+                                                    <option value="nopass">None</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- QR Code Options -->
+                            <div class="mt-4">
+                                <h5 class="mb-3"><i class="fas fa-sliders-h me-2"></i>Customize QR Code</h5>
+                                
+                                <div class="qr-options-row">
+                                    <div class="qr-option-item">
+                                        <label class="form-label d-block">QR Code Colors:</label>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <label for="foregroundColor" class="form-label mb-0 me-1">Foreground:</label>
+                                            <input type="color" class="color-picker" id="foregroundColor" value="#000000">
+                                            <label for="backgroundColor" class="form-label mb-0 ms-3 me-1">Background:</label>
+                                            <input type="color" class="color-picker" id="backgroundColor" value="#ffffff">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="qr-option-item">
+                                        <label for="sizeRange" class="form-label">QR Code Size:</label>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <input type="range" class="form-range" id="sizeRange" min="100" max="400" value="200">
+                                            <input type="number" class="form-control form-control-size" id="sizeInput" min="100" max="400" value="200">
+                                            <span>px</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="qr-options-row">
+                                    <div class="qr-option-item">
+                                        <label for="errorCorrectionLevel" class="form-label">Error Correction Level:</label>
+                                        <select class="form-select" id="errorCorrectionLevel">
+                                            <option value="L">Low (7%)</option>
+                                            <option value="M" selected>Medium (15%)</option>
+                                            <option value="Q">Quartile (25%)</option>
+                                            <option value="H">High (30%)</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="qr-option-item">
+                                        <label class="form-label">QR Code Format:</label>
+                                        <div class="btn-group" role="group">
+                                            <input type="radio" class="btn-check" name="qrFormat" id="formatPNG" value="png" checked>
+                                            <label class="btn btn-outline-primary" for="formatPNG">PNG</label>
+                                            
+                                            <input type="radio" class="btn-check" name="qrFormat" id="formatJPG" value="jpg">
+                                            <label class="btn btn-outline-primary" for="formatJPG">JPG</label>
+                                            
+                                            <input type="radio" class="btn-check" name="qrFormat" id="formatSVG" value="svg">
+                                            <label class="btn btn-outline-primary" for="formatSVG">SVG</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                                <button class="btn btn-secondary me-md-2 btn-action" id="resetBtn">
+                                    <i class="fas fa-undo me-2"></i>Reset
+                                </button>
+                                <button class="btn btn-primary btn-action" id="generateBtn">
+                                    <i class="fas fa-qrcode me-2"></i>Generate
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-5">
+                        <div class="qr-code-container">
+                            <h5 class="mb-3">Your QR Code</h5>
+                            <div id="qrcode"></div>
+                            <div class="qr-actions">
+                                <button class="btn btn-success mt-3" id="downloadBtn" disabled>
+                                    <i class="fas fa-download me-2"></i>Download QR Code
+                                </button>
+                                <a id="downloadLink" class="d-none"></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-4">
+                <h3>How to Use the QR Code Generator</h3>
+                <ol>
+                    <li>Choose the content type for your QR code from the tabs above (URL, Text, Contact, or WiFi).</li>
+                    <li>Enter the information you want to encode in the QR code.</li>
+                    <li>Customize your QR code by adjusting:
+                        <ul>
+                            <li><strong>Colors</strong> - Pick a foreground and background color for your QR code.</li>
+                            <li><strong>Size</strong> - Set the dimension of your QR code in pixels.</li>
+                            <li><strong>Error Correction Level</strong> - Choose how much redundancy the QR code should have.</li>
+                            <li><strong>File Format</strong> - Select the output format (PNG, JPG, or SVG).</li>
+                        </ul>
+                    </li>
+                    <li>Click the "Generate" button to create your QR code.</li>
+                    <li>Download your QR code by clicking the "Download" button.</li>
+                </ol>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle me-2"></i>QR Code Tips</h5>
+                    <p>For best results when creating QR codes:</p>
+                    <ul>
+                        <li>Keep the content length reasonable - longer content creates more complex QR codes.</li>
+                        <li>Use higher error correction levels (Q or H) if you plan to add a logo or if the code might get damaged.</li>
+                        <li>Ensure good contrast between foreground and background colors for better scanning.</li>
+                        <li>Test your QR code with multiple scanning apps to ensure compatibility.</li>
+                        <li>For URL QR codes, consider using URL shorteners if the original URL is very long.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const qrcodeContainer = document.getElementById('qrcode');
+            const generateBtn = document.getElementById('generateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const downloadLink = document.getElementById('downloadLink');
+            const sizeRange = document.getElementById('sizeRange');
+            const sizeInput = document.getElementById('sizeInput');
+            const passwordInput = document.getElementById('passwordInput');
+            const showPasswordCheckbox = document.getElementById('showPassword');
+            
+            // QR Code options elements
+            const foregroundColorPicker = document.getElementById('foregroundColor');
+            const backgroundColorPicker = document.getElementById('backgroundColor');
+            const errorCorrectionSelect = document.getElementById('errorCorrectionLevel');
+            const formatRadios = document.querySelectorAll('input[name="qrFormat"]');
+            
+            // Content inputs
+            const urlInput = document.getElementById('urlInput');
+            const textInput = document.getElementById('textInput');
+            
+            // Contact inputs
+            const nameInput = document.getElementById('nameInput');
+            const phoneInput = document.getElementById('phoneInput');
+            const emailInput = document.getElementById('emailInput');
+            const webInput = document.getElementById('webInput');
+            const addressInput = document.getElementById('addressInput');
+            
+            // WiFi inputs
+            const ssidInput = document.getElementById('ssidInput');
+            const encryptionTypeSelect = document.getElementById('encryptionType');
+            
+            // Variable to store QR code object
+            let qrCode = null;
+            
+            // Initialize default settings
+            const defaultSettings = {
+                size: 200,
+                foreground: '#000000',
+                background: '#ffffff',
+                errorCorrection: 'M',
+                format: 'png'
+            };
+            
+            // Show/Hide password toggle
+            showPasswordCheckbox.addEventListener('change', function() {
+                passwordInput.type = this.checked ? 'text' : 'password';
+            });
+            
+            // Sync size range and number input
+            sizeRange.addEventListener('input', function() {
+                sizeInput.value = this.value;
+            });
+            
+            sizeInput.addEventListener('input', function() {
+                let value = parseInt(this.value);
+                if (value < 100) value = 100;
+                if (value > 400) value = 400;
+                this.value = value;
+                sizeRange.value = value;
+            });
+            
+            // Reset function
+            resetBtn.addEventListener('click', function() {
+                // Reset QR code area
+                if (qrCode) {
+                    qrCode.clear();
+                    qrCode = null;
+                }
+                qrcodeContainer.innerHTML = '';
+                
+                // Reset tabs to URL tab
+                document.getElementById('url-tab').click();
+                
+                // Reset form inputs
+                urlInput.value = 'https://';
+                textInput.value = '';
+                nameInput.value = '';
+                phoneInput.value = '';
+                emailInput.value = '';
+                webInput.value = '';
+                addressInput.value = '';
+                ssidInput.value = '';
+                passwordInput.value = '';
+                
+                // Reset options to defaults
+                sizeRange.value = defaultSettings.size;
+                sizeInput.value = defaultSettings.size;
+                foregroundColorPicker.value = defaultSettings.foreground;
+                backgroundColorPicker.value = defaultSettings.background;
+                errorCorrectionSelect.value = defaultSettings.errorCorrection;
+                document.getElementById('formatPNG').checked = true;
+                
+                // Disable download button
+                downloadBtn.disabled = true;
+                downloadLink.classList.add('d-none');
+            });
+            
+            // Generate QR Code
+            generateBtn.addEventListener('click', function() {
+                // Get current active tab
+                const activeTab = document.querySelector('.tab-pane.active').id;
+                
+                // Get QR code content based on active tab
+                let qrContent = '';
+                
+                switch(activeTab) {
+                    case 'url':
+                        qrContent = urlInput.value.trim();
+                        if (!qrContent || qrContent === 'https://') {
+                            alert('Please enter a valid URL.');
+                            return;
+                        }
+                        break;
+                        
+                    case 'text':
+                        qrContent = textInput.value.trim();
+                        if (!qrContent) {
+                            alert('Please enter some text.');
+                            return;
+                        }
+                        break;
+                        
+                    case 'contact':
+                        // Generate vCard format
+                        const name = nameInput.value.trim();
+                        const phone = phoneInput.value.trim();
+                        const email = emailInput.value.trim();
+                        const web = webInput.value.trim();
+                        const address = addressInput.value.trim();
+                        
+                        if (!name && !phone && !email && !web && !address) {
+                            alert('Please enter at least one contact detail.');
+                            return;
+                        }
+                        
+                        qrContent = 'BEGIN:VCARD\nVERSION:3.0\n';
+                        if (name) qrContent += `FN:${name}\n`;
+                        if (phone) qrContent += `TEL:${phone}\n`;
+                        if (email) qrContent += `EMAIL:${email}\n`;
+                        if (web) qrContent += `URL:${web}\n`;
+                        if (address) qrContent += `ADR:;;${address};;;\n`;
+                        qrContent += 'END:VCARD';
+                        break;
+                        
+                    case 'wifi':
+                        // Generate WiFi format
+                        const ssid = ssidInput.value.trim();
+                        const password = passwordInput.value;
+                        const encryption = encryptionTypeSelect.value;
+                        
+                        if (!ssid) {
+                            alert('Please enter the WiFi network name (SSID).');
+                            return;
+                        }
+                        
+                        qrContent = `WIFI:S:${ssid};`;
+                        
+                        if (encryption !== 'nopass') {
+                            if (!password && encryption !== 'nopass') {
+                                alert('Please enter a password for the encrypted WiFi network.');
+                                return;
+                            }
+                            qrContent += `T:${encryption};P:${password};`;
+                        } else {
+                            qrContent += 'T:nopass;';
+                        }
+                        
+                        qrContent += ';';
+                        break;
+                }
+                
+                // Get customization options
+                const size = parseInt(sizeInput.value);
+                const foregroundColor = foregroundColorPicker.value;
+                const backgroundColor = backgroundColorPicker.value;
+                const errorCorrectionLevel = errorCorrectionSelect.value;
+                
+                // Clear previous QR code
+                if (qrCode) {
+                    qrCode.clear();
+                }
+                qrcodeContainer.innerHTML = '';
+                
+                // Create new QR code
+                qrCode = new QRCode(qrcodeContainer, {
+                    text: qrContent,
+                    width: size,
+                    height: size,
+                    colorDark: foregroundColor,
+                    colorLight: backgroundColor,
+                    correctLevel: QRCode.CorrectLevel[errorCorrectionLevel]
+                });
+                
+                // Enable download button
+                downloadBtn.disabled = false;
+            });
+            
+            // Download QR Code
+            downloadBtn.addEventListener('click', function() {
+                // Get selected format
+                let format = 'png';
+                formatRadios.forEach(radio => {
+                    if (radio.checked) {
+                        format = radio.value;
+                    }
+                });
+                
+                // Get QR code image
+                const qrImage = qrcodeContainer.querySelector('img');
+                const canvas = document.createElement('canvas');
+                const size = parseInt(sizeInput.value);
+                
+                canvas.width = size;
+                canvas.height = size;
+                
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = backgroundColorPicker.value;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw QR code on canvas
+                ctx.drawImage(qrImage, 0, 0, size, size);
+                
+                // Get image data URL based on format
+                let imageDataURL;
+                let fileExtension;
+                
+                switch(format) {
+                    case 'jpg':
+                        imageDataURL = canvas.toDataURL('image/jpeg', 0.9);
+                        fileExtension = 'jpg';
+                        break;
+                    case 'svg':
+                        // SVG conversion is more complex and not fully supported
+                        // For simplicity, we'll use PNG instead
+                        alert('SVG format is not supported in this demo. Downloading as PNG instead.');
+                        imageDataURL = canvas.toDataURL('image/png');
+                        fileExtension = 'png';
+                        break;
+                    default:
+                        imageDataURL = canvas.toDataURL('image/png');
+                        fileExtension = 'png';
+                }
+                
+                // Create download link
+                downloadLink.href = imageDataURL;
+                downloadLink.download = `qrcode.${fileExtension}`;
+                
+                // Trigger download
+                downloadLink.click();
+            });
+            
+            // Populate related tools
+            populateRelatedTools('qr-code-generator');
+        });
+    </script>
+</body>
+</html> 

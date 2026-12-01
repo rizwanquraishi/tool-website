@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool Name - Multi-Tools</title>
+    <meta name="description" content="Description of the tool goes here.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <!-- Add any tool-specific CSS here -->
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-tool tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Tool Name</h1>
+                <div class="tool-description">
+                    <p>Detailed description of the tool and how it works goes here. This should be informative and helpful to the user.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <!-- Replace this section with tool-specific controls -->
+                <div class="mb-3">
+                    <label for="tool-input" class="form-label">Input Label</label>
+                    <input type="text" class="form-control" id="tool-input" placeholder="Input placeholder">
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-4">
+                    <button id="process-btn" class="btn btn-primary">Process</button>
+                    <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div id="result-container" class="p-3">
+                    <p class="text-muted text-center">Results will appear here.</p>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-4">
+                <h3>How to Use This Tool</h3>
+                <ol>
+                    <li>First step instructions go here.</li>
+                    <li>Second step instructions go here.</li>
+                    <li>Final step instructions go here.</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Tool-specific logic goes here
+            
+            // Example event handler for process button
+            const processBtn = document.getElementById('process-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const toolInput = document.getElementById('tool-input');
+            const resultContainer = document.getElementById('result-container');
+            
+            if (processBtn && toolInput && resultContainer) {
+                processBtn.addEventListener('click', function() {
+                    // Example implementation - replace with actual tool functionality
+                    const inputValue = toolInput.value.trim();
+                    
+                    if (!inputValue) {
+                        resultContainer.innerHTML = '<p class="text-danger">Please enter some input.</p>';
+                        return;
+                    }
+                    
+                    // Process the input (this is just a placeholder)
+                    const processedResult = `Processed: ${inputValue}`;
+                    
+                    // Display the result
+                    resultContainer.innerHTML = `
+                        <div class="alert alert-success">
+                            <h5>Result:</h5>
+                            <p>${processedResult}</p>
+                        </div>
+                    `;
+                });
+                
+                // Reset functionality
+                if (resetBtn) {
+                    resetBtn.addEventListener('click', function() {
+                        toolInput.value = '';
+                        resultContainer.innerHTML = '<p class="text-muted text-center">Results will appear here.</p>';
+                    });
+                }
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category and tags
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

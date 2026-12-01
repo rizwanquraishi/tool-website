@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discount Calculator - Multi-Tools</title>
+    <meta name="description" content="Calculate discounts and sale prices with our free online Discount Calculator. Find the final price after discount, the discount amount, or calculate the discount percentage.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-tags tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Discount Calculator</h1>
+                <div class="tool-description">
+                    <p>Use our free Discount Calculator to quickly find sale prices and savings. Calculate the final price after a discount, the discount amount, or determine the discount percentage from original and final prices.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Discount Calculations</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="nav nav-tabs" id="calculationTypes" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="calc-discount-tab" data-bs-toggle="tab" data-bs-target="#calc-discount" type="button" role="tab" aria-controls="calc-discount" aria-selected="true">
+                                    Calculate Discount
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="calc-percent-tab" data-bs-toggle="tab" data-bs-target="#calc-percent" type="button" role="tab" aria-controls="calc-percent" aria-selected="false">
+                                    Calculate Discount %
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="bulk-discount-tab" data-bs-toggle="tab" data-bs-target="#bulk-discount" type="button" role="tab" aria-controls="bulk-discount" aria-selected="false">
+                                    Bulk Discount
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content py-3">
+                            <!-- Calculate Discount Tab -->
+                            <div class="tab-pane fade show active" id="calc-discount" role="tabpanel" aria-labelledby="calc-discount-tab">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="original-price" step="0.01" min="0" placeholder="Original Price">
+                                            <label for="original-price">Original Price ($)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="discount-percent" step="0.1" min="0" max="100" placeholder="Discount">
+                                            <label for="discount-percent">Discount (%)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button class="btn btn-primary w-100" id="calculate-discount">Calculate</button>
+                                    </div>
+                                </div>
+                                <div class="result-box mt-3 p-3 bg-light rounded" id="discount-result">
+                                    The result will appear here.
+                                </div>
+                                <div class="mt-3">
+                                    <h6>Examples:</h6>
+                                    <ul>
+                                        <li>$100 with 20% discount = $80 (You save $20)</li>
+                                        <li>$50 with 15% discount = $42.50 (You save $7.50)</li>
+                                        <li>$200 with 25% discount = $150 (You save $50)</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Calculate Discount Percentage Tab -->
+                            <div class="tab-pane fade" id="calc-percent" role="tabpanel" aria-labelledby="calc-percent-tab">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="original-price-2" step="0.01" min="0" placeholder="Original Price">
+                                            <label for="original-price-2">Original Price ($)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="sale-price" step="0.01" min="0" placeholder="Sale Price">
+                                            <label for="sale-price">Sale Price ($)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button class="btn btn-primary w-100" id="calculate-percent">Calculate</button>
+                                    </div>
+                                </div>
+                                <div class="result-box mt-3 p-3 bg-light rounded" id="percent-result">
+                                    The result will appear here.
+                                </div>
+                                <div class="mt-3">
+                                    <h6>Examples:</h6>
+                                    <ul>
+                                        <li>From $100 to $75 = 25% discount</li>
+                                        <li>From $80 to $60 = 25% discount</li>
+                                        <li>From $200 to $170 = 15% discount</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Bulk Discount Calculator -->
+                            <div class="tab-pane fade" id="bulk-discount" role="tabpanel" aria-labelledby="bulk-discount-tab">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-3">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="unit-price" step="0.01" min="0" placeholder="Unit Price">
+                                            <label for="unit-price">Unit Price ($)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="quantity" step="1" min="1" placeholder="Quantity">
+                                            <label for="quantity">Quantity</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="bulk-discount-percent" step="0.1" min="0" max="100" placeholder="Discount">
+                                            <label for="bulk-discount-percent">Discount (%)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-primary w-100" id="calculate-bulk">Calculate</button>
+                                    </div>
+                                </div>
+                                <div class="result-box mt-3 p-3 bg-light rounded" id="bulk-result">
+                                    The result will appear here.
+                                </div>
+                                <div class="mt-3">
+                                    <h6>Examples:</h6>
+                                    <ul>
+                                        <li>10 items at $20 each with 10% discount = $180 total (You save $20)</li>
+                                        <li>5 items at $15 each with 15% discount = $63.75 total (You save $11.25)</li>
+                                        <li>20 items at $5 each with 20% discount = $80 total (You save $20)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Calculation History</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="calculation-history">
+                                <thead>
+                                    <tr>
+                                        <th>Calculation Type</th>
+                                        <th>Inputs</th>
+                                        <th>Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- History will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <button class="btn btn-outline-danger" id="clear-history">Clear History</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>How to Use This Discount Calculator</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Calculate Discount</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Enter the original price in the first field</li>
+                                    <li>Enter the discount percentage in the second field</li>
+                                    <li>Click "Calculate" to see the final price and savings</li>
+                                    <li>The result shows both the sale price and how much you save</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Calculate Discount Percentage</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Enter the original price in the first field</li>
+                                    <li>Enter the sale price in the second field</li>
+                                    <li>Click "Calculate" to find the discount percentage</li>
+                                    <li>The result shows the percentage discount applied</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Bulk Discount Calculator</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Enter the unit price of the item</li>
+                                    <li>Enter the quantity you're purchasing</li>
+                                    <li>Enter the bulk discount percentage</li>
+                                    <li>Click "Calculate" to see the total cost and savings</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements for Calculate Discount
+            const originalPrice = document.getElementById('original-price');
+            const discountPercent = document.getElementById('discount-percent');
+            const calculateDiscountBtn = document.getElementById('calculate-discount');
+            const discountResult = document.getElementById('discount-result');
+            
+            // Elements for Calculate Discount Percentage
+            const originalPrice2 = document.getElementById('original-price-2');
+            const salePrice = document.getElementById('sale-price');
+            const calculatePercentBtn = document.getElementById('calculate-percent');
+            const percentResult = document.getElementById('percent-result');
+            
+            // Elements for Bulk Discount
+            const unitPrice = document.getElementById('unit-price');
+            const quantity = document.getElementById('quantity');
+            const bulkDiscountPercent = document.getElementById('bulk-discount-percent');
+            const calculateBulkBtn = document.getElementById('calculate-bulk');
+            const bulkResult = document.getElementById('bulk-result');
+            
+            // History elements
+            const calculationHistory = document.getElementById('calculation-history').querySelector('tbody');
+            const clearHistoryBtn = document.getElementById('clear-history');
+            
+            // Initialize history from localStorage if available
+            let history = JSON.parse(localStorage.getItem('discountCalculatorHistory')) || [];
+            renderHistory();
+            
+            // Calculate Discount handler
+            if (calculateDiscountBtn) {
+                calculateDiscountBtn.addEventListener('click', function() {
+                    if (!originalPrice.value || !discountPercent.value) {
+                        discountResult.innerHTML = '<div class="alert alert-warning">Please fill in all fields.</div>';
+                        return;
+                    }
+                    
+                    const original = parseFloat(originalPrice.value);
+                    const discount = parseFloat(discountPercent.value);
+                    
+                    if (discount < 0 || discount > 100) {
+                        discountResult.innerHTML = '<div class="alert alert-danger">Discount percentage must be between 0 and 100.</div>';
+                        return;
+                    }
+                    
+                    const discountAmount = original * (discount / 100);
+                    const finalPrice = original - discountAmount;
+                    
+                    discountResult.innerHTML = `
+                        <div class="alert alert-success">
+                            <h5>Results:</h5>
+                            <p><strong>Original Price:</strong> $${original.toFixed(2)}</p>
+                            <p><strong>Discount:</strong> ${discount}% ($${discountAmount.toFixed(2)})</p>
+                            <p><strong>Final Price:</strong> $${finalPrice.toFixed(2)}</p>
+                        </div>
+                    `;
+                    
+                    // Add to history
+                    addToHistory('Calculate Discount', 
+                        `Original: $${original.toFixed(2)}, Discount: ${discount}%`, 
+                        `Final: $${finalPrice.toFixed(2)}, You save: $${discountAmount.toFixed(2)}`);
+                });
+            }
+            
+            // Calculate Discount Percentage handler
+            if (calculatePercentBtn) {
+                calculatePercentBtn.addEventListener('click', function() {
+                    if (!originalPrice2.value || !salePrice.value) {
+                        percentResult.innerHTML = '<div class="alert alert-warning">Please fill in all fields.</div>';
+                        return;
+                    }
+                    
+                    const original = parseFloat(originalPrice2.value);
+                    const sale = parseFloat(salePrice.value);
+                    
+                    if (sale > original) {
+                        percentResult.innerHTML = '<div class="alert alert-danger">Sale price cannot be higher than original price.</div>';
+                        return;
+                    }
+                    
+                    const discountAmount = original - sale;
+                    const discountPercentage = (discountAmount / original) * 100;
+                    
+                    percentResult.innerHTML = `
+                        <div class="alert alert-success">
+                            <h5>Results:</h5>
+                            <p><strong>Original Price:</strong> $${original.toFixed(2)}</p>
+                            <p><strong>Sale Price:</strong> $${sale.toFixed(2)}</p>
+                            <p><strong>Discount:</strong> ${discountPercentage.toFixed(2)}%</p>
+                            <p><strong>You Save:</strong> $${discountAmount.toFixed(2)}</p>
+                        </div>
+                    `;
+                    
+                    // Add to history
+                    addToHistory('Calculate Discount Percentage', 
+                        `Original: $${original.toFixed(2)}, Sale: $${sale.toFixed(2)}`, 
+                        `Discount: ${discountPercentage.toFixed(2)}%, You save: $${discountAmount.toFixed(2)}`);
+                });
+            }
+            
+            // Bulk Discount handler
+            if (calculateBulkBtn) {
+                calculateBulkBtn.addEventListener('click', function() {
+                    if (!unitPrice.value || !quantity.value || !bulkDiscountPercent.value) {
+                        bulkResult.innerHTML = '<div class="alert alert-warning">Please fill in all fields.</div>';
+                        return;
+                    }
+                    
+                    const price = parseFloat(unitPrice.value);
+                    const qty = parseInt(quantity.value);
+                    const discount = parseFloat(bulkDiscountPercent.value);
+                    
+                    if (discount < 0 || discount > 100) {
+                        bulkResult.innerHTML = '<div class="alert alert-danger">Discount percentage must be between 0 and 100.</div>';
+                        return;
+                    }
+                    
+                    const subtotal = price * qty;
+                    const discountAmount = subtotal * (discount / 100);
+                    const finalTotal = subtotal - discountAmount;
+                    
+                    bulkResult.innerHTML = `
+                        <div class="alert alert-success">
+                            <h5>Results:</h5>
+                            <p><strong>Unit Price:</strong> $${price.toFixed(2)}</p>
+                            <p><strong>Quantity:</strong> ${qty}</p>
+                            <p><strong>Subtotal:</strong> $${subtotal.toFixed(2)}</p>
+                            <p><strong>Discount:</strong> ${discount}% ($${discountAmount.toFixed(2)})</p>
+                            <p><strong>Final Total:</strong> $${finalTotal.toFixed(2)}</p>
+                        </div>
+                    `;
+                    
+                    // Add to history
+                    addToHistory('Bulk Discount', 
+                        `${qty} items at $${price.toFixed(2)} each, ${discount}% discount`, 
+                        `Total: $${finalTotal.toFixed(2)}, You save: $${discountAmount.toFixed(2)}`);
+                });
+            }
+            
+            // Clear history handler
+            if (clearHistoryBtn) {
+                clearHistoryBtn.addEventListener('click', function() {
+                    history = [];
+                    localStorage.setItem('discountCalculatorHistory', JSON.stringify(history));
+                    renderHistory();
+                });
+            }
+            
+            // Function to add calculation to history
+            function addToHistory(type, inputs, result) {
+                history.unshift({ type, inputs, result, timestamp: new Date().toISOString() });
+                if (history.length > 10) history.pop(); // Keep only last 10 entries
+                localStorage.setItem('discountCalculatorHistory', JSON.stringify(history));
+                renderHistory();
+            }
+            
+            // Function to render history
+            function renderHistory() {
+                if (!calculationHistory) return;
+                
+                if (history.length === 0) {
+                    calculationHistory.innerHTML = `
+                        <tr>
+                            <td colspan="3" class="text-center">No calculations yet.</td>
+                        </tr>
+                    `;
+                    return;
+                }
+                
+                calculationHistory.innerHTML = '';
+                history.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.type}</td>
+                        <td>${item.inputs}</td>
+                        <td>${item.result}</td>
+                    `;
+                    calculationHistory.appendChild(row);
+                });
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

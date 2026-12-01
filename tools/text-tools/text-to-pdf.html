@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text to PDF Converter - Multi-Tools</title>
+    <meta name="description" content="Convert plain text to PDF document with our free online Text to PDF Converter tool. Customize margins, fonts, and page orientation for professional-looking PDFs.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-file-pdf tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Text to PDF Converter</h1>
+                <div class="tool-description">
+                    <p>Convert plain text to PDF documents with our free online Text to PDF Converter. Customize your PDF with various formatting options including page size, font style, margins, and more. Generate professional-looking PDF documents from simple text content with just a few clicks.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label for="text-input" class="form-label fw-bold">Enter or paste your text:</label>
+                            <textarea class="form-control" id="text-input" rows="12" placeholder="Type or paste your text content here..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between">
+                                <button id="clear-text" class="btn btn-outline-secondary">
+                                    <i class="fas fa-trash-alt me-2"></i>Clear Text
+                                </button>
+                                <button id="sample-text" class="btn btn-outline-primary">
+                                    <i class="fas fa-pen me-2"></i>Load Sample Text
+                                </button>
+                                <input type="file" id="file-input" accept=".txt" class="d-none">
+                                <button id="upload-text" class="btn btn-outline-success">
+                                    <i class="fas fa-upload me-2"></i>Upload Text File
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">PDF Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="doc-title" class="form-label">Document Title:</label>
+                                    <input type="text" class="form-control" id="doc-title" value="My Document">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="page-size" class="form-label">Page Size:</label>
+                                    <select class="form-select" id="page-size">
+                                        <option value="a4" selected>A4</option>
+                                        <option value="letter">Letter</option>
+                                        <option value="legal">Legal</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="orientation" class="form-label">Orientation:</label>
+                                    <select class="form-select" id="orientation">
+                                        <option value="portrait" selected>Portrait</option>
+                                        <option value="landscape">Landscape</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="font-family" class="form-label">Font:</label>
+                                    <select class="form-select" id="font-family">
+                                        <option value="Helvetica" selected>Helvetica</option>
+                                        <option value="Times">Times New Roman</option>
+                                        <option value="Courier">Courier</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="font-size" class="form-label">Font Size: <span id="font-size-value">12</span>pt</label>
+                                    <input type="range" class="form-range" id="font-size" min="8" max="20" step="1" value="12">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Margins (mm):</label>
+                                    <div class="row g-2">
+                                        <div class="col-6">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text">Top</span>
+                                                <input type="number" class="form-control" id="margin-top" value="20" min="0" max="100">
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text">Bottom</span>
+                                                <input type="number" class="form-control" id="margin-bottom" value="20" min="0" max="100">
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text">Left</span>
+                                                <input type="number" class="form-control" id="margin-left" value="20" min="0" max="100">
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text">Right</span>
+                                                <input type="number" class="form-control" id="margin-right" value="20" min="0" max="100">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="add-page-numbers" checked>
+                                        <label class="form-check-label" for="add-page-numbers">
+                                            Add page numbers
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output mt-4">
+                <div id="output-container" class="text-center">
+                    <div id="pdf-preview" class="d-none">
+                        <div class="alert alert-success mb-3">
+                            <i class="fas fa-check-circle me-2"></i>Your PDF has been generated successfully!
+                        </div>
+                        <canvas id="pdf-canvas" class="border mb-3 shadow-sm"></canvas>
+                        <div class="d-flex justify-content-center mb-3">
+                            <button id="prev-page" class="btn btn-outline-secondary me-2" disabled><i class="fas fa-chevron-left"></i></button>
+                            <span id="page-info" class="align-self-center">Page 1 of 1</span>
+                            <button id="next-page" class="btn btn-outline-secondary ms-2" disabled><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+                    <button id="generate-pdf" class="btn btn-primary btn-lg" disabled>
+                        <i class="fas fa-file-pdf me-2"></i>Generate PDF
+                    </button>
+                    <button id="download-pdf" class="btn btn-success btn-lg d-none">
+                        <i class="fas fa-download me-2"></i>Download PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>How to Use This Text to PDF Converter</h3>
+                <ol>
+                    <li><strong>Enter your text</strong> in the text area or upload a text file using the "Upload Text File" button.</li>
+                    <li><strong>Customize your PDF settings</strong> in the right panel, including page size, orientation, font style, and margins.</li>
+                    <li>Click the <strong>"Generate PDF"</strong> button to create your document.</li>
+                    <li>View the preview of your generated PDF document.</li>
+                    <li>Click the <strong>"Download PDF"</strong> button to save the PDF file to your device.</li>
+                </ol>
+                
+                <div class="alert alert-info mt-3">
+                    <h5><i class="fas fa-info-circle me-2"></i>Tips for Best Results</h5>
+                    <ul>
+                        <li>For longer documents, consider breaking them into sections with clear headings.</li>
+                        <li>Adjust the font size and margins based on the amount of text to ensure good readability.</li>
+                        <li>Use appropriate page orientation - landscape for tables and wide content, portrait for normal text.</li>
+                        <li>All PDF generation happens in your browser - no data is uploaded to any server.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.6.172/pdf.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const textInput = document.getElementById('text-input');
+            const fileInput = document.getElementById('file-input');
+            const clearTextBtn = document.getElementById('clear-text');
+            const sampleTextBtn = document.getElementById('sample-text');
+            const uploadTextBtn = document.getElementById('upload-text');
+            const generatePdfBtn = document.getElementById('generate-pdf');
+            const downloadPdfBtn = document.getElementById('download-pdf');
+            const pdfPreview = document.getElementById('pdf-preview');
+            const pdfCanvas = document.getElementById('pdf-canvas');
+            const prevPageBtn = document.getElementById('prev-page');
+            const nextPageBtn = document.getElementById('next-page');
+            const pageInfo = document.getElementById('page-info');
+            const fontSizeSlider = document.getElementById('font-size');
+            const fontSizeValue = document.getElementById('font-size-value');
+
+            // PDF viewer variables
+            let pdfDoc = null;
+            let pageNum = 1;
+            let pageRendering = false;
+            let pageNumPending = null;
+            let scale = 1.0;
+            let pdfBytes = null;
+
+            // Configure PDF.js worker
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.6.172/pdf.worker.min.js';
+
+            // Sample text
+            const sampleText = `# Sample Document
+
+This is a sample document to demonstrate the Text to PDF converter.
+
+## Features of the Text to PDF Converter
+
+- Convert plain text to PDF format
+- Customize page layout and margins
+- Select different fonts and sizes
+- Add page numbers to your document
+- Preview generated PDF before downloading
+
+## How to Use
+
+1. Enter or paste your text in the text box
+2. Adjust the PDF settings as needed
+3. Click "Generate PDF" to create your document
+4. Preview the result
+5. Download your new PDF file
+
+This tool processes all document conversion directly in your browser, ensuring privacy and security for your text content.`;
+
+            // Update font size value display
+            fontSizeSlider.addEventListener('input', () => {
+                fontSizeValue.textContent = fontSizeSlider.value;
+            });
+
+            // Handle text input changes
+            textInput.addEventListener('input', () => {
+                generatePdfBtn.disabled = !textInput.value.trim();
+            });
+
+            // Clear text button
+            clearTextBtn.addEventListener('click', () => {
+                textInput.value = '';
+                generatePdfBtn.disabled = true;
+                hidePdfPreview();
+            });
+
+            // Sample text button
+            sampleTextBtn.addEventListener('click', () => {
+                textInput.value = sampleText;
+                generatePdfBtn.disabled = false;
+            });
+
+            // Upload text file button
+            uploadTextBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            // Handle file upload
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length === 0) return;
+                
+                const file = e.target.files[0];
+                if (file.type !== 'text/plain' && !file.name.endsWith('.txt')) {
+                    alert('Please upload a valid text file (.txt)');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    textInput.value = event.target.result;
+                    generatePdfBtn.disabled = false;
+                };
+                reader.onerror = () => {
+                    alert('Error reading the file');
+                };
+                reader.readAsText(file);
+            });
+
+            // Generate PDF button
+            generatePdfBtn.addEventListener('click', async () => {
+                if (!textInput.value.trim()) return;
+                
+                try {
+                    generatePdfBtn.disabled = true;
+                    generatePdfBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+                    
+                    // Get PDF settings
+                    const docTitle = document.getElementById('doc-title').value || 'Document';
+                    const pageSize = document.getElementById('page-size').value;
+                    const orientation = document.getElementById('orientation').value;
+                    const fontFamily = document.getElementById('font-family').value;
+                    const fontSize = parseInt(document.getElementById('font-size').value);
+                    const marginTop = parseInt(document.getElementById('margin-top').value);
+                    const marginBottom = parseInt(document.getElementById('margin-bottom').value);
+                    const marginLeft = parseInt(document.getElementById('margin-left').value);
+                    const marginRight = parseInt(document.getElementById('margin-right').value);
+                    const addPageNumbers = document.getElementById('add-page-numbers').checked;
+                    
+                    // Create PDF document
+                    pdfBytes = await createPdf(
+                        textInput.value,
+                        docTitle,
+                        pageSize,
+                        orientation,
+                        fontFamily,
+                        fontSize,
+                        { top: marginTop, bottom: marginBottom, left: marginLeft, right: marginRight },
+                        addPageNumbers
+                    );
+                    
+                    // Display PDF preview
+                    await displayPdf(pdfBytes);
+                    
+                    // Show download button
+                    downloadPdfBtn.classList.remove('d-none');
+                } catch (error) {
+                    console.error('Error generating PDF:', error);
+                    alert('Error generating PDF: ' + error.message);
+                } finally {
+                    generatePdfBtn.disabled = false;
+                    generatePdfBtn.innerHTML = '<i class="fas fa-file-pdf me-2"></i>Generate PDF';
+                }
+            });
+
+            // Download PDF button
+            downloadPdfBtn.addEventListener('click', () => {
+                if (!pdfBytes) return;
+                
+                const docTitle = document.getElementById('doc-title').value || 'document';
+                const fileName = docTitle.replace(/[^a-z0-9]/gi, '_').toLowerCase() + '.pdf';
+                const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.style.display = 'none';
+                document.body.appendChild(a);
+                a.click();
+                
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+            });
+
+            // Create PDF document
+            async function createPdf(text, title, pageSize, orientation, fontFamily, fontSize, margins, addPageNumbers) {
+                const { PDFDocument, StandardFonts, rgb } = PDFLib;
+                
+                // Create document
+                const pdfDoc = await PDFDocument.create();
+                
+                // Set metadata
+                pdfDoc.setTitle(title);
+                pdfDoc.setCreator('Text to PDF Converter');
+                pdfDoc.setProducer('Multi-Tools');
+                pdfDoc.setSubject('Converted Text Document');
+                
+                // Get page dimensions
+                const pageDimensions = getPageDimensions(pageSize, orientation);
+                
+                // Embed standard font
+                let font;
+                switch (fontFamily) {
+                    case 'Helvetica':
+                        font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+                        break;
+                    case 'Times':
+                        font = await pdfDoc.embedFont(StandardFonts.TimesRoman);
+                        break;
+                    case 'Courier':
+                        font = await pdfDoc.embedFont(StandardFonts.Courier);
+                        break;
+                    default:
+                        font = await pdfDoc.embedFont(StandardFonts.Helvetica);
+                }
+                
+                // Convert margins from mm to points (1mm ≈ 2.83pts)
+                const ptsMargins = {
+                    top: margins.top * 2.83,
+                    bottom: margins.bottom * 2.83,
+                    left: margins.left * 2.83,
+                    right: margins.right * 2.83
+                };
+                
+                // Available content area width and height
+                const contentWidth = pageDimensions.width - ptsMargins.left - ptsMargins.right;
+                const contentHeight = pageDimensions.height - ptsMargins.top - ptsMargins.bottom;
+                
+                // Calculate line height (approximation)
+                const lineHeight = fontSize * 1.2;
+                
+                // Split text into lines considering line breaks and word wrapping
+                const lines = [];
+                const paragraphs = text.split(/\r?\n/);
+                
+                for (const paragraph of paragraphs) {
+                    if (paragraph.trim() === '') {
+                        lines.push('');
+                        continue;
+                    }
+                    
+                    let line = '';
+                    const words = paragraph.split(' ');
+                    
+                    for (const word of words) {
+                        const testLine = line.length === 0 ? word : line + ' ' + word;
+                        const testWidth = font.widthOfTextAtSize(testLine, fontSize);
+                        
+                        if (testWidth <= contentWidth) {
+                            line = testLine;
+                        } else {
+                            lines.push(line);
+                            line = word;
+                        }
+                    }
+                    
+                    if (line.length > 0) {
+                        lines.push(line);
+                    }
+                }
+                
+                // Create pages and add text content
+                let currentPage = pdfDoc.addPage([pageDimensions.width, pageDimensions.height]);
+                let y = pageDimensions.height - ptsMargins.top;
+                let pageNumber = 1;
+                
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i];
+                    
+                    // Check if we need a new page
+                    if (y - lineHeight < ptsMargins.bottom) {
+                        if (addPageNumbers) {
+                            addPageNumber(currentPage, pageNumber, font, pageDimensions, ptsMargins);
+                        }
+                        
+                        currentPage = pdfDoc.addPage([pageDimensions.width, pageDimensions.height]);
+                        y = pageDimensions.height - ptsMargins.top;
+                        pageNumber++;
+                    }
+                    
+                    // Add the line text
+                    if (line.trim()) {
+                        currentPage.drawText(line, {
+                            x: ptsMargins.left,
+                            y,
+                            size: fontSize,
+                            font,
+                            color: rgb(0, 0, 0)
+                        });
+                    }
+                    
+                    // Move to next line
+                    y -= lineHeight;
+                }
+                
+                // Add page number to the last page
+                if (addPageNumbers) {
+                    addPageNumber(currentPage, pageNumber, font, pageDimensions, ptsMargins);
+                }
+                
+                // Return PDF as bytes
+                return pdfDoc.save();
+            }
+            
+            // Add page number to the page
+            function addPageNumber(page, number, font, pageDimensions, margins) {
+                const pageNumberText = `Page ${number}`;
+                const textWidth = font.widthOfTextAtSize(pageNumberText, 10);
+                
+                page.drawText(pageNumberText, {
+                    x: (pageDimensions.width - textWidth) / 2,
+                    y: margins.bottom / 2,
+                    size: 10,
+                    font,
+                    color: rgb(0.5, 0.5, 0.5)
+                });
+            }
+            
+            // Get page dimensions based on page size and orientation
+            function getPageDimensions(pageSize, orientation) {
+                // Define page sizes in points (1 inch = 72 points)
+                const sizes = {
+                    a4: { width: 595, height: 842 },
+                    letter: { width: 612, height: 792 },
+                    legal: { width: 612, height: 1008 }
+                };
+                
+                const size = sizes[pageSize] || sizes.a4;
+                
+                if (orientation === 'landscape') {
+                    return { width: size.height, height: size.width };
+                }
+                
+                return size;
+            }
+            
+            // Display PDF preview
+            async function displayPdf(pdfBytes) {
+                try {
+                    // Load PDF document
+                    const loadingTask = pdfjsLib.getDocument({ data: pdfBytes });
+                    pdfDoc = await loadingTask.promise;
+                    
+                    // Display first page
+                    pageNum = 1;
+                    renderPage(pageNum);
+                    
+                    // Update page navigation buttons
+                    updatePageNav();
+                    
+                    // Show PDF preview
+                    pdfPreview.classList.remove('d-none');
+                } catch (error) {
+                    console.error('Error displaying PDF:', error);
+                    alert('Error displaying PDF preview: ' + error.message);
+                }
+            }
+            
+            // Render a specific page
+            function renderPage(pageNumber) {
+                pageRendering = true;
+                
+                // Get the page
+                pdfDoc.getPage(pageNumber).then((page) => {
+                    // Calculate scale to fit the canvas
+                    const viewport = page.getViewport({ scale: 1 });
+                    const canvasContainer = document.getElementById('pdf-preview');
+                    const containerWidth = canvasContainer.clientWidth - 30; // Adjust for padding
+                    scale = containerWidth / viewport.width;
+                    const scaledViewport = page.getViewport({ scale });
+                    
+                    // Prepare canvas
+                    const canvas = pdfCanvas;
+                    const context = canvas.getContext('2d');
+                    canvas.height = scaledViewport.height;
+                    canvas.width = scaledViewport.width;
+                    
+                    // Render PDF page
+                    const renderContext = {
+                        canvasContext: context,
+                        viewport: scaledViewport
+                    };
+                    
+                    const renderTask = page.render(renderContext);
+                    
+                    // After rendering
+                    renderTask.promise.then(() => {
+                        pageRendering = false;
+                        
+                        if (pageNumPending !== null) {
+                            // New page rendering is pending
+                            renderPage(pageNumPending);
+                            pageNumPending = null;
+                        }
+                    }).catch((error) => {
+                        console.error('Error rendering page:', error);
+                        pageRendering = false;
+                    });
+                    
+                    // Update page info
+                    pageInfo.textContent = `Page ${pageNum} of ${pdfDoc.numPages}`;
+                });
+            }
+            
+            // Update page navigation buttons state
+            function updatePageNav() {
+                prevPageBtn.disabled = pageNum <= 1;
+                nextPageBtn.disabled = pageNum >= pdfDoc.numPages;
+                
+                // Add event listeners for page navigation
+                prevPageBtn.onclick = () => {
+                    if (pageNum <= 1) return;
+                    queueRenderPage(--pageNum);
+                };
+                
+                nextPageBtn.onclick = () => {
+                    if (pageNum >= pdfDoc.numPages) return;
+                    queueRenderPage(++pageNum);
+                };
+            }
+            
+            // Queue rendering of a page
+            function queueRenderPage(num) {
+                if (pageRendering) {
+                    pageNumPending = num;
+                } else {
+                    renderPage(num);
+                }
+            }
+            
+            // Hide PDF preview
+            function hidePdfPreview() {
+                pdfPreview.classList.add('d-none');
+                downloadPdfBtn.classList.add('d-none');
+                pdfBytes = null;
+            }
+            
+            // Initial state
+            generatePdfBtn.disabled = !textInput.value.trim();
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

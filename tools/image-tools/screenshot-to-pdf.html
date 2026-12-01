@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Screenshot to PDF Converter - Multi-Tools</title>
+    <meta name="description" content="Convert screenshots and images to PDF format. Combine multiple images into a single PDF document with custom settings.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .tool-icon {
+            font-size: 3rem;
+            color: #0d6efd;
+        }
+        
+        .upload-area {
+            border: 2px dashed #ced4da;
+            border-radius: 5px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: #0d6efd;
+        }
+        
+        .image-preview {
+            max-width: 100%;
+            max-height: 200px;
+            margin: 10px auto;
+            border-radius: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .preview-item {
+            position: relative;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .preview-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(255,255,255,0.8);
+            border-radius: 4px;
+            padding: 5px;
+        }
+        
+        .preview-actions button {
+            background: none;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+        
+        .preview-actions .btn-delete {
+            color: #dc3545;
+        }
+        
+        .preview-actions .btn-move-up {
+            color: #0d6efd;
+        }
+        
+        .preview-actions .btn-move-down {
+            color: #0d6efd;
+        }
+        
+        .option-panel {
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .drag-hint {
+            text-align: center;
+            margin-top: 10px;
+            padding: 5px;
+            background-color: #e9ecef;
+            border-radius: 4px;
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+        
+        #image-container {
+            min-height: 200px;
+        }
+        
+        .image-counter {
+            display: inline-block;
+            background-color: #0d6efd;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            text-align: center;
+            font-size: 0.875rem;
+            line-height: 24px;
+            margin-right: 10px;
+        }
+        
+        .image-name {
+            font-weight: 500;
+            max-width: 85%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .image-size {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+        
+        .btn-action {
+            min-width: 140px;
+        }
+        
+        @media (max-width: 768px) {
+            .option-panel {
+                margin-top: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+    
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header mb-4">
+                <i class="fas fa-file-pdf tool-icon mb-3"></i>
+                <h1>Screenshot to PDF Converter</h1>
+                <div class="tool-description">
+                    <p>Convert your screenshots and images to PDF format. Combine multiple images into a single PDF document with custom page settings.</p>
+                </div>
+            </div>
+            
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="row">
+                    <div class="col-lg-7">
+                        <div class="upload-area" id="dropArea">
+                            <i class="fas fa-cloud-upload-alt mb-3" style="font-size: 3rem; color: #6c757d;"></i>
+                            <h4>Drag & Drop Screenshots</h4>
+                            <p>Drop your screenshots here or click to browse</p>
+                            <input type="file" id="fileInput" multiple accept="image/*" style="display: none;">
+                            <button class="btn btn-primary" id="browseBtn">
+                                <i class="fas fa-folder-open me-2"></i>Browse Images
+                            </button>
+                            <div class="mt-2 text-muted">Supported formats: PNG, JPG, JPEG, GIF, WEBP</div>
+                        </div>
+                        
+                        <div class="my-4">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-images me-2"></i>Selected Images 
+                                    <span class="badge bg-primary" id="imageCount">0</span>
+                                </h5>
+                                <button class="btn btn-sm btn-outline-danger" id="clearAllBtn" disabled>
+                                    <i class="fas fa-trash-alt me-1"></i>Clear All
+                                </button>
+                            </div>
+                            <div id="image-container" class="mt-3">
+                                <!-- Image previews will be added here -->
+                                <div class="text-center text-muted py-5" id="no-images-placeholder">
+                                    <i class="fas fa-image mb-3" style="font-size: 3rem;"></i>
+                                    <p>No images selected</p>
+                                </div>
+                            </div>
+                            <div class="drag-hint d-none" id="dragOrderHint">
+                                <i class="fas fa-info-circle me-2"></i>Drag items to reorder them in the PDF
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-5">
+                        <div class="option-panel">
+                            <h5 class="mb-3"><i class="fas fa-cog me-2"></i>PDF Options</h5>
+                            
+                            <form id="pdfOptionsForm">
+                                <div class="mb-3">
+                                    <label for="paperSize" class="form-label">Paper Size</label>
+                                    <select id="paperSize" class="form-select">
+                                        <option value="a4">A4 (210 × 297 mm)</option>
+                                        <option value="letter">Letter (8.5 × 11 in)</option>
+                                        <option value="legal">Legal (8.5 × 14 in)</option>
+                                        <option value="tabloid">Tabloid (11 × 17 in)</option>
+                                        <option value="a3">A3 (297 × 420 mm)</option>
+                                        <option value="a5">A5 (148 × 210 mm)</option>
+                                        <option value="original" selected>Original Image Size</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="orientation" class="form-label">Orientation</label>
+                                    <select id="orientation" class="form-select">
+                                        <option value="portrait">Portrait</option>
+                                        <option value="landscape">Landscape</option>
+                                        <option value="auto" selected>Auto (Based on Image)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="margin" class="form-label">Margin</label>
+                                    <select id="margin" class="form-select">
+                                        <option value="0">None</option>
+                                        <option value="5" selected>Small (5mm)</option>
+                                        <option value="10">Medium (10mm)</option>
+                                        <option value="20">Large (20mm)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="imageCompression" class="form-label">Image Quality</label>
+                                    <select id="imageCompression" class="form-select">
+                                        <option value="high">High Quality</option>
+                                        <option value="medium" selected>Medium Quality</option>
+                                        <option value="low">Low Quality (Smaller File)</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="fileName" class="form-label">PDF Filename</label>
+                                    <input type="text" id="fileName" class="form-control" value="screenshot-to-pdf" placeholder="Enter filename without extension">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="fitToPage" checked>
+                                        <label class="form-check-label" for="fitToPage">
+                                            Fit Images to Page
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="separatePages" checked>
+                                        <label class="form-check-label" for="separatePages">
+                                            One Image Per Page
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-grid gap-2">
+                                    <button type="button" id="createPdfBtn" class="btn btn-success btn-action" disabled>
+                                        <i class="fas fa-file-pdf me-2"></i>Create PDF
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-4">
+                <h3>How to Convert Screenshots to PDF</h3>
+                <ol>
+                    <li>Upload your screenshots or images by dragging and dropping them onto the upload area or by clicking the "Browse Images" button.</li>
+                    <li>Arrange your images in the desired order by dragging them in the preview area.</li>
+                    <li>Configure the PDF options:
+                        <ul>
+                            <li><strong>Paper Size</strong> - Choose from standard paper sizes or use the original image dimensions.</li>
+                            <li><strong>Orientation</strong> - Set the page orientation or let it automatically match each image.</li>
+                            <li><strong>Margin</strong> - Adjust the space around your images on the page.</li>
+                            <li><strong>Image Quality</strong> - Select the image compression level to balance quality and file size.</li>
+                            <li><strong>Fit Images to Page</strong> - Scale images to fit within the page boundaries while maintaining aspect ratio.</li>
+                            <li><strong>One Image Per Page</strong> - Place each image on a separate page in the PDF.</li>
+                        </ul>
+                    </li>
+                    <li>Enter a name for your PDF file.</li>
+                    <li>Click the "Create PDF" button to generate and download your PDF.</li>
+                </ol>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle me-2"></i>Tips for Better Results</h5>
+                    <ul>
+                        <li>For consistent results, use screenshots with similar dimensions.</li>
+                        <li>If you have high-resolution screenshots, consider using the "Medium Quality" setting to reduce the PDF file size.</li>
+                        <li>The "Original Image Size" option works best when your screenshots have standard dimensions.</li>
+                        <li>For multiple screenshots of a website or application, the "One Image Per Page" option provides the best readability.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.14.0/Sortable.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const dropArea = document.getElementById('dropArea');
+            const fileInput = document.getElementById('fileInput');
+            const browseBtn = document.getElementById('browseBtn');
+            const createPdfBtn = document.getElementById('createPdfBtn');
+            const clearAllBtn = document.getElementById('clearAllBtn');
+            const imageContainer = document.getElementById('image-container');
+            const noImagesPlaceholder = document.getElementById('no-images-placeholder');
+            const imageCountEl = document.getElementById('imageCount');
+            const dragOrderHint = document.getElementById('dragOrderHint');
+            
+            // Form Elements
+            const paperSizeSelect = document.getElementById('paperSize');
+            const orientationSelect = document.getElementById('orientation');
+            const marginSelect = document.getElementById('margin');
+            const imageCompressionSelect = document.getElementById('imageCompression');
+            const fileNameInput = document.getElementById('fileName');
+            const fitToPageCheckbox = document.getElementById('fitToPage');
+            const separatePagesCheckbox = document.getElementById('separatePages');
+            
+            // Array to store uploaded files
+            let uploadedFiles = [];
+            
+            // Initialize SortableJS
+            new Sortable(imageContainer, {
+                animation: 150,
+                ghostClass: 'bg-light',
+                handle: '.preview-item',
+                onStart: function() {
+                    // Add a class or style to indicate dragging
+                },
+                onEnd: function() {
+                    // Update the order of files in the array
+                    const items = imageContainer.querySelectorAll('.preview-item');
+                    const newFiles = [];
+                    
+                    items.forEach(item => {
+                        const index = parseInt(item.dataset.index);
+                        newFiles.push(uploadedFiles[index]);
+                    });
+                    
+                    uploadedFiles = newFiles;
+                    updateImagePreviews();
+                }
+            });
+            
+            // Event Listeners
+            browseBtn.addEventListener('click', () => fileInput.click());
+            
+            fileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files);
+                fileInput.value = ''; // Reset to allow selecting the same files again
+            });
+            
+            // Drag and drop events
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.classList.add('border-primary');
+            }
+            
+            function unhighlight() {
+                dropArea.classList.remove('border-primary');
+            }
+            
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files);
+            }
+            
+            // Clear all button
+            clearAllBtn.addEventListener('click', () => {
+                uploadedFiles = [];
+                updateImagePreviews();
+                toggleCreateButton();
+            });
+            
+            // Create PDF button
+            createPdfBtn.addEventListener('click', createPDF);
+            
+            // Handle uploaded files
+            function handleFiles(files) {
+                const imageFiles = Array.from(files).filter(file => 
+                    file.type.match('image.*')
+                );
+                
+                if (imageFiles.length === 0) {
+                    alert('Please select valid image files (PNG, JPG, JPEG, GIF, WEBP).');
+                    return;
+                }
+                
+                imageFiles.forEach(file => {
+                    // Add file to the array
+                    uploadedFiles.push({
+                        file: file,
+                        url: URL.createObjectURL(file)
+                    });
+                });
+                
+                updateImagePreviews();
+                toggleCreateButton();
+            }
+            
+            // Update image previews
+            function updateImagePreviews() {
+                // Clear existing previews
+                const previews = imageContainer.querySelectorAll('.preview-item');
+                previews.forEach(preview => preview.remove());
+                
+                // Update image count
+                imageCountEl.textContent = uploadedFiles.length;
+                
+                // Show/hide elements based on images count
+                if (uploadedFiles.length === 0) {
+                    noImagesPlaceholder.classList.remove('d-none');
+                    dragOrderHint.classList.add('d-none');
+                    clearAllBtn.disabled = true;
+                } else {
+                    noImagesPlaceholder.classList.add('d-none');
+                    dragOrderHint.classList.remove('d-none');
+                    clearAllBtn.disabled = false;
+                }
+                
+                // Create new previews
+                uploadedFiles.forEach((item, index) => {
+                    const file = item.file;
+                    const url = item.url;
+                    
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'preview-item mb-3';
+                    previewItem.dataset.index = index;
+                    
+                    const itemHeader = document.createElement('div');
+                    itemHeader.className = 'd-flex align-items-center mb-2';
+                    
+                    const counter = document.createElement('span');
+                    counter.className = 'image-counter';
+                    counter.textContent = index + 1;
+                    
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'image-name';
+                    nameEl.title = file.name;
+                    nameEl.textContent = file.name;
+                    
+                    itemHeader.appendChild(counter);
+                    itemHeader.appendChild(nameEl);
+                    
+                    const sizeEl = document.createElement('div');
+                    sizeEl.className = 'image-size mb-2';
+                    sizeEl.textContent = `${formatFileSize(file.size)}`;
+                    
+                    const previewWrapper = document.createElement('div');
+                    previewWrapper.className = 'preview-wrapper text-center';
+                    
+                    const img = document.createElement('img');
+                    img.src = url;
+                    img.className = 'image-preview';
+                    img.alt = file.name;
+                    
+                    previewWrapper.appendChild(img);
+                    
+                    const actionsDiv = document.createElement('div');
+                    actionsDiv.className = 'preview-actions';
+                    
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.className = 'btn-delete';
+                    deleteBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+                    deleteBtn.title = 'Remove image';
+                    deleteBtn.addEventListener('click', () => {
+                        // Remove file from array
+                        uploadedFiles.splice(index, 1);
+                        updateImagePreviews();
+                        toggleCreateButton();
+                    });
+                    
+                    actionsDiv.appendChild(deleteBtn);
+                    
+                    // Add move up/down buttons when there are multiple images
+                    if (uploadedFiles.length > 1) {
+                        if (index > 0) {
+                            const moveUpBtn = document.createElement('button');
+                            moveUpBtn.className = 'btn-move-up';
+                            moveUpBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
+                            moveUpBtn.title = 'Move up';
+                            moveUpBtn.addEventListener('click', () => {
+                                // Swap with previous item
+                                [uploadedFiles[index], uploadedFiles[index - 1]] = 
+                                [uploadedFiles[index - 1], uploadedFiles[index]];
+                                updateImagePreviews();
+                            });
+                            actionsDiv.appendChild(moveUpBtn);
+                        }
+                        
+                        if (index < uploadedFiles.length - 1) {
+                            const moveDownBtn = document.createElement('button');
+                            moveDownBtn.className = 'btn-move-down';
+                            moveDownBtn.innerHTML = '<i class="fas fa-arrow-down"></i>';
+                            moveDownBtn.title = 'Move down';
+                            moveDownBtn.addEventListener('click', () => {
+                                // Swap with next item
+                                [uploadedFiles[index], uploadedFiles[index + 1]] = 
+                                [uploadedFiles[index + 1], uploadedFiles[index]];
+                                updateImagePreviews();
+                            });
+                            actionsDiv.appendChild(moveDownBtn);
+                        }
+                    }
+                    
+                    previewItem.appendChild(itemHeader);
+                    previewItem.appendChild(sizeEl);
+                    previewItem.appendChild(previewWrapper);
+                    previewItem.appendChild(actionsDiv);
+                    
+                    imageContainer.appendChild(previewItem);
+                });
+            }
+            
+            // Format file size
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            // Toggle create button
+            function toggleCreateButton() {
+                createPdfBtn.disabled = uploadedFiles.length === 0;
+            }
+            
+            // Create PDF
+            async function createPDF() {
+                if (uploadedFiles.length === 0) {
+                    alert('Please add at least one image to create a PDF.');
+                    return;
+                }
+                
+                createPdfBtn.disabled = true;
+                createPdfBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Creating PDF...';
+                
+                try {
+                    // Get options
+                    const paperSize = paperSizeSelect.value;
+                    const orientation = orientationSelect.value;
+                    const margin = parseInt(marginSelect.value);
+                    const compression = imageCompressionSelect.value;
+                    const fileName = fileNameInput.value || 'screenshot-to-pdf';
+                    const fitToPage = fitToPageCheckbox.checked;
+                    const separatePages = separatePagesCheckbox.checked;
+                    
+                    // Initialize PDF document
+                    const { PDFDocument, PageSizes } = PDFLib;
+                    const pdfDoc = await PDFDocument.create();
+                    
+                    // Set page dimensions
+                    let pageWidth, pageHeight;
+                    let pageSize;
+                    
+                    if (paperSize === 'original') {
+                        // Will be determined by each image
+                        pageSize = null;
+                    } else {
+                        // Set standard page size
+                        switch (paperSize) {
+                            case 'a4':
+                                pageSize = PageSizes.A4;
+                                break;
+                            case 'letter':
+                                pageSize = PageSizes.Letter;
+                                break;
+                            case 'legal':
+                                pageSize = PageSizes.Legal;
+                                break;
+                            case 'tabloid':
+                                pageSize = PageSizes.Tabloid;
+                                break;
+                            case 'a3':
+                                pageSize = PageSizes.A3;
+                                break;
+                            case 'a5':
+                                pageSize = PageSizes.A5;
+                                break;
+                            default:
+                                pageSize = PageSizes.A4;
+                        }
+                        
+                        [pageWidth, pageHeight] = pageSize;
+                        
+                        // Swap dimensions for landscape
+                        if (orientation === 'landscape') {
+                            [pageWidth, pageHeight] = [pageHeight, pageWidth];
+                        }
+                    }
+                    
+                    // Set compression level
+                    let jpegQuality;
+                    switch (compression) {
+                        case 'high':
+                            jpegQuality = 0.9;
+                            break;
+                        case 'medium':
+                            jpegQuality = 0.7;
+                            break;
+                        case 'low':
+                            jpegQuality = 0.5;
+                            break;
+                        default:
+                            jpegQuality = 0.7;
+                    }
+                    
+                    // Process each image
+                    for (let i = 0; i < uploadedFiles.length; i++) {
+                        const file = uploadedFiles[i].file;
+                        
+                        // Read file as ArrayBuffer
+                        const arrayBuffer = await readFileAsArrayBuffer(file);
+                        
+                        // Determine image format
+                        let embeddedImage;
+                        if (file.type === 'image/jpeg' || file.type === 'image/jpg') {
+                            embeddedImage = await pdfDoc.embedJpg(arrayBuffer);
+                        } else if (file.type === 'image/png') {
+                            embeddedImage = await pdfDoc.embedPng(arrayBuffer);
+                        } else {
+                            // For other formats, convert to PNG first
+                            const pngData = await convertToPng(file);
+                            embeddedImage = await pdfDoc.embedPng(pngData);
+                        }
+                        
+                        const imgWidth = embeddedImage.width;
+                        const imgHeight = embeddedImage.height;
+                        
+                        // Calculate page dimensions for original size
+                        let currentPageWidth, currentPageHeight;
+                        
+                        if (pageSize === null) {
+                            // Use image dimensions for original size
+                            currentPageWidth = imgWidth;
+                            currentPageHeight = imgHeight;
+                            
+                            // Apply auto orientation if selected
+                            if (orientation === 'auto') {
+                                // No change needed, using original dimensions
+                            } else if (orientation === 'landscape' && imgWidth < imgHeight) {
+                                // Image is portrait but we want landscape
+                                [currentPageWidth, currentPageHeight] = [imgHeight, imgWidth];
+                            } else if (orientation === 'portrait' && imgWidth > imgHeight) {
+                                // Image is landscape but we want portrait
+                                [currentPageWidth, currentPageHeight] = [imgHeight, imgWidth];
+                            }
+                            
+                            // Add margin to page size
+                            currentPageWidth += margin * 2;
+                            currentPageHeight += margin * 2;
+                        } else {
+                            // Use standard page size
+                            currentPageWidth = pageWidth;
+                            currentPageHeight = pageHeight;
+                        }
+                        
+                        // Create a new page for each image if separatePages is true
+                        // or for the first image when separatePages is false
+                        if (separatePages || i === 0) {
+                            pdfDoc.addPage([currentPageWidth, currentPageHeight]);
+                        }
+                        
+                        const currentPage = pdfDoc.getPages().slice(-1)[0];
+                        
+                        // Calculate image position and dimensions
+                        let drawWidth = imgWidth;
+                        let drawHeight = imgHeight;
+                        
+                        // Fit to page if selected
+                        if (fitToPage) {
+                            const pageWidth = currentPage.getWidth() - margin * 2;
+                            const pageHeight = currentPage.getHeight() - margin * 2;
+                            
+                            const widthRatio = pageWidth / imgWidth;
+                            const heightRatio = pageHeight / imgHeight;
+                            
+                            // Use the smaller ratio to fit the image within the page
+                            const ratio = Math.min(widthRatio, heightRatio);
+                            
+                            drawWidth = imgWidth * ratio;
+                            drawHeight = imgHeight * ratio;
+                        }
+                        
+                        // Calculate position to center image
+                        const x = (currentPage.getWidth() - drawWidth) / 2;
+                        const y = (currentPage.getHeight() - drawHeight) / 2;
+                        
+                        // Draw image on the page
+                        currentPage.drawImage(embeddedImage, {
+                            x: x,
+                            y: y,
+                            width: drawWidth,
+                            height: drawHeight
+                        });
+                    }
+                    
+                    // Save PDF
+                    const pdfBytes = await pdfDoc.save();
+                    
+                    // Download PDF
+                    const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+                    const url = URL.createObjectURL(blob);
+                    
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${fileName}.pdf`;
+                    document.body.appendChild(a);
+                    a.click();
+                    
+                    // Cleanup
+                    setTimeout(() => {
+                        document.body.removeChild(a);
+                        URL.revokeObjectURL(url);
+                    }, 100);
+                    
+                } catch (error) {
+                    console.error('Error creating PDF:', error);
+                    alert('An error occurred while creating the PDF. Please try again.');
+                    
+                } finally {
+                    createPdfBtn.disabled = false;
+                    createPdfBtn.innerHTML = '<i class="fas fa-file-pdf me-2"></i>Create PDF';
+                }
+            }
+            
+            // Helper function to read file as ArrayBuffer
+            function readFileAsArrayBuffer(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = reject;
+                    reader.readAsArrayBuffer(file);
+                });
+            }
+            
+            // Helper function to convert image to PNG
+            function convertToPng(file) {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.width;
+                        canvas.height = img.height;
+                        
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        
+                        canvas.toBlob(blob => {
+                            const reader = new FileReader();
+                            reader.onload = () => resolve(reader.result);
+                            reader.onerror = reject;
+                            reader.readAsArrayBuffer(blob);
+                        }, 'image/png');
+                    };
+                    
+                    img.onerror = reject;
+                    img.src = URL.createObjectURL(file);
+                });
+            }
+            
+            // Populate related tools
+            populateRelatedTools('screenshot-to-pdf');
+        });
+    </script>
+</body>
+</html> 

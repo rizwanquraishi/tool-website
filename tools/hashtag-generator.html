@@ -1,0 +1,317 @@
+// ... existing code ...
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const generateForm = document.getElementById('generateForm');
+            const contentText = document.getElementById('contentText');
+            const hashtagCount = document.getElementById('hashtagCount');
+            const hashtagCountValue = document.getElementById('hashtagCountValue');
+            const generateBtn = document.getElementById('generateBtn');
+            const btnText = generateBtn.querySelector('.btn-text');
+            const loadingSpinner = generateBtn.querySelector('.loading-spinner');
+            const resultContainer = document.getElementById('resultContainer');
+            const instagramHashtags = document.getElementById('instagramHashtags');
+            const twitterHashtags = document.getElementById('twitterHashtags');
+            const tiktokHashtags = document.getElementById('tiktokHashtags');
+            const linkedinHashtags = document.getElementById('linkedinHashtags');
+            const instagramCount = document.getElementById('instagramCount');
+            const twitterCount = document.getElementById('twitterCount');
+            const tiktokCount = document.getElementById('tiktokCount');
+            const linkedinCount = document.getElementById('linkedinCount');
+            const selectAllBtn = document.getElementById('selectAllBtn');
+            const deselectAllBtn = document.getElementById('deselectAllBtn');
+            const copySelectedBtn = document.getElementById('copySelectedBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            const platformTabs = document.getElementById('platformTabs');
+            
+            // Update hashtag count value
+            hashtagCount.addEventListener('input', function() {
+                hashtagCountValue.textContent = this.value;
+            });
+            
+            // Form submission
+            generateForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get the content text
+                const text = contentText.value.trim();
+                
+                // Validate text
+                if (!text) {
+                    showError('Please enter your content topic or keywords');
+                    return;
+                }
+                
+                // Show loading state
+                setLoading(true);
+                
+                // Hide previous results and errors
+                resultContainer.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                // Get the active platform
+                const activeTab = document.querySelector('.platform-tabs .nav-link.active');
+                const platform = activeTab.id.replace('-tab', '');
+                
+                // Get the number of hashtags to generate
+                const count = parseInt(hashtagCount.value);
+                
+                // Generate hashtags
+                setTimeout(function() {
+                    generateHashtags(text, platform, count);
+                    setLoading(false);
+                }, 1500);
+            });
+            
+            // Generate hashtags based on text and platform
+            function generateHashtags(text, platform, count) {
+                // Extract keywords from text
+                const keywords = text.toLowerCase().split(/\s+/).filter(word => word.length > 2);
+                
+                if (keywords.length === 0) {
+                    showError('Please enter more descriptive keywords');
+                    return;
+                }
+                
+                // Sample hashtag data for each platform
+                const hashtagData = {
+                    instagram: generateInstagramHashtags(keywords, count),
+                    twitter: generateTwitterHashtags(keywords, count),
+                    tiktok: generateTikTokHashtags(keywords, count),
+                    linkedin: generateLinkedInHashtags(keywords, count)
+                };
+                
+                // Display hashtags for each platform
+                displayHashtags(instagramHashtags, hashtagData.instagram, instagramCount);
+                displayHashtags(twitterHashtags, hashtagData.twitter, twitterCount);
+                displayHashtags(tiktokHashtags, hashtagData.tiktok, tiktokCount);
+                displayHashtags(linkedinHashtags, hashtagData.linkedin, linkedinCount);
+                
+                // Show result container
+                resultContainer.style.display = 'block';
+                
+                // Switch to the active platform tab
+                const tabElement = document.getElementById(`${platform}-tab`);
+                const tab = new bootstrap.Tab(tabElement);
+                tab.show();
+            }
+            
+            // Generate Instagram hashtags
+            function generateInstagramHashtags(keywords, count) {
+                const instagramPrefixes = ['insta', 'ig', 'gram', 'photo', 'pic', 'love', 'instagood', 'follow', 'like', 'beautiful', 'photography', 'photooftheday', 'fashion', 'art', 'happy', 'cute', 'travel', 'style', 'nature', 'picoftheday'];
+                const instagramSuffixes = ['love', 'life', 'gram', 'daily', 'official', 'goals', 'vibes', 'mood', 'style', 'nation', 'community', 'world', 'addict', 'lover', 'photo', 'pics', 'photography'];
+                
+                return generateHashtagsWithPrefixesSuffixes(keywords, instagramPrefixes, instagramSuffixes, count);
+            }
+            
+            // Generate Twitter hashtags
+            function generateTwitterHashtags(keywords, count) {
+                const twitterPrefixes = ['tweet', 'twitter', 'trending', 'viral', 'share', 'news', 'hot', 'top', 'best', 'latest', 'daily', 'weekly', 'now', 'update', 'live', 'breaking', 'social', 'media', 'trend'];
+                const twitterSuffixes = ['talk', 'chat', 'convo', 'discussion', 'debate', 'topic', 'news', 'update', 'alert', 'buzz', 'moment', 'trend', 'viral', 'opinion', 'thoughts'];
+                
+                return generateHashtagsWithPrefixesSuffixes(keywords, twitterPrefixes, twitterSuffixes, count);
+            }
+            
+            // Generate TikTok hashtags
+            function generateTikTokHashtags(keywords, count) {
+                const tiktokPrefixes = ['tiktok', 'tt', 'viral', 'trending', 'fyp', 'foryou', 'foryoupage', 'challenge', 'dance', 'duet', 'comedy', 'funny', 'meme', 'trend', 'sound', 'music', 'video', 'creator'];
+                const tiktokSuffixes = ['challenge', 'trend', 'viral', 'fyp', 'foryou', 'check', 'vibes', 'mood', 'life', 'love', 'fun', 'lol', 'haha', 'wow', 'amazing', 'cool', 'awesome'];
+                
+                return generateHashtagsWithPrefixesSuffixes(keywords, tiktokPrefixes, tiktokSuffixes, count);
+            }
+            
+            // Generate LinkedIn hashtags
+            function generateLinkedInHashtags(keywords, count) {
+                const linkedinPrefixes = ['linkedin', 'career', 'job', 'professional', 'business', 'work', 'networking', 'success', 'leadership', 'management', 'entrepreneur', 'innovation', 'growth', 'development', 'strategy', 'marketing', 'sales', 'hr', 'tech'];
+                const linkedinSuffixes = ['tips', 'advice', 'insights', 'strategy', 'success', 'growth', 'career', 'jobs', 'professionals', 'network', 'business', 'leadership', 'management', 'innovation', 'development', 'future', 'trends'];
+                
+                return generateHashtagsWithPrefixesSuffixes(keywords, linkedinPrefixes, linkedinSuffixes, count);
+            }
+            
+            // Generate hashtags with prefixes and suffixes
+            function generateHashtagsWithPrefixesSuffixes(keywords, prefixes, suffixes, count) {
+                const hashtags = [];
+                
+                // Add original keywords as hashtags
+                keywords.forEach(keyword => {
+                    hashtags.push(keyword);
+                });
+                
+                // Add combinations of keywords
+                if (keywords.length > 1) {
+                    for (let i = 0; i < keywords.length; i++) {
+                        for (let j = i + 1; j < keywords.length; j++) {
+                            hashtags.push(`${keywords[i]}${keywords[j]}`);
+                        }
+                    }
+                }
+                
+                // Add prefixed keywords
+                keywords.forEach(keyword => {
+                    prefixes.forEach(prefix => {
+                        hashtags.push(`${prefix}${keyword}`);
+                    });
+                });
+                
+                // Add suffixed keywords
+                keywords.forEach(keyword => {
+                    suffixes.forEach(suffix => {
+                        hashtags.push(`${keyword}${suffix}`);
+                    });
+                });
+                
+                // Add platform-specific hashtags
+                prefixes.forEach(prefix => {
+                    hashtags.push(prefix);
+                });
+                
+                // Shuffle and limit to count
+                return shuffleArray(hashtags)
+                    .slice(0, count)
+                    .map(tag => tag.toLowerCase());
+            }
+            
+            // Shuffle array (Fisher-Yates algorithm)
+            function shuffleArray(array) {
+                const newArray = [...array];
+                for (let i = newArray.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+                }
+                return newArray;
+            }
+            
+            // Display hashtags
+            function displayHashtags(container, hashtags, countElement) {
+                if (hashtags.length === 0) {
+                    container.innerHTML = '<p class="text-muted">No hashtags generated. Try different keywords.</p>';
+                    countElement.textContent = '0 hashtags selected';
+                    return;
+                }
+                
+                let hashtagsHtml = '';
+                hashtags.forEach(hashtag => {
+                    hashtagsHtml += `<span class="hashtag-item" data-hashtag="${hashtag}">#${hashtag}</span>`;
+                });
+                
+                container.innerHTML = hashtagsHtml;
+                
+                // Add click event to hashtags
+                const hashtagItems = container.querySelectorAll('.hashtag-item');
+                hashtagItems.forEach(item => {
+                    item.addEventListener('click', function() {
+                        this.classList.toggle('selected');
+                        updateSelectedCount();
+                    });
+                });
+                
+                updateSelectedCount();
+            }
+            
+            // Update selected count
+            function updateSelectedCount() {
+                const activeTabId = document.querySelector('.platform-tabs .nav-link.active').getAttribute('id').replace('-tab', '');
+                const activeContainer = document.getElementById(`${activeTabId}Hashtags`);
+                const selectedItems = activeContainer.querySelectorAll('.hashtag-item.selected');
+                const countElement = document.getElementById(`${activeTabId}Count`);
+                
+                countElement.textContent = `${selectedItems.length} hashtags selected`;
+            }
+            
+            // Select all hashtags
+            selectAllBtn.addEventListener('click', function() {
+                const activeTabId = document.querySelector('.platform-tabs .nav-link.active').getAttribute('id').replace('-tab', '');
+                const activeContainer = document.getElementById(`${activeTabId}Hashtags`);
+                const hashtagItems = activeContainer.querySelectorAll('.hashtag-item');
+                
+                hashtagItems.forEach(item => {
+                    item.classList.add('selected');
+                });
+                
+                updateSelectedCount();
+            });
+            
+            // Deselect all hashtags
+            deselectAllBtn.addEventListener('click', function() {
+                const activeTabId = document.querySelector('.platform-tabs .nav-link.active').getAttribute('id').replace('-tab', '');
+                const activeContainer = document.getElementById(`${activeTabId}Hashtags`);
+                const hashtagItems = activeContainer.querySelectorAll('.hashtag-item');
+                
+                hashtagItems.forEach(item => {
+                    item.classList.remove('selected');
+                });
+                
+                updateSelectedCount();
+            });
+            
+            // Copy selected hashtags
+            copySelectedBtn.addEventListener('click', function() {
+                const activeTabId = document.querySelector('.platform-tabs .nav-link.active').getAttribute('id').replace('-tab', '');
+                const activeContainer = document.getElementById(`${activeTabId}Hashtags`);
+                const selectedItems = activeContainer.querySelectorAll('.hashtag-item.selected');
+                
+                if (selectedItems.length === 0) {
+                    alert('Please select at least one hashtag to copy.');
+                    return;
+                }
+                
+                const hashtagTexts = Array.from(selectedItems).map(item => item.textContent);
+                copyToClipboard(hashtagTexts.join(' '));
+                
+                // Show feedback
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                }, 2000);
+            });
+            
+            // Show error message
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.style.display = 'block';
+                resultContainer.style.display = 'none';
+                setLoading(false);
+            }
+            
+            // Copy to clipboard
+            function copyToClipboard(text) {
+                navigator.clipboard.writeText(text).catch(err => {
+                    console.error('Could not copy text: ', err);
+                    
+                    // Fallback method
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.style.position = 'fixed';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                });
+            }
+            
+            // Set loading state
+            function setLoading(isLoading) {
+                if (isLoading) {
+                    btnText.style.display = 'none';
+                    loadingSpinner.style.display = 'inline-block';
+                    generateBtn.disabled = true;
+                } else {
+                    btnText.style.display = 'inline-block';
+                    loadingSpinner.style.display = 'none';
+                    generateBtn.disabled = false;
+                }
+            }
+            
+            // Update selected count when changing tabs
+            platformTabs.addEventListener('shown.bs.tab', function(e) {
+                updateSelectedCount();
+            });
+            
+            // Clear form on page load
+            contentText.value = '';
+        });
+    </script>
+// ... existing code ...

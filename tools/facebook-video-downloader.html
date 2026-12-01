@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook Video Downloader - Multi-Tools Website</title>
+    <meta name="description" content="Download videos from Facebook easily with this free online tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .url-input {
+            border-radius: 0.25rem;
+        }
+        .result-container {
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px solid #dee2e6;
+            display: none;
+        }
+        .video-preview {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            border-radius: 0.25rem;
+            overflow: hidden;
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        .download-btn {
+            margin-top: 1.5rem;
+        }
+        .instructions-list {
+            counter-reset: step-counter;
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .instructions-list li {
+            position: relative;
+            padding-left: 2.5rem;
+            margin-bottom: 1rem;
+            counter-increment: step-counter;
+        }
+        .instructions-list li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1.8rem;
+            height: 1.8rem;
+            background-color: #0d6efd;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .error-message {
+            display: none;
+            color: #dc3545;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fab fa-facebook me-2"></i>Facebook Video Downloader</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Download videos from Facebook easily with this free online tool.</p>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span>This tool helps you download public videos from Facebook. Private videos or videos from closed groups cannot be downloaded.</span>
+                        </div>
+                        
+                        <form id="downloadForm">
+                            <div class="mb-3">
+                                <label for="videoUrl" class="form-label">Facebook Video URL</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-link"></i></span>
+                                    <input type="url" class="form-control url-input" id="videoUrl" 
+                                           placeholder="https://www.facebook.com/username/videos/123456789/" required>
+                                    <button type="submit" class="btn btn-primary" id="processBtn">
+                                        <span class="btn-text"><i class="fas fa-search me-1"></i>Process Video</span>
+                                        <span class="loading-spinner spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                    </button>
+                                </div>
+                                <div class="form-text">Paste the URL of the Facebook video you want to download</div>
+                            </div>
+                        </form>
+                        
+                        <div class="error-message" id="errorMessage">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span id="errorText">Unable to process this video. Please check the URL and try again.</span>
+                        </div>
+                        
+                        <div class="result-container" id="resultContainer">
+                            <h3 class="h5 mb-3">Video Preview</h3>
+                            <div class="video-preview mb-4" id="videoPreview">
+                                <!-- Video preview will be displayed here -->
+                            </div>
+                            
+                            <div class="text-center download-btn">
+                                <a href="#" class="btn btn-success btn-lg" id="downloadBtn" target="_blank" rel="noopener noreferrer">
+                                    <i class="fas fa-download me-2"></i>Download Video
+                                </a>
+                                <p class="text-muted mt-2 small">Right-click and select "Save link as..." if the download doesn't start automatically</p>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h3 class="h5 mb-3">How to Download Facebook Videos</h3>
+                        <ol class="instructions-list">
+                            <li>Find the video on Facebook that you want to download.</li>
+                            <li>Click on the video to open it in full view.</li>
+                            <li>Copy the URL from your browser's address bar.</li>
+                            <li>Paste the URL in the input field above.</li>
+                            <li>Click "Process Video" and wait for the video to load.</li>
+                            <li>Click the "Download Video" button to save the video to your device.</li>
+                        </ol>
+                        
+                        <div class="alert alert-warning mt-4" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong> Please respect copyright laws and only download videos for personal use. Do not download and redistribute content without permission from the copyright owner.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const downloadForm = document.getElementById('downloadForm');
+            const videoUrl = document.getElementById('videoUrl');
+            const processBtn = document.getElementById('processBtn');
+            const btnText = processBtn.querySelector('.btn-text');
+            const loadingSpinner = processBtn.querySelector('.loading-spinner');
+            const resultContainer = document.getElementById('resultContainer');
+            const videoPreview = document.getElementById('videoPreview');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            
+            // Form submission
+            downloadForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get the Facebook video URL
+                const url = videoUrl.value.trim();
+                
+                // Validate URL
+                if (!url) {
+                    showError('Please enter a Facebook video URL');
+                    return;
+                }
+                
+                if (!isValidFacebookUrl(url)) {
+                    showError('Please enter a valid Facebook video URL');
+                    return;
+                }
+                
+                // Show loading state
+                setLoading(true);
+                
+                // Hide previous results and errors
+                resultContainer.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                // In a real implementation, you would send the URL to your server
+                // which would then process the video and return download links
+                // For this demo, we'll simulate the process with a timeout
+                
+                setTimeout(function() {
+                    // This is where you would normally process the response from your server
+                    // For demo purposes, we'll just show a sample video
+                    
+                    // Simulate success or failure based on URL
+                    if (url.includes('facebook.com')) {
+                        showResult(url);
+                    } else {
+                        showError('Unable to process this video. Please check the URL and try again.');
+                    }
+                    
+                    setLoading(false);
+                }, 2000);
+            });
+            
+            // Validate Facebook URL
+            function isValidFacebookUrl(url) {
+                // Basic validation - check if URL contains facebook.com
+                return url.includes('facebook.com') || url.includes('fb.com') || url.includes('fb.watch');
+            }
+            
+            // Show error message
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.style.display = 'block';
+                resultContainer.style.display = 'none';
+                setLoading(false);
+            }
+            
+            // Show result
+            function showResult(url) {
+                // In a real implementation, you would use the actual video source
+                // For this demo, we'll use a placeholder
+                
+                // Create video element for preview
+                videoPreview.innerHTML = `
+                    <div class="ratio ratio-16x9">
+                        <div class="d-flex align-items-center justify-content-center bg-light">
+                            <div class="text-center p-4">
+                                <i class="fab fa-facebook fa-4x text-primary mb-3"></i>
+                                <h5>Facebook Video Preview</h5>
+                                <p class="text-muted">Preview not available in demo mode</p>
+                                <small class="d-block text-truncate">${url}</small>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // Set download link
+                // In a real implementation, this would be the actual download URL
+                downloadBtn.href = "#";
+                downloadBtn.onclick = function(e) {
+                    e.preventDefault();
+                    alert("This is a demo. In a real implementation, the video would download now.");
+                    
+                    // For a real implementation, you would set the href to the actual download URL:
+                    // downloadBtn.href = "https://your-server.com/download?url=" + encodeURIComponent(url);
+                };
+                
+                // Show result container
+                resultContainer.style.display = 'block';
+            }
+            
+            // Set loading state
+            function setLoading(isLoading) {
+                if (isLoading) {
+                    btnText.style.display = 'none';
+                    loadingSpinner.style.display = 'inline-block';
+                    processBtn.disabled = true;
+                } else {
+                    btnText.style.display = 'inline-block';
+                    loadingSpinner.style.display = 'none';
+                    processBtn.disabled = false;
+                }
+            }
+            
+            // Clear form on page load
+            videoUrl.value = '';
+        });
+    </script>
+    
+    <!-- Note: In a real implementation, you would need a server-side component to actually download Facebook videos -->
+    <!-- This is because Facebook doesn't allow direct access to video files from client-side JavaScript -->
+    <!-- You would need to implement a server that can process the Facebook URL and extract the video -->
+</body>
+</html>

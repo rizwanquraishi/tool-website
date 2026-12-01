@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Speed Converter - Multi-Tools Website</title>
+    <meta name="description" content="Convert between different speed units including mph, km/h, m/s, knots, and more.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fas fa-tachometer-alt me-2"></i>Speed Converter</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Convert between different units of speed and velocity.</p>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="fromValue" class="form-label">From:</label>
+                                <input type="number" class="form-control" id="fromValue" placeholder="Enter value" step="any">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fromUnit" class="form-label">Unit:</label>
+                                <select class="form-select" id="fromUnit">
+                                    <option value="meter_per_second">Meter per second (m/s)</option>
+                                    <option value="kilometer_per_hour">Kilometer per hour (km/h)</option>
+                                    <option value="mile_per_hour">Mile per hour (mph)</option>
+                                    <option value="knot">Knot (kn)</option>
+                                    <option value="foot_per_second">Foot per second (ft/s)</option>
+                                    <option value="mach">Mach (M)</option>
+                                    <option value="speed_of_light">Speed of light (c)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center my-3">
+                            <button class="btn btn-outline-secondary btn-sm" id="swapBtn">
+                                <i class="fas fa-exchange-alt"></i> Swap
+                            </button>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="toValue" class="form-label">To:</label>
+                                <input type="number" class="form-control" id="toValue" placeholder="Result" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="toUnit" class="form-label">Unit:</label>
+                                <select class="form-select" id="toUnit">
+                                    <option value="meter_per_second">Meter per second (m/s)</option>
+                                    <option value="kilometer_per_hour">Kilometer per hour (km/h)</option>
+                                    <option value="mile_per_hour">Mile per hour (mph)</option>
+                                    <option value="knot">Knot (kn)</option>
+                                    <option value="foot_per_second">Foot per second (ft/s)</option>
+                                    <option value="mach">Mach (M)</option>
+                                    <option value="speed_of_light">Speed of light (c)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-3">
+                            <button class="btn btn-primary" id="convertBtn">Convert</button>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h3 class="h5">Common Conversions:</h3>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-sm">
+                                    <tbody>
+                                        <tr>
+                                            <td>1 meter per second</td>
+                                            <td>=</td>
+                                            <td>3.6 kilometers per hour</td>
+                                        </tr>
+                                        <tr>
+                                            <td>1 kilometer per hour</td>
+                                            <td>=</td>
+                                            <td>0.621371 miles per hour</td>
+                                        </tr>
+                                        <tr>
+                                            <td>1 mile per hour</td>
+                                            <td>=</td>
+                                            <td>1.60934 kilometers per hour</td>
+                                        </tr>
+                                        <tr>
+                                            <td>1 knot</td>
+                                            <td>=</td>
+                                            <td>1.852 kilometers per hour</td>
+                                        </tr>
+                                        <tr>
+                                            <td>Mach 1</td>
+                                            <td>=</td>
+                                            <td>343 meters per second (at sea level)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fromValue = document.getElementById('fromValue');
+            const fromUnit = document.getElementById('fromUnit');
+            const toValue = document.getElementById('toValue');
+            const toUnit = document.getElementById('toUnit');
+            const convertBtn = document.getElementById('convertBtn');
+            const swapBtn = document.getElementById('swapBtn');
+            
+            // Set default "to" unit to something different than "from" unit
+            toUnit.value = 'kilometer_per_hour';
+            
+            // Conversion rates to meters per second (base unit)
+            const conversionRates = {
+                meter_per_second: 1,
+                kilometer_per_hour: 0.277778,
+                mile_per_hour: 0.44704,
+                knot: 0.514444,
+                foot_per_second: 0.3048,
+                mach: 343,  // at sea level, 20°C
+                speed_of_light: 299792458
+            };
+            
+            // Convert when button is clicked
+            convertBtn.addEventListener('click', performConversion);
+            
+            // Also convert when input changes
+            fromValue.addEventListener('input', performConversion);
+            fromUnit.addEventListener('change', performConversion);
+            toUnit.addEventListener('change', performConversion);
+            
+            // Swap units and values
+            swapBtn.addEventListener('click', function() {
+                const tempUnit = fromUnit.value;
+                fromUnit.value = toUnit.value;
+                toUnit.value = tempUnit;
+                
+                if (toValue.value !== '') {
+                    const tempValue = fromValue.value;
+                    fromValue.value = toValue.value;
+                    toValue.value = '';
+                    performConversion();
+                }
+            });
+            
+            // Perform the conversion
+            function performConversion() {
+                const from = parseFloat(fromValue.value);
+                
+                if (isNaN(from)) {
+                    toValue.value = '';
+                    return;
+                }
+                
+                const fromRate = conversionRates[fromUnit.value];
+                const toRate = conversionRates[toUnit.value];
+                
+                // Convert to meters per second first, then to target unit
+                const metersPerSecond = from * fromRate;
+                const result = metersPerSecond / toRate;
+                
+                // Display with appropriate precision
+                toValue.value = formatResult(result);
+            }
+            
+            // Format the result with appropriate decimal places
+            function formatResult(value) {
+                if (value === 0) return '0';
+                
+                const absValue = Math.abs(value);
+                
+                if (absValue >= 1000000) {
+                    return value.toExponential(6);
+                } else if (absValue >= 10000) {
+                    return value.toFixed(2);
+                } else if (absValue >= 100) {
+                    return value.toFixed(4);
+                } else if (absValue >= 10) {
+                    return value.toFixed(6);
+                } else if (absValue >= 0.1) {
+                    return value.toFixed(8);
+                } else if (absValue >= 0.01) {
+                    return value.toFixed(10);
+                } else if (absValue >= 0.0001) {
+                    return value.toFixed(12);
+                } else {
+                    return value.toExponential(6);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

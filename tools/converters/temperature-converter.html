@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Converter - Multi-Tools</title>
+    <meta name="description" content="Convert between different temperature units with our free online Temperature Converter. Easily convert Celsius, Fahrenheit, Kelvin, and Rankine with instant results.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-thermometer-half tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Temperature Converter</h1>
+                <div class="tool-description">
+                    <p>Convert between different temperature units with our free Temperature Converter. Easily switch between Celsius, Fahrenheit, Kelvin, and Rankine with instant precise results. Great for science, cooking, weather, and more.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Convert Temperature Units</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-5">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control" id="temperature-value" step="any" placeholder="Enter value">
+                                    <label for="temperature-value">Enter Value</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <select class="form-select" id="from-unit">
+                                        <option value="celsius" selected>Celsius (°C)</option>
+                                        <option value="fahrenheit">Fahrenheit (°F)</option>
+                                        <option value="kelvin">Kelvin (K)</option>
+                                        <option value="rankine">Rankine (°R)</option>
+                                    </select>
+                                    <label for="from-unit">From</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <select class="form-select" id="to-unit">
+                                        <option value="celsius">Celsius (°C)</option>
+                                        <option value="fahrenheit" selected>Fahrenheit (°F)</option>
+                                        <option value="kelvin">Kelvin (K)</option>
+                                        <option value="rankine">Rankine (°R)</option>
+                                    </select>
+                                    <label for="to-unit">To</label>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <button class="btn btn-primary w-100 h-100" id="convert-button">Convert</button>
+                            </div>
+                        </div>
+
+                        <div class="result-box mt-4 p-4 bg-light rounded text-center" id="conversion-result">
+                            <p class="mb-0">Enter a value and select units to convert</p>
+                        </div>
+
+                        <div class="mt-3">
+                            <button class="btn btn-outline-secondary" id="swap-units">
+                                <i class="fas fa-exchange-alt me-2"></i>Swap Units
+                            </button>
+                            <button class="btn btn-outline-secondary" id="reset-button">
+                                <i class="fas fa-redo me-2"></i>Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Temperature Reference Points</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Water Freezing Point</h6>
+                                        <ul class="list-unstyled mb-0">
+                                            <li>0°C</li>
+                                            <li>32°F</li>
+                                            <li>273.15K</li>
+                                            <li>491.67°R</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Water Boiling Point</h6>
+                                        <ul class="list-unstyled mb-0">
+                                            <li>100°C</li>
+                                            <li>212°F</li>
+                                            <li>373.15K</li>
+                                            <li>671.67°R</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Room Temperature</h6>
+                                        <ul class="list-unstyled mb-0">
+                                            <li>20-25°C</li>
+                                            <li>68-77°F</li>
+                                            <li>293-298K</li>
+                                            <li>528-537°R</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Body Temperature</h6>
+                                        <ul class="list-unstyled mb-0">
+                                            <li>37°C</li>
+                                            <li>98.6°F</li>
+                                            <li>310.15K</li>
+                                            <li>558.27°R</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Absolute Zero</h6>
+                                        <ul class="list-unstyled mb-0">
+                                            <li>-273.15°C</li>
+                                            <li>-459.67°F</li>
+                                            <li>0K</li>
+                                            <li>0°R</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Oven Temperature</h6>
+                                        <ul class="list-unstyled mb-0">
+                                            <li>180°C</li>
+                                            <li>350°F</li>
+                                            <li>453.15K</li>
+                                            <li>815.67°R</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Conversion History</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="conversion-history">
+                                <thead>
+                                    <tr>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Value</th>
+                                        <th>Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- History will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <button class="btn btn-outline-danger" id="clear-history">Clear History</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>How to Use the Temperature Converter</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Basic Usage</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Enter the temperature value you want to convert</li>
+                                    <li>Select the unit you're converting from (e.g., Celsius)</li>
+                                    <li>Select the unit you want to convert to (e.g., Fahrenheit)</li>
+                                    <li>Click the "Convert" button to see the result</li>
+                                    <li>The conversion result will appear in the box below</li>
+                                </ol>
+                                <p>You can also swap the units quickly by clicking the "Swap Units" button, or reset the form with the "Reset" button.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Temperature Units Explained</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul>
+                                    <li><strong>Celsius (°C):</strong> The most widely used temperature scale worldwide, based on water freezing at 0°C and boiling at 100°C at standard atmospheric pressure.</li>
+                                    <li><strong>Fahrenheit (°F):</strong> Commonly used in the United States, with water freezing at 32°F and boiling at 212°F.</li>
+                                    <li><strong>Kelvin (K):</strong> The SI base unit of temperature, used in scientific contexts. 0K represents absolute zero (the theoretical absence of all thermal energy).</li>
+                                    <li><strong>Rankine (°R):</strong> An absolute temperature scale based on Fahrenheit degrees, where 0°R is absolute zero.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle"></i> Conversion Formulas</h5>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Celsius to Fahrenheit:</strong> °F = (°C × 9/5) + 32</p>
+                            <p><strong>Fahrenheit to Celsius:</strong> °C = (°F - 32) × 5/9</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Celsius to Kelvin:</strong> K = °C + 273.15</p>
+                            <p><strong>Fahrenheit to Rankine:</strong> °R = °F + 459.67</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get elements
+            const temperatureInput = document.getElementById('temperature-value');
+            const fromUnitSelect = document.getElementById('from-unit');
+            const toUnitSelect = document.getElementById('to-unit');
+            const convertButton = document.getElementById('convert-button');
+            const swapButton = document.getElementById('swap-units');
+            const resetButton = document.getElementById('reset-button');
+            const conversionResult = document.getElementById('conversion-result');
+            const conversionHistory = document.getElementById('conversion-history').querySelector('tbody');
+            const clearHistoryButton = document.getElementById('clear-history');
+            
+            // Unit symbols
+            const unitSymbols = {
+                celsius: "°C",
+                fahrenheit: "°F",
+                kelvin: "K",
+                rankine: "°R"
+            };
+            
+            // Load history from localStorage
+            let history = JSON.parse(localStorage.getItem('temperatureConverterHistory')) || [];
+            renderHistory();
+            
+            // Event listener for the convert button
+            convertButton.addEventListener('click', convertTemperature);
+            
+            // Event listener for the swap button
+            swapButton.addEventListener('click', function() {
+                const fromValue = fromUnitSelect.value;
+                fromUnitSelect.value = toUnitSelect.value;
+                toUnitSelect.value = fromValue;
+            });
+            
+            // Event listener for the reset button
+            resetButton.addEventListener('click', function() {
+                temperatureInput.value = '';
+                fromUnitSelect.value = 'celsius';
+                toUnitSelect.value = 'fahrenheit';
+                conversionResult.innerHTML = '<p class="mb-0">Enter a value and select units to convert</p>';
+            });
+            
+            // Event listener for the clear history button
+            clearHistoryButton.addEventListener('click', function() {
+                history = [];
+                localStorage.setItem('temperatureConverterHistory', JSON.stringify(history));
+                renderHistory();
+            });
+            
+            // Function to convert temperature
+            function convertTemperature() {
+                if (temperatureInput.value === '') {
+                    conversionResult.innerHTML = '<div class="alert alert-warning">Please enter a temperature value to convert.</div>';
+                    return;
+                }
+                
+                const value = parseFloat(temperatureInput.value);
+                const fromUnit = fromUnitSelect.value;
+                const toUnit = toUnitSelect.value;
+                
+                // First convert to Celsius (base unit for our conversions)
+                let celsius;
+                switch (fromUnit) {
+                    case 'celsius':
+                        celsius = value;
+                        break;
+                    case 'fahrenheit':
+                        celsius = (value - 32) * 5 / 9;
+                        break;
+                    case 'kelvin':
+                        celsius = value - 273.15;
+                        break;
+                    case 'rankine':
+                        celsius = (value - 491.67) * 5 / 9;
+                        break;
+                }
+                
+                // Then convert from Celsius to target unit
+                let result;
+                switch (toUnit) {
+                    case 'celsius':
+                        result = celsius;
+                        break;
+                    case 'fahrenheit':
+                        result = celsius * 9 / 5 + 32;
+                        break;
+                    case 'kelvin':
+                        result = celsius + 273.15;
+                        break;
+                    case 'rankine':
+                        result = (celsius + 273.15) * 9 / 5;
+                        break;
+                }
+                
+                // Round to reasonable precision
+                result = Math.round(result * 1000) / 1000;
+                
+                // Display conversion formula
+                let formula = getConversionFormula(fromUnit, toUnit, value, result);
+                
+                // Display the result
+                conversionResult.innerHTML = `
+                    <div class="alert alert-success">
+                        <h4 class="mb-3">${value} ${unitSymbols[fromUnit]} = ${result} ${unitSymbols[toUnit]}</h4>
+                        <p class="mb-0">${formula}</p>
+                    </div>
+                `;
+                
+                // Add to history
+                addToHistory(fromUnit, toUnit, value, result);
+            }
+            
+            // Function to get conversion formula for display
+            function getConversionFormula(fromUnit, toUnit, value, result) {
+                if (fromUnit === toUnit) return `${value} ${unitSymbols[fromUnit]} = ${result} ${unitSymbols[toUnit]}`;
+                
+                let formula;
+                
+                switch (fromUnit) {
+                    case 'celsius':
+                        switch (toUnit) {
+                            case 'fahrenheit':
+                                formula = `(${value}°C × 9/5) + 32 = ${result}°F`;
+                                break;
+                            case 'kelvin':
+                                formula = `${value}°C + 273.15 = ${result}K`;
+                                break;
+                            case 'rankine':
+                                formula = `(${value}°C + 273.15) × 9/5 = ${result}°R`;
+                                break;
+                        }
+                        break;
+                    case 'fahrenheit':
+                        switch (toUnit) {
+                            case 'celsius':
+                                formula = `(${value}°F - 32) × 5/9 = ${result}°C`;
+                                break;
+                            case 'kelvin':
+                                formula = `(${value}°F - 32) × 5/9 + 273.15 = ${result}K`;
+                                break;
+                            case 'rankine':
+                                formula = `${value}°F + 459.67 = ${result}°R`;
+                                break;
+                        }
+                        break;
+                    case 'kelvin':
+                        switch (toUnit) {
+                            case 'celsius':
+                                formula = `${value}K - 273.15 = ${result}°C`;
+                                break;
+                            case 'fahrenheit':
+                                formula = `(${value}K - 273.15) × 9/5 + 32 = ${result}°F`;
+                                break;
+                            case 'rankine':
+                                formula = `${value}K × 9/5 = ${result}°R`;
+                                break;
+                        }
+                        break;
+                    case 'rankine':
+                        switch (toUnit) {
+                            case 'celsius':
+                                formula = `(${value}°R - 491.67) × 5/9 = ${result}°C`;
+                                break;
+                            case 'fahrenheit':
+                                formula = `${value}°R - 459.67 = ${result}°F`;
+                                break;
+                            case 'kelvin':
+                                formula = `${value}°R × 5/9 = ${result}K`;
+                                break;
+                        }
+                        break;
+                }
+                
+                return formula || `${value} ${unitSymbols[fromUnit]} = ${result} ${unitSymbols[toUnit]}`;
+            }
+            
+            // Function to add conversion to history
+            function addToHistory(fromUnit, toUnit, value, result) {
+                history.unshift({
+                    fromUnit: fromUnit,
+                    toUnit: toUnit,
+                    value: value,
+                    result: result
+                });
+                
+                // Limit history to 10 items
+                if (history.length > 10) {
+                    history.pop();
+                }
+                
+                // Save history to localStorage
+                localStorage.setItem('temperatureConverterHistory', JSON.stringify(history));
+                
+                // Update the history table
+                renderHistory();
+            }
+            
+            // Function to render conversion history
+            function renderHistory() {
+                conversionHistory.innerHTML = '';
+                
+                if (history.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = '<td colspan="4" class="text-center">No conversion history yet</td>';
+                    conversionHistory.appendChild(row);
+                    return;
+                }
+                
+                history.forEach(item => {
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${item.fromUnit.charAt(0).toUpperCase() + item.fromUnit.slice(1)} (${unitSymbols[item.fromUnit]})</td>
+                        <td>${item.toUnit.charAt(0).toUpperCase() + item.toUnit.slice(1)} (${unitSymbols[item.toUnit]})</td>
+                        <td>${item.value}</td>
+                        <td>${item.result}</td>
+                    `;
+                    
+                    conversionHistory.appendChild(row);
+                });
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

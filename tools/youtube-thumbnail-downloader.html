@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Thumbnail Downloader - Multi-Tools Website</title>
+    <meta name="description" content="Download high-quality thumbnails from any YouTube video with this free online tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .url-input {
+            border-radius: 0.25rem;
+        }
+        .result-container {
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px solid #dee2e6;
+            display: none;
+        }
+        .thumbnail-container {
+            margin-top: 1.5rem;
+        }
+        .thumbnail-item {
+            margin-bottom: 1.5rem;
+            border-radius: 0.25rem;
+            overflow: hidden;
+            box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+        }
+        .thumbnail-img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        .thumbnail-info {
+            background-color: #fff;
+            padding: 1rem;
+            border-top: 1px solid #dee2e6;
+        }
+        .instructions-list {
+            counter-reset: step-counter;
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .instructions-list li {
+            position: relative;
+            padding-left: 2.5rem;
+            margin-bottom: 1rem;
+            counter-increment: step-counter;
+        }
+        .instructions-list li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1.8rem;
+            height: 1.8rem;
+            background-color: #0d6efd;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .error-message {
+            display: none;
+            color: #dc3545;
+            margin-top: 1rem;
+        }
+        .youtube-red {
+            color: #FF0000;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fab fa-youtube me-2"></i>YouTube Thumbnail Downloader</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Download high-quality thumbnails from any YouTube video with this free online tool.</p>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span>This tool provides thumbnails in different resolutions. Choose the one that best fits your needs.</span>
+                        </div>
+                        
+                        <form id="downloadForm">
+                            <div class="mb-3">
+                                <label for="videoUrl" class="form-label">YouTube Video URL</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-link"></i></span>
+                                    <input type="url" class="form-control url-input" id="videoUrl" 
+                                           placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" required>
+                                    <button type="submit" class="btn btn-primary" id="processBtn">
+                                        <span class="btn-text"><i class="fas fa-search me-1"></i>Get Thumbnails</span>
+                                        <span class="loading-spinner spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                    </button>
+                                </div>
+                                <div class="form-text">Paste the URL of the YouTube video you want to download thumbnails from</div>
+                            </div>
+                        </form>
+                        
+                        <div class="error-message" id="errorMessage">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span id="errorText">Unable to process this video. Please check the URL and try again.</span>
+                        </div>
+                        
+                        <div class="result-container" id="resultContainer">
+                            <h3 class="h5 mb-3">Available Thumbnails</h3>
+                            <p class="text-muted">Click on any thumbnail to open it in full size, then right-click and select "Save image as..." to download.</p>
+                            
+                            <div class="thumbnail-container row" id="thumbnailContainer">
+                                <!-- Thumbnails will be displayed here -->
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h3 class="h5 mb-3">How to Download YouTube Thumbnails</h3>
+                        <ol class="instructions-list">
+                            <li>Find the YouTube video you want to download thumbnails from.</li>
+                            <li>Copy the URL from your browser's address bar.</li>
+                            <li>Paste the URL in the input field above.</li>
+                            <li>Click "Get Thumbnails" and wait for the results.</li>
+                            <li>Click on the thumbnail you want to download to open it in full size.</li>
+                            <li>Right-click on the image and select "Save image as..." to save it to your device.</li>
+                        </ol>
+                        
+                        <div class="alert alert-warning mt-4" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong> Please respect copyright laws and only use thumbnails for personal or fair use purposes. Do not use thumbnails in ways that infringe on the creator's rights.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const downloadForm = document.getElementById('downloadForm');
+            const videoUrl = document.getElementById('videoUrl');
+            const processBtn = document.getElementById('processBtn');
+            const btnText = processBtn.querySelector('.btn-text');
+            const loadingSpinner = processBtn.querySelector('.loading-spinner');
+            const resultContainer = document.getElementById('resultContainer');
+            const thumbnailContainer = document.getElementById('thumbnailContainer');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            
+            // Form submission
+            downloadForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get the YouTube video URL
+                const url = videoUrl.value.trim();
+                
+                // Validate URL
+                if (!url) {
+                    showError('Please enter a YouTube video URL');
+                    return;
+                }
+                
+                if (!isValidYouTubeUrl(url)) {
+                    showError('Please enter a valid YouTube video URL');
+                    return;
+                }
+                
+                // Show loading state
+                setLoading(true);
+                
+                // Hide previous results and errors
+                resultContainer.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                // Extract video ID
+                const videoId = extractVideoId(url);
+                
+                if (!videoId) {
+                    showError('Unable to extract video ID from the URL. Please check and try again.');
+                    setLoading(false);
+                    return;
+                }
+                
+                // Get thumbnails
+                getThumbnails(videoId);
+            });
+            
+            // Extract YouTube video ID from URL
+            function extractVideoId(url) {
+                const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+                const match = url.match(regExp);
+                return (match && match[7].length === 11) ? match[7] : null;
+            }
+            
+            // Validate YouTube URL
+            function isValidYouTubeUrl(url) {
+                // Basic validation - check if URL contains youtube.com or youtu.be
+                return url.includes('youtube.com') || url.includes('youtu.be');
+            }
+            
+            // Get thumbnails for a video ID
+            function getThumbnails(videoId) {
+                // YouTube thumbnail URLs
+                const thumbnails = [
+                    {
+                        resolution: 'Maximum Resolution',
+                        url: `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+                        size: '1280x720 pixels'
+                    },
+                    {
+                        resolution: 'High Quality',
+                        url: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
+                        size: '480x360 pixels'
+                    },
+                    {
+                        resolution: 'Medium Quality',
+                        url: `https://img.youtube.com/vi/${videoId}/mqdefault.jpg`,
+                        size: '320x180 pixels'
+                    },
+                    {
+                        resolution: 'Standard Quality',
+                        url: `https://img.youtube.com/vi/${videoId}/sddefault.jpg`,
+                        size: '640x480 pixels'
+                    },
+                    {
+                        resolution: 'Default Thumbnail',
+                        url: `https://img.youtube.com/vi/${videoId}/default.jpg`,
+                        size: '120x90 pixels'
+                    }
+                ];
+                
+                // Display thumbnails
+                displayThumbnails(thumbnails, videoId);
+            }
+            
+            // Display thumbnails
+            function displayThumbnails(thumbnails, videoId) {
+                // Clear previous thumbnails
+                thumbnailContainer.innerHTML = '';
+                
+                // Create HTML for each thumbnail
+                thumbnails.forEach(thumbnail => {
+                    const thumbnailCol = document.createElement('div');
+                    thumbnailCol.className = 'col-md-6 col-lg-4';
+                    
+                    thumbnailCol.innerHTML = `
+                        <div class="thumbnail-item">
+                            <a href="${thumbnail.url}" target="_blank" rel="noopener noreferrer">
+                                <img src="${thumbnail.url}" alt="${thumbnail.resolution} thumbnail" class="thumbnail-img">
+                            </a>
+                            <div class="thumbnail-info">
+                                <h5 class="h6 mb-1">${thumbnail.resolution}</h5>
+                                <p class="text-muted mb-2">${thumbnail.size}</p>
+                                <a href="${thumbnail.url}" class="btn btn-sm btn-outline-primary" download="youtube-thumbnail-${videoId}.jpg">
+                                    <i class="fas fa-download me-1"></i>Download
+                                </a>
+                            </div>
+                        </div>
+                    `;
+                    
+                    thumbnailContainer.appendChild(thumbnailCol);
+                });
+                
+                // Show result container
+                resultContainer.style.display = 'block';
+                
+                // Reset loading state
+                setLoading(false);
+            }
+            
+            // Show error message
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.style.display = 'block';
+                resultContainer.style.display = 'none';
+                setLoading(false);
+            }
+            
+            // Set loading state
+            function setLoading(isLoading) {
+                if (isLoading) {
+                    btnText.style.display = 'none';
+                    loadingSpinner.style.display = 'inline-block';
+                    processBtn.disabled = true;
+                } else {
+                    btnText.style.display = 'inline-block';
+                    loadingSpinner.style.display = 'none';
+                    processBtn.disabled = false;
+                }
+            }
+            
+            // Clear form on page load
+            videoUrl.value = '';
+        });
+    </script>
+</body>
+</html>

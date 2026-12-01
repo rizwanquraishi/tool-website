@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GIF Maker - Create Animated GIFs Online | Tools</title>
+    <meta name="description" content="Create animated GIFs from multiple images. Adjust speed, quality, and size to make perfect animations for your website or social media.">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+    <style>
+        .drag-area {
+            border: 2px dashed var(--primary-color);
+            border-radius: 5px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .drag-area.active {
+            border-color: var(--accent-color);
+            background-color: rgba(var(--accent-rgb), 0.1);
+        }
+        
+        .drag-area i {
+            font-size: 50px;
+            color: var(--primary-color);
+        }
+        
+        .drag-area h3 {
+            margin: 15px 0;
+        }
+        
+        .drag-area p {
+            margin-bottom: 15px;
+        }
+        
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .image-preview {
+            position: relative;
+            width: 150px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            background-color: var(--surface-color);
+        }
+        
+        .image-preview img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            display: block;
+        }
+        
+        .image-info {
+            padding: 8px;
+            font-size: 12px;
+            text-align: center;
+        }
+        
+        .image-order {
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .gif-settings {
+            background-color: var(--surface-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .setting-group {
+            margin-bottom: 15px;
+        }
+        
+        .setting-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .range-slider {
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        .range-value {
+            font-weight: bold;
+        }
+        
+        .setting-help {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+        }
+        
+        .size-inputs {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .size-input {
+            flex: 1;
+        }
+        
+        .size-input input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            color: var(--text-color);
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        
+        .result-container {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .gif-preview {
+            max-width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .gif-preview img {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+        }
+        
+        .gif-info {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 400px;
+            background-color: var(--surface-color);
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .create-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .create-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .download-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .download-btn:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .progress-bar-container {
+            width: 100%;
+            height: 20px;
+            background-color: var(--surface-color);
+            border-radius: 10px;
+            margin-top: 15px;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.2s;
+        }
+        
+        .progress-text {
+            margin-top: 5px;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .sortable-ghost {
+            opacity: 0.4;
+        }
+        
+        .image-preview.sortable-drag {
+            opacity: 0.8;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .error-message {
+            color: #d9534f;
+            background-color: #f9eaea;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .handle {
+            position: absolute;
+            bottom: 5px;
+            left: 5px;
+            cursor: move;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="../../index.html">Tools</a>
+                </div>
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li><a href="../../index.html">Home</a></li>
+                        <li><a href="../../categories.html">Categories</a></li>
+                        <li><a href="../../about.html">About</a></li>
+                    </ul>
+                </nav>
+                <div class="theme-toggle">
+                    <button id="theme-toggle-btn">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="tool-header">
+                <h1>GIF Maker</h1>
+                <p>Create animated GIFs from multiple images. Adjust speed, quality, and size for perfect animations.</p>
+            </div>
+
+            <div class="tool-container">
+                <div class="drag-area" id="drop-area">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag & Drop Images Here</h3>
+                    <p>or</p>
+                    <button class="btn primary-btn" id="browse-btn">Browse Files</button>
+                    <input type="file" id="file-input" accept="image/*" multiple hidden>
+                </div>
+
+                <div id="error-message" class="error-message">
+                    <i class="fas fa-exclamation-circle"></i> 
+                    <span id="error-text">Please select valid image files.</span>
+                </div>
+
+                <div id="selected-images-container" class="hidden">
+                    <h3>Image Sequence (<span id="image-count">0</span>)</h3>
+                    <p class="setting-help">Drag images to reorder. The sequence will play from first to last.</p>
+                    <div class="preview-container" id="preview-container"></div>
+                    
+                    <div class="gif-settings" id="settings-panel">
+                        <h3>GIF Settings</h3>
+                        <div class="setting-group">
+                            <label for="speed-slider">Animation Speed: <span id="speed-value" class="range-value">100</span> ms per frame</label>
+                            <input type="range" id="speed-slider" class="range-slider" min="50" max="1000" step="50" value="100">
+                            <p class="setting-help">Lower value = faster animation, higher value = slower animation</p>
+                        </div>
+                        
+                        <div class="setting-group">
+                            <label for="quality-slider">Quality: <span id="quality-value" class="range-value">10</span></label>
+                            <input type="range" id="quality-slider" class="range-slider" min="1" max="20" value="10">
+                            <p class="setting-help">Higher quality results in larger file size</p>
+                        </div>
+                        
+                        <div class="setting-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="resize-option"> Resize images
+                            </label>
+                            <div id="resize-controls" class="hidden">
+                                <div class="size-inputs">
+                                    <div class="size-input">
+                                        <label for="width-input">Width (px)</label>
+                                        <input type="number" id="width-input" value="400" min="50" max="1000">
+                                    </div>
+                                    <div class="size-input">
+                                        <label for="height-input">Height (px)</label>
+                                        <input type="number" id="height-input" value="300" min="50" max="1000">
+                                    </div>
+                                </div>
+                                <p class="setting-help">Smaller dimensions = smaller file size</p>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="loop-option" checked> Loop animation
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <button class="btn primary-btn" id="create-btn">Create GIF</button>
+                    <div class="progress-bar-container" id="progress-container">
+                        <div class="progress-bar" id="progress-bar"></div>
+                        <div class="progress-text" id="progress-text">Processing: 0%</div>
+                    </div>
+                </div>
+
+                <div id="result-container" class="result-container">
+                    <h3>Generated GIF</h3>
+                    <div class="gif-preview">
+                        <img id="gif-result" src="" alt="Generated GIF">
+                        <div class="gif-info">
+                            <div>Frames: <span id="frame-count">0</span></div>
+                            <div>Size: <span id="gif-size">0 KB</span></div>
+                            <div>Duration: <span id="gif-duration">0s</span></div>
+                        </div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="download-btn" id="download-btn">
+                            <i class="fas fa-download"></i> Download GIF
+                        </button>
+                        <button class="btn" id="create-another-btn">
+                            <i class="fas fa-plus"></i> Create Another GIF
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tool-section">
+                    <h2>How to Use This GIF Maker</h2>
+                    <ol>
+                        <li>Upload images by dragging and dropping or browsing your files.</li>
+                        <li>Arrange images in the desired order by dragging them.</li>
+                        <li>Adjust animation speed, quality, and other settings.</li>
+                        <li>Click "Create GIF" to generate your animation.</li>
+                        <li>Preview the result and download your GIF.</li>
+                    </ol>
+                    <div class="note">
+                        <p><strong>Note:</strong> All processing happens in your browser. Your images are not uploaded to any server, ensuring your privacy.</p>
+                    </div>
+                </div>
+
+                <div class="tool-section">
+                    <h2>Tips for Creating Great GIFs</h2>
+                    <ul>
+                        <li><strong>Image Sequence:</strong> Use images that have a natural progression or animation flow.</li>
+                        <li><strong>File Size:</strong> Resize images and adjust quality to keep file size reasonable (under 5MB for most platforms).</li>
+                        <li><strong>Frame Rate:</strong> 100-200ms per frame is often ideal for smooth animations.</li>
+                        <li><strong>Consistency:</strong> Use images with similar dimensions and compositions for best results.</li>
+                        <li><strong>Number of Frames:</strong> Use at least 5-10 frames for a smooth animation, but not too many to keep file size manageable.</li>
+                    </ul>
+                </div>
+
+                <div class="tool-section" id="related-tools">
+                    <h2>Related Tools</h2>
+                    <div class="tools-grid" id="related-tools-container"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; <span id="current-year"></span> Tools. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="../../assets/js/theme.js"></script>
+    
+    <script>
+        // DOM Elements
+        const dropArea = document.getElementById('drop-area');
+        const fileInput = document.getElementById('file-input');
+        const browseBtn = document.getElementById('browse-btn');
+        const previewContainer = document.getElementById('preview-container');
+        const selectedImagesContainer = document.getElementById('selected-images-container');
+        const imageCountElement = document.getElementById('image-count');
+        const createBtn = document.getElementById('create-btn');
+        const resultContainer = document.getElementById('result-container');
+        const gifResult = document.getElementById('gif-result');
+        const downloadBtn = document.getElementById('download-btn');
+        const createAnotherBtn = document.getElementById('create-another-btn');
+        const speedSlider = document.getElementById('speed-slider');
+        const speedValue = document.getElementById('speed-value');
+        const qualitySlider = document.getElementById('quality-slider');
+        const qualityValue = document.getElementById('quality-value');
+        const resizeOption = document.getElementById('resize-option');
+        const resizeControls = document.getElementById('resize-controls');
+        const widthInput = document.getElementById('width-input');
+        const heightInput = document.getElementById('height-input');
+        const loopOption = document.getElementById('loop-option');
+        const progressContainer = document.getElementById('progress-container');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const frameCountElement = document.getElementById('frame-count');
+        const gifSizeElement = document.getElementById('gif-size');
+        const gifDurationElement = document.getElementById('gif-duration');
+        const errorMessage = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        
+        // Variables
+        let selectedImages = [];
+        let gifBlob = null;
+        
+        // Initialize Sortable for drag and drop reordering
+        let sortable = new Sortable(previewContainer, {
+            animation: 150,
+            handle: '.handle',
+            ghostClass: 'sortable-ghost',
+            onEnd: updateImageOrder
+        });
+        
+        // Event Listeners
+        browseBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+        dropArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropArea.classList.add('active');
+        });
+        dropArea.addEventListener('dragleave', () => {
+            dropArea.classList.remove('active');
+        });
+        dropArea.addEventListener('drop', handleFileDrop);
+        createBtn.addEventListener('click', createGif);
+        downloadBtn.addEventListener('click', downloadGif);
+        createAnotherBtn.addEventListener('click', resetTool);
+        
+        speedSlider.addEventListener('input', () => {
+            speedValue.textContent = speedSlider.value;
+        });
+        
+        qualitySlider.addEventListener('input', () => {
+            qualityValue.textContent = qualitySlider.value;
+        });
+        
+        resizeOption.addEventListener('change', () => {
+            resizeControls.classList.toggle('hidden', !resizeOption.checked);
+        });
+        
+        // Functions
+        function handleFileSelect(e) {
+            const files = e.target.files;
+            addImagesToSelection(files);
+        }
+        
+        function handleFileDrop(e) {
+            e.preventDefault();
+            dropArea.classList.remove('active');
+            
+            const files = e.dataTransfer.files;
+            addImagesToSelection(files);
+        }
+        
+        function addImagesToSelection(files) {
+            if (files.length === 0) return;
+            
+            // Hide any previous error
+            errorMessage.style.display = 'none';
+            
+            let validImageCount = 0;
+            
+            for (const file of files) {
+                if (file.type.startsWith('image/')) {
+                    validImageCount++;
+                    
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const image = {
+                            id: Date.now() + Math.random().toString(36).substr(2, 9),
+                            name: file.name,
+                            type: file.type,
+                            size: file.size,
+                            data: e.target.result,
+                            order: selectedImages.length
+                        };
+                        
+                        selectedImages.push(image);
+                        displayImagePreview(image);
+                        updateImageCount();
+                        selectedImagesContainer.classList.remove('hidden');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+            
+            if (validImageCount === 0) {
+                // Show error message
+                errorText.textContent = 'Please select valid image files.';
+                errorMessage.style.display = 'block';
+            }
+        }
+        
+        function displayImagePreview(image) {
+            const previewElement = document.createElement('div');
+            previewElement.className = 'image-preview';
+            previewElement.dataset.id = image.id;
+            previewElement.dataset.order = image.order;
+            
+            previewElement.innerHTML = `
+                <div class="image-order">${image.order + 1}</div>
+                <img src="${image.data}" alt="${image.name}">
+                <button class="remove-btn" data-id="${image.id}">
+                    <i class="fas fa-times"></i>
+                </button>
+                <div class="image-info">
+                    ${truncateFilename(image.name, 12)}
+                </div>
+                <div class="handle">
+                    <i class="fas fa-grip-lines"></i>
+                </div>
+            `;
+            
+            previewContainer.appendChild(previewElement);
+            
+            // Add event listener to remove button
+            previewElement.querySelector('.remove-btn').addEventListener('click', () => {
+                removeImage(image.id);
+            });
+        }
+        
+        function truncateFilename(filename, maxLength) {
+            if (filename.length <= maxLength) return filename;
+            
+            const extension = filename.split('.').pop();
+            const name = filename.substring(0, filename.length - extension.length - 1);
+            
+            if (name.length <= maxLength - 3 - extension.length) {
+                return filename;
+            }
+            
+            return name.substring(0, maxLength - 3 - extension.length) + '...' + extension;
+        }
+        
+        function removeImage(id) {
+            const index = selectedImages.findIndex(img => img.id === id);
+            if (index !== -1) {
+                selectedImages.splice(index, 1);
+            }
+            
+            const previewElement = document.querySelector(`.image-preview[data-id="${id}"]`);
+            if (previewElement) {
+                previewContainer.removeChild(previewElement);
+            }
+            
+            // Update order of remaining images
+            updateImageOrder();
+            
+            if (selectedImages.length === 0) {
+                selectedImagesContainer.classList.add('hidden');
+            }
+        }
+        
+        function updateImageCount() {
+            imageCountElement.textContent = selectedImages.length;
+        }
+        
+        function updateImageOrder() {
+            // Get all preview elements and update their order
+            const previewElements = document.querySelectorAll('.image-preview');
+            
+            previewElements.forEach((element, index) => {
+                const id = element.dataset.id;
+                element.dataset.order = index;
+                element.querySelector('.image-order').textContent = index + 1;
+                
+                // Update the order in selectedImages array
+                const imageIndex = selectedImages.findIndex(img => img.id === id);
+                if (imageIndex !== -1) {
+                    selectedImages[imageIndex].order = index;
+                }
+            });
+            
+            // Sort selectedImages array by order
+            selectedImages.sort((a, b) => a.order - b.order);
+        }
+        
+        function createGif() {
+            if (selectedImages.length < 2) {
+                // Show error message
+                errorText.textContent = 'Please select at least 2 images to create a GIF.';
+                errorMessage.style.display = 'block';
+                return;
+            }
+            
+            // Show loading state
+            createBtn.disabled = true;
+            createBtn.innerHTML = '<span class="spinner"></span> Processing...';
+            progressContainer.style.display = 'block';
+            
+            // Get settings
+            const delay = parseInt(speedSlider.value);
+            const quality = parseInt(qualitySlider.value);
+            const shouldResize = resizeOption.checked;
+            const width = shouldResize ? parseInt(widthInput.value) : null;
+            const height = shouldResize ? parseInt(heightInput.value) : null;
+            const loop = loopOption.checked ? 0 : 1; // 0 = infinite loop, 1 = play once
+            
+            // Create GIF using gif.js
+            const gif = new GIF({
+                workers: 2,
+                quality: 21 - quality, // Invert so higher value = better quality
+                width: width,
+                height: height,
+                workerScript: 'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js',
+                repeat: loop
+            });
+            
+            // Load all images and add to GIF
+            Promise.all(selectedImages.map(loadImage))
+                .then(images => {
+                    // Add each image to the GIF
+                    images.forEach(img => {
+                        gif.addFrame(img, {delay: delay});
+                    });
+                    
+                    // Set up progress tracking
+                    gif.on('progress', (p) => {
+                        const percent = Math.round(p * 100);
+                        progressBar.style.width = `${percent}%`;
+                        progressText.textContent = `Processing: ${percent}%`;
+                    });
+                    
+                    // Render the GIF
+                    gif.on('finished', (blob) => {
+                        // Store the blob for download
+                        gifBlob = blob;
+                        
+                        // Set result image
+                        const url = URL.createObjectURL(blob);
+                        gifResult.src = url;
+                        
+                        // Update info
+                        frameCountElement.textContent = selectedImages.length;
+                        gifSizeElement.textContent = formatFileSize(blob.size);
+                        
+                        const totalDuration = (selectedImages.length * delay) / 1000;
+                        gifDurationElement.textContent = `${totalDuration.toFixed(1)}s`;
+                        
+                        // Show result
+                        resultContainer.style.display = 'block';
+                        
+                        // Reset loading state
+                        createBtn.disabled = false;
+                        createBtn.innerHTML = 'Create GIF';
+                        progressContainer.style.display = 'none';
+                    });
+                    
+                    // Start rendering
+                    gif.render();
+                })
+                .catch(error => {
+                    console.error('Error creating GIF:', error);
+                    
+                    // Show error message
+                    errorText.textContent = 'An error occurred while creating the GIF. Please try again.';
+                    errorMessage.style.display = 'block';
+                    
+                    // Reset loading state
+                    createBtn.disabled = false;
+                    createBtn.innerHTML = 'Create GIF';
+                    progressContainer.style.display = 'none';
+                });
+        }
+        
+        function loadImage(imageData) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = imageData.data;
+            });
+        }
+        
+        function downloadGif() {
+            if (!gifBlob) return;
+            
+            const url = URL.createObjectURL(gifBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'animated.gif';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+        
+        function resetTool() {
+            selectedImages = [];
+            gifBlob = null;
+            
+            // Clear UI
+            previewContainer.innerHTML = '';
+            gifResult.src = '';
+            
+            // Reset containers
+            selectedImagesContainer.classList.add('hidden');
+            resultContainer.style.display = 'none';
+            errorMessage.style.display = 'none';
+            progressContainer.style.display = 'none';
+            
+            // Reset settings
+            speedSlider.value = 100;
+            speedValue.textContent = '100';
+            qualitySlider.value = 10;
+            qualityValue.textContent = '10';
+            resizeOption.checked = false;
+            resizeControls.classList.add('hidden');
+            loopOption.checked = true;
+            
+            // Show drop area
+            dropArea.classList.remove('hidden');
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // Load related tools
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentYear = new Date().getFullYear();
+            document.getElementById('current-year').textContent = currentYear;
+            
+            // Populate related tools
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            const currentTool = 'gif-maker';
+            const relatedTools = toolsData.filter(tool => 
+                tool.category === 'image-tools' && tool.id !== currentTool
+            ).slice(0, 6);
+            
+            relatedTools.forEach(tool => {
+                const toolElement = document.createElement('div');
+                toolElement.className = 'tool-card';
+                toolElement.innerHTML = `
+                    <div class="tool-icon">
+                        <i class="${tool.icon}"></i>
+                    </div>
+                    <div class="tool-info">
+                        <h3>${tool.name}</h3>
+                        <p>${tool.description}</p>
+                    </div>
+                    <a href="${tool.url}" class="tool-link"></a>
+                `;
+                relatedToolsContainer.appendChild(toolElement);
+            });
+        });
+    </script>
+</body>
+</html> 

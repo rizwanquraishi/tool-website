@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Convert between bits, bytes, kilobytes, megabytes, gigabytes, terabytes and more with this free online data storage converter. Easy to use with instant results.">
+    <title>Data Storage Converter - Multi-Tools</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- #include virtual="/includes/header.html" -->
+            
+            <main class="col-lg-9 col-xl-10 px-md-4">
+                <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1>Data Storage Converter</h1>
+                </div>
+                
+                <div class="tool-container">
+                    <div class="tool-header mb-4">
+                        <div class="icon-bg bg-primary">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <div class="tool-description">
+                            <h2>Data Storage Converter</h2>
+                            <p>Convert between different digital storage units including bytes, kilobytes, megabytes, gigabytes, terabytes, and more in both binary (1024) and decimal (1000) systems.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="tool-controls p-4 border rounded">
+                                <div class="mb-3">
+                                    <label for="inputValue" class="form-label">Enter Value:</label>
+                                    <input type="number" class="form-control" id="inputValue" value="1">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="fromUnit" class="form-label">From:</label>
+                                    <select class="form-select" id="fromUnit">
+                                        <optgroup label="Bits (Binary)">
+                                            <option value="bit">Bit</option>
+                                            <option value="kibibit">Kibibit (Kibit)</option>
+                                            <option value="mebibit">Mebibit (Mibit)</option>
+                                            <option value="gibibit">Gibibit (Gibit)</option>
+                                            <option value="tebibit">Tebibit (Tibit)</option>
+                                            <option value="pebibit">Pebibit (Pibit)</option>
+                                            <option value="exbibit">Exbibit (Eibit)</option>
+                                        </optgroup>
+                                        <optgroup label="Bits (Decimal)">
+                                            <option value="decbit">Bit</option>
+                                            <option value="kilobit">Kilobit (kbit)</option>
+                                            <option value="megabit">Megabit (Mbit)</option>
+                                            <option value="gigabit">Gigabit (Gbit)</option>
+                                            <option value="terabit">Terabit (Tbit)</option>
+                                            <option value="petabit">Petabit (Pbit)</option>
+                                            <option value="exabit">Exabit (Ebit)</option>
+                                        </optgroup>
+                                        <optgroup label="Bytes (Binary)">
+                                            <option value="byte" selected>Byte (B)</option>
+                                            <option value="kibibyte">Kibibyte (KiB)</option>
+                                            <option value="mebibyte">Mebibyte (MiB)</option>
+                                            <option value="gibibyte">Gibibyte (GiB)</option>
+                                            <option value="tebibyte">Tebibyte (TiB)</option>
+                                            <option value="pebibyte">Pebibyte (PiB)</option>
+                                            <option value="exbibyte">Exbibyte (EiB)</option>
+                                        </optgroup>
+                                        <optgroup label="Bytes (Decimal)">
+                                            <option value="decbyte">Byte (B)</option>
+                                            <option value="kilobyte">Kilobyte (KB)</option>
+                                            <option value="megabyte">Megabyte (MB)</option>
+                                            <option value="gigabyte">Gigabyte (GB)</option>
+                                            <option value="terabyte">Terabyte (TB)</option>
+                                            <option value="petabyte">Petabyte (PB)</option>
+                                            <option value="exabyte">Exabyte (EB)</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="toUnit" class="form-label">To:</label>
+                                    <select class="form-select" id="toUnit">
+                                        <optgroup label="Bits (Binary)">
+                                            <option value="bit">Bit</option>
+                                            <option value="kibibit">Kibibit (Kibit)</option>
+                                            <option value="mebibit">Mebibit (Mibit)</option>
+                                            <option value="gibibit">Gibibit (Gibit)</option>
+                                            <option value="tebibit">Tebibit (Tibit)</option>
+                                            <option value="pebibit">Pebibit (Pibit)</option>
+                                            <option value="exbibit">Exbibit (Eibit)</option>
+                                        </optgroup>
+                                        <optgroup label="Bits (Decimal)">
+                                            <option value="decbit">Bit</option>
+                                            <option value="kilobit">Kilobit (kbit)</option>
+                                            <option value="megabit">Megabit (Mbit)</option>
+                                            <option value="gigabit">Gigabit (Gbit)</option>
+                                            <option value="terabit">Terabit (Tbit)</option>
+                                            <option value="petabit">Petabit (Pbit)</option>
+                                            <option value="exabit">Exabit (Ebit)</option>
+                                        </optgroup>
+                                        <optgroup label="Bytes (Binary)">
+                                            <option value="byte">Byte (B)</option>
+                                            <option value="kibibyte">Kibibyte (KiB)</option>
+                                            <option value="mebibyte" selected>Mebibyte (MiB)</option>
+                                            <option value="gibibyte">Gibibyte (GiB)</option>
+                                            <option value="tebibyte">Tebibyte (TiB)</option>
+                                            <option value="pebibyte">Pebibyte (PiB)</option>
+                                            <option value="exbibyte">Exbibyte (EiB)</option>
+                                        </optgroup>
+                                        <optgroup label="Bytes (Decimal)">
+                                            <option value="decbyte">Byte (B)</option>
+                                            <option value="kilobyte">Kilobyte (KB)</option>
+                                            <option value="megabyte">Megabyte (MB)</option>
+                                            <option value="gigabyte">Gigabyte (GB)</option>
+                                            <option value="terabyte">Terabyte (TB)</option>
+                                            <option value="petabyte">Petabyte (PB)</option>
+                                            <option value="exabyte">Exabyte (EB)</option>
+                                        </optgroup>
+                                    </select>
+                                </div>
+                                
+                                <div class="d-flex gap-2">
+                                    <button class="btn btn-primary" id="convertBtn">Convert</button>
+                                    <button class="btn btn-secondary" id="swapBtn"><i class="fas fa-exchange-alt"></i> Swap</button>
+                                    <button class="btn btn-outline-danger" id="resetBtn"><i class="fas fa-undo"></i> Reset</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="tool-output p-4 border rounded">
+                                <h3>Conversion Result</h3>
+                                <div class="result-box p-3 bg-light rounded mb-3">
+                                    <div id="resultValue" class="fs-4">1 Byte = 0.0009765625 Mebibytes</div>
+                                    <div id="resultFormula" class="text-muted small">1 B ÷ 1,048,576 = 0.0009765625 MiB</div>
+                                </div>
+                                
+                                <h4>Conversion Details</h4>
+                                <ul id="conversionDetails" class="list-group">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>Bits</span>
+                                        <span>8</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>Bytes</span>
+                                        <span>1</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        <span>Kibibytes</span>
+                                        <span>0.0009766</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Conversion History</h3>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>Input Value</th>
+                                                    <th>From Unit</th>
+                                                    <th>To Unit</th>
+                                                    <th>Result</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="historyTableBody">
+                                                <!-- History entries will be added here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3>Common Data Storage References</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Storage Type</th>
+                                                    <th>Approximate Size</th>
+                                                    <th>Example</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>Plain Text Document</td>
+                                                    <td>10 KB</td>
+                                                    <td>3-4 pages of text</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Digital Photo (low resolution)</td>
+                                                    <td>1 MB</td>
+                                                    <td>A small JPEG image</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Digital Photo (high resolution)</td>
+                                                    <td>5-10 MB</td>
+                                                    <td>Professional DSLR photo</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>MP3 Song</td>
+                                                    <td>3-5 MB</td>
+                                                    <td>3-minute song at 128 kbps</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>HD Movie (720p)</td>
+                                                    <td>1-2 GB</td>
+                                                    <td>90-minute film</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>4K Movie</td>
+                                                    <td>15-20 GB</td>
+                                                    <td>90-minute film</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>Smartphone Storage</td>
+                                                    <td>64-512 GB</td>
+                                                    <td>iPhone, Android</td>
+                                                </tr>
+                                                <tr>
+                                                    <td>SSD Storage</td>
+                                                    <td>256 GB-2 TB</td>
+                                                    <td>Modern laptop storage</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card instruction-card mb-4">
+                        <div class="card-header">
+                            <h3>How to Use the Data Storage Converter</h3>
+                        </div>
+                        <div class="card-body">
+                            <ol>
+                                <li><strong>Enter a value</strong> in the input field that you want to convert.</li>
+                                <li><strong>Select the source unit</strong> from the "From" dropdown list. You can choose from various bit and byte units in both binary (1024-based) and decimal (1000-based) systems.</li>
+                                <li><strong>Select the target unit</strong> from the "To" dropdown list.</li>
+                                <li><strong>Click the "Convert" button</strong> to see the result.</li>
+                                <li>Use the <strong>"Swap" button</strong> to quickly reverse the conversion direction.</li>
+                                <li>The <strong>conversion history</strong> table keeps track of your recent conversions.</li>
+                            </ol>
+                            
+                            <div class="alert alert-info">
+                                <h4>Understanding Binary vs Decimal Units</h4>
+                                <p>There are two systems for measuring digital storage:</p>
+                                <ul>
+                                    <li><strong>Binary system (IEC):</strong> Uses powers of 1024 (2^10). Units are named with "bi" prefixes (Kibi, Mebi, Gibi, etc.).</li>
+                                    <li><strong>Decimal system (SI):</strong> Uses powers of 1000. Units are named with standard metric prefixes (Kilo, Mega, Giga, etc.).</li>
+                                </ul>
+                                <p>For example, 1 Kibibyte (KiB) = 1024 bytes, while 1 Kilobyte (KB) = 1000 bytes.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h3>Related Tools</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div id="relatedTools" class="row row-cols-1 row-cols-md-2 g-4">
+                                        <!-- Related tools will be populated dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100">
+                                <div class="card-header">
+                                    <h3>Advertisement</h3>
+                                </div>
+                                <div class="card-body d-flex align-items-center justify-content-center">
+                                    <div class="ad-placeholder">
+                                        <div>Ad Space</div>
+                                        <div class="small text-muted">300x250</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            
+            <!-- #include virtual="/includes/footer.html" -->
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Constants for unit conversions
+            const conversionFactors = {
+                // Bits (Binary)
+                bit: 1,
+                kibibit: 1024,
+                mebibit: 1024 * 1024,
+                gibibit: 1024 * 1024 * 1024,
+                tebibit: 1024 * 1024 * 1024 * 1024,
+                pebibit: 1024 * 1024 * 1024 * 1024 * 1024,
+                exbibit: 1024 * 1024 * 1024 * 1024 * 1024 * 1024,
+                
+                // Bits (Decimal)
+                decbit: 1,
+                kilobit: 1000,
+                megabit: 1000 * 1000,
+                gigabit: 1000 * 1000 * 1000,
+                terabit: 1000 * 1000 * 1000 * 1000,
+                petabit: 1000 * 1000 * 1000 * 1000 * 1000,
+                exabit: 1000 * 1000 * 1000 * 1000 * 1000 * 1000,
+                
+                // Bytes (Binary)
+                byte: 8,
+                kibibyte: 8 * 1024,
+                mebibyte: 8 * 1024 * 1024,
+                gibibyte: 8 * 1024 * 1024 * 1024,
+                tebibyte: 8 * 1024 * 1024 * 1024 * 1024,
+                pebibyte: 8 * 1024 * 1024 * 1024 * 1024 * 1024,
+                exbibyte: 8 * 1024 * 1024 * 1024 * 1024 * 1024 * 1024,
+                
+                // Bytes (Decimal)
+                decbyte: 8,
+                kilobyte: 8 * 1000,
+                megabyte: 8 * 1000 * 1000,
+                gigabyte: 8 * 1000 * 1000 * 1000,
+                terabyte: 8 * 1000 * 1000 * 1000 * 1000,
+                petabyte: 8 * 1000 * 1000 * 1000 * 1000 * 1000,
+                exabyte: 8 * 1000 * 1000 * 1000 * 1000 * 1000 * 1000
+            };
+            
+            const unitNames = {
+                // Bits (Binary)
+                bit: "Bit",
+                kibibit: "Kibibit (Kibit)",
+                mebibit: "Mebibit (Mibit)",
+                gibibit: "Gibibit (Gibit)",
+                tebibit: "Tebibit (Tibit)",
+                pebibit: "Pebibit (Pibit)",
+                exbibit: "Exbibit (Eibit)",
+                
+                // Bits (Decimal)
+                decbit: "Bit",
+                kilobit: "Kilobit (kbit)",
+                megabit: "Megabit (Mbit)",
+                gigabit: "Gigabit (Gbit)",
+                terabit: "Terabit (Tbit)",
+                petabit: "Petabit (Pbit)",
+                exabit: "Exabit (Ebit)",
+                
+                // Bytes (Binary)
+                byte: "Byte (B)",
+                kibibyte: "Kibibyte (KiB)",
+                mebibyte: "Mebibyte (MiB)",
+                gibibyte: "Gibibyte (GiB)",
+                tebibyte: "Tebibyte (TiB)",
+                pebibyte: "Pebibyte (PiB)",
+                exbibyte: "Exbibyte (EiB)",
+                
+                // Bytes (Decimal)
+                decbyte: "Byte (B)",
+                kilobyte: "Kilobyte (KB)",
+                megabyte: "Megabyte (MB)",
+                gigabyte: "Gigabyte (GB)",
+                terabyte: "Terabyte (TB)",
+                petabyte: "Petabyte (PB)",
+                exabyte: "Exabyte (EB)"
+            };
+            
+            const unitSymbols = {
+                // Bits (Binary)
+                bit: "bit",
+                kibibit: "Kibit",
+                mebibit: "Mibit",
+                gibibit: "Gibit",
+                tebibit: "Tibit",
+                pebibit: "Pibit",
+                exbibit: "Eibit",
+                
+                // Bits (Decimal)
+                decbit: "bit",
+                kilobit: "kbit",
+                megabit: "Mbit",
+                gigabit: "Gbit",
+                terabit: "Tbit",
+                petabit: "Pbit",
+                exabit: "Ebit",
+                
+                // Bytes (Binary)
+                byte: "B",
+                kibibyte: "KiB",
+                mebibyte: "MiB",
+                gibibyte: "GiB",
+                tebibyte: "TiB",
+                pebibyte: "PiB",
+                exbibyte: "EiB",
+                
+                // Bytes (Decimal)
+                decbyte: "B",
+                kilobyte: "KB",
+                megabyte: "MB",
+                gigabyte: "GB",
+                terabyte: "TB",
+                petabyte: "PB",
+                exabyte: "EB"
+            };
+            
+            // DOM elements
+            const inputValue = document.getElementById('inputValue');
+            const fromUnit = document.getElementById('fromUnit');
+            const toUnit = document.getElementById('toUnit');
+            const convertBtn = document.getElementById('convertBtn');
+            const swapBtn = document.getElementById('swapBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const resultValue = document.getElementById('resultValue');
+            const resultFormula = document.getElementById('resultFormula');
+            const conversionDetails = document.getElementById('conversionDetails');
+            const historyTableBody = document.getElementById('historyTableBody');
+            const relatedTools = document.getElementById('relatedTools');
+            
+            // Conversion history array
+            let conversionHistory = [];
+            
+            // Format number function
+            function formatNumber(num) {
+                if (num >= 1e-4 && num < 1e15) {
+                    return parseFloat(num.toPrecision(10)).toString().replace(/\.0+$/, '');
+                } else {
+                    return num.toExponential(6);
+                }
+            }
+            
+            // Format with commas for formula
+            function formatWithCommas(num) {
+                if (num >= 1000) {
+                    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+                }
+                return num.toString();
+            }
+            
+            // Convert function
+            function convert() {
+                const value = parseFloat(inputValue.value);
+                const from = fromUnit.value;
+                const to = toUnit.value;
+                
+                if (isNaN(value)) {
+                    alert("Please enter a valid number");
+                    return;
+                }
+                
+                // Convert to bits first, then to target unit
+                const result = (value * conversionFactors[from]) / conversionFactors[to];
+                
+                // Display the result
+                resultValue.innerHTML = `${value} ${unitNames[from]} = ${formatNumber(result)} ${unitNames[to]}`;
+                
+                // Show the formula
+                const fromFactor = formatWithCommas(conversionFactors[from]);
+                const toFactor = formatWithCommas(conversionFactors[to]);
+                
+                if (conversionFactors[from] > conversionFactors[to]) {
+                    const multiplier = conversionFactors[from] / conversionFactors[to];
+                    resultFormula.innerHTML = `${value} ${unitSymbols[from]} × ${formatNumber(multiplier)} = ${formatNumber(result)} ${unitSymbols[to]}`;
+                } else {
+                    const divisor = conversionFactors[to] / conversionFactors[from];
+                    resultFormula.innerHTML = `${value} ${unitSymbols[from]} ÷ ${formatWithCommas(divisor)} = ${formatNumber(result)} ${unitSymbols[to]}`;
+                }
+                
+                // Update conversion details
+                updateConversionDetails(value, from);
+                
+                // Add to history
+                addToHistory(value, from, to, result);
+            }
+            
+            // Update conversion details
+            function updateConversionDetails(value, from) {
+                // Clear current details
+                conversionDetails.innerHTML = '';
+                
+                // Create a list of common units to show
+                const commonUnits = [
+                    'bit', 'byte', 'kibibyte', 'kilobyte', 'mebibyte', 'megabyte', 
+                    'gibibyte', 'gigabyte', 'tebibyte', 'terabyte'
+                ];
+                
+                commonUnits.forEach(unit => {
+                    const result = (value * conversionFactors[from]) / conversionFactors[unit];
+                    
+                    // Only show if the result is between a reasonable range
+                    if (result > 1e-10 && result < 1e15) {
+                        const listItem = document.createElement('li');
+                        listItem.className = 'list-group-item d-flex justify-content-between align-items-center';
+                        listItem.innerHTML = `
+                            <span>${unitNames[unit]}</span>
+                            <span>${formatNumber(result)}</span>
+                        `;
+                        conversionDetails.appendChild(listItem);
+                    }
+                });
+            }
+            
+            // Add to history
+            function addToHistory(value, from, to, result) {
+                // Add to start of array
+                conversionHistory.unshift({
+                    value,
+                    from,
+                    to,
+                    result
+                });
+                
+                // Keep only the last 10 entries
+                if (conversionHistory.length > 10) {
+                    conversionHistory.pop();
+                }
+                
+                // Update history table
+                updateHistoryTable();
+            }
+            
+            // Update history table
+            function updateHistoryTable() {
+                historyTableBody.innerHTML = '';
+                
+                conversionHistory.forEach((item, index) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.value}</td>
+                        <td>${unitNames[item.from]}</td>
+                        <td>${unitNames[item.to]}</td>
+                        <td>${formatNumber(item.result)}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary reuse-btn" data-index="${index}">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                        </td>
+                    `;
+                    historyTableBody.appendChild(row);
+                });
+                
+                // Add event listeners to reuse buttons
+                document.querySelectorAll('.reuse-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        const item = conversionHistory[index];
+                        
+                        inputValue.value = item.value;
+                        fromUnit.value = item.from;
+                        toUnit.value = item.to;
+                        
+                        convert();
+                    });
+                });
+            }
+            
+            // Swap units
+            function swapUnits() {
+                const tempUnit = fromUnit.value;
+                fromUnit.value = toUnit.value;
+                toUnit.value = tempUnit;
+                convert();
+            }
+            
+            // Reset form
+            function resetForm() {
+                inputValue.value = 1;
+                fromUnit.value = 'byte';
+                toUnit.value = 'mebibyte';
+                convert();
+            }
+            
+            // Event listeners
+            convertBtn.addEventListener('click', convert);
+            swapBtn.addEventListener('click', swapUnits);
+            resetBtn.addEventListener('click', resetForm);
+            
+            // Also convert on input and select changes
+            inputValue.addEventListener('input', convert);
+            fromUnit.addEventListener('change', convert);
+            toUnit.addEventListener('change', convert);
+            
+            // Populate related tools
+            function populateRelatedTools() {
+                const currentTool = toolsData.find(tool => tool.id === 'data-storage-converter');
+                
+                if (currentTool) {
+                    const relatedToolsList = toolsData
+                        .filter(tool => tool.category === currentTool.category && tool.id !== currentTool.id)
+                        .slice(0, 4);
+                    
+                    relatedToolsList.forEach(tool => {
+                        const toolCard = document.createElement('div');
+                        toolCard.className = 'col';
+                        toolCard.innerHTML = `
+                            <a href="../../${tool.url}" class="text-decoration-none">
+                                <div class="card h-100 related-tool-card">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="icon-sm bg-primary me-2">
+                                                <i class="${tool.icon}"></i>
+                                            </div>
+                                            <h5 class="card-title mb-0">${tool.name}</h5>
+                                        </div>
+                                        <p class="card-text small">${tool.description.substring(0, 80)}${tool.description.length > 80 ? '...' : ''}</p>
+                                    </div>
+                                </div>
+                            </a>
+                        `;
+                        relatedTools.appendChild(toolCard);
+                    });
+                }
+            }
+            
+            // Initial convert
+            convert();
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+    </script>
+</body>
+</html> 

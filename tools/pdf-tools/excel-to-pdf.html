@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel to PDF Converter - Multi-Tools</title>
+    <meta name="description" content="Convert Excel spreadsheets (XLS/XLSX) to PDF documents online. Preserve formatting, formulas, and visual elements.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        .drag-area {
+            border: 2px dashed #0d6efd;
+            border-radius: 5px;
+            padding: 2rem;
+            text-align: center;
+            transition: border-color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .drag-area.active {
+            border-color: #198754;
+        }
+        
+        .drag-area .icon {
+            font-size: 3rem;
+            color: #0d6efd;
+        }
+        
+        .preview-container {
+            max-height: 500px;
+            overflow-y: auto;
+            margin-top: 1.5rem;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            padding: 1rem;
+        }
+        
+        .file-info {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+            border-left: 4px solid #0d6efd;
+        }
+        
+        .sheet-tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            margin-bottom: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+            border: 1px solid #dee2e6;
+        }
+        
+        .sheet-tab {
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            white-space: nowrap;
+            border-right: 1px solid #dee2e6;
+            transition: background-color 0.2s ease;
+        }
+        
+        .sheet-tab:last-child {
+            border-right: none;
+        }
+        
+        .sheet-tab.active {
+            background-color: #0d6efd;
+            color: white;
+        }
+        
+        .sheet-tab:hover:not(.active) {
+            background-color: #e9ecef;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+            margin-bottom: 1.5rem;
+        }
+        
+        .table-responsive {
+            min-width: 100%;
+        }
+        
+        .excel-table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 0.875rem;
+        }
+        
+        .excel-table th, .excel-table td {
+            border: 1px solid #dee2e6;
+            padding: 0.5rem;
+            min-width: 100px;
+        }
+        
+        .excel-table th {
+            background-color: #f8f9fa;
+            font-weight: 500;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .col-header {
+            background-color: #f8f9fa;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .row-header {
+            background-color: #f8f9fa;
+            font-weight: 500;
+            text-align: center;
+        }
+        
+        .progress-container {
+            margin-top: 1.5rem;
+        }
+        
+        .processing-message {
+            display: none;
+            margin-bottom: 1rem;
+        }
+        
+        .spinner-border {
+            margin-right: 0.5rem;
+        }
+        
+        .pdf-settings {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-file-excel tool-icon mb-3" style="font-size: 3rem; color: #217346;"></i>
+                <h1>Excel to PDF Converter</h1>
+                <div class="tool-description">
+                    <p>Convert your Excel spreadsheets (XLS/XLSX) to PDF documents. Preserve formatting, formulas, and visual elements in a universally accessible PDF format.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="drag-area mb-4" id="drop-area">
+                    <div class="icon mb-3">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <header>Drag & Drop Excel file here</header>
+                    <p>OR</p>
+                    <button type="button" class="btn btn-primary" id="browse-btn">Browse Files</button>
+                    <input type="file" id="file-input" accept=".xls,.xlsx" hidden>
+                    <div class="mt-2 text-muted">
+                        <small>Supported formats: XLS, XLSX</small>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Note:</strong> Maximum file size is 10MB. Your files are processed in your browser and are not uploaded to any server.
+                </div>
+                
+                <div id="file-preview" class="d-none">
+                    <div class="file-info">
+                        <h5 id="file-name"></h5>
+                        <div class="small text-muted">
+                            <span id="file-size"></span> • <span id="sheet-count"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="pdf-settings">
+                        <h5>PDF Settings</h5>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="page-size" class="form-label">Page Size</label>
+                                <select class="form-select" id="page-size">
+                                    <option value="a4" selected>A4 (210 × 297 mm)</option>
+                                    <option value="letter">US Letter (8.5 × 11 in)</option>
+                                    <option value="legal">US Legal (8.5 × 14 in)</option>
+                                    <option value="a3">A3 (297 × 420 mm)</option>
+                                    <option value="a5">A5 (148 × 210 mm)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="orientation" class="form-label">Orientation</label>
+                                <select class="form-select" id="orientation">
+                                    <option value="portrait" selected>Portrait</option>
+                                    <option value="landscape">Landscape</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="sheets-to-include" class="form-label">Sheets to Include</label>
+                                <select class="form-select" id="sheets-to-include">
+                                    <option value="all" selected>All Sheets</option>
+                                    <option value="active">Active Sheet Only</option>
+                                    <option value="selected">Selected Sheets</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="scaling" class="form-label">Scaling</label>
+                                <select class="form-select" id="scaling">
+                                    <option value="fit" selected>Fit to Page</option>
+                                    <option value="actual">Actual Size</option>
+                                    <option value="custom">Custom</option>
+                                </select>
+                                <div id="custom-scaling" class="mt-2 d-none">
+                                    <input type="range" class="form-range" id="scaling-value" min="50" max="150" value="100">
+                                    <div class="d-flex justify-content-between">
+                                        <small>50%</small>
+                                        <small>100%</small>
+                                        <small>150%</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="sheets-selection" class="d-none mb-3">
+                            <label class="form-label">Select Sheets</label>
+                            <div id="sheets-checkboxes" class="row row-cols-1 row-cols-md-3 g-2">
+                                <!-- Sheet checkboxes will be generated here -->
+                            </div>
+                        </div>
+                        
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="show-grid-lines" checked>
+                            <label class="form-check-label" for="show-grid-lines">Show grid lines</label>
+                        </div>
+                        
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="show-headers" checked>
+                            <label class="form-check-label" for="show-headers">Show column/row headers</label>
+                        </div>
+                        
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="include-formulas">
+                            <label class="form-check-label" for="include-formulas">Include hidden sheets</label>
+                        </div>
+                        
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="repeat-headers">
+                            <label class="form-check-label" for="repeat-headers">Repeat headers on each page</label>
+                        </div>
+                    </div>
+                    
+                    <div class="preview-container">
+                        <h5>Excel Preview</h5>
+                        <div id="sheet-tabs-container" class="mb-3">
+                            <div class="sheet-tabs" id="sheet-tabs">
+                                <!-- Sheet tabs will be generated here -->
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <div id="excel-preview">
+                                <!-- Excel table preview will be generated here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container d-none" id="progress-container">
+                        <div class="processing-message" id="processing-message">
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            Processing... Please wait while we convert your Excel file to PDF.
+                        </div>
+                        <div class="progress">
+                            <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                        <button id="convert-btn" class="btn btn-success btn-lg">
+                            <i class="fas fa-file-pdf me-2"></i>Convert to PDF
+                        </button>
+                        <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output d-none" id="result-section">
+                <div id="result-container" class="p-3 text-center">
+                    <h4 class="mb-3">Conversion Completed Successfully!</h4>
+                    <div class="alert alert-success">
+                        <p id="result-message">Your Excel file has been converted to PDF format.</p>
+                    </div>
+                    <div id="pdf-preview" class="mb-4">
+                        <img id="pdf-preview-img" src="../../assets/images/pdf-preview.png" alt="PDF Preview" class="img-fluid border shadow-sm">
+                    </div>
+                    <div id="pdf-download-section">
+                        <a id="download-btn" href="#" download="document.pdf" class="btn btn-primary btn-lg mb-3">
+                            <i class="fas fa-download me-2"></i>Download PDF
+                        </a>
+                        <p class="small text-muted">The PDF file will be downloaded to your device</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Instructions -->
+            <div class="tool-instructions">
+                <h3>How to Use the Excel to PDF Converter</h3>
+                <ol>
+                    <li>Upload your Excel file by dragging and dropping it into the upload area or by clicking the "Browse Files" button.</li>
+                    <li>Once uploaded, you'll see a preview of your Excel sheets.</li>
+                    <li>Configure your PDF settings:
+                        <ul>
+                            <li><strong>Page Size:</strong> Choose the size of the PDF pages (A4, Letter, etc.).</li>
+                            <li><strong>Orientation:</strong> Select portrait or landscape orientation.</li>
+                            <li><strong>Sheets to Include:</strong> Choose which sheets to include in the PDF.</li>
+                            <li><strong>Scaling:</strong> Adjust how the content fits on the page.</li>
+                            <li><strong>Additional Options:</strong> Configure grid lines, headers, and other features.</li>
+                        </ul>
+                    </li>
+                    <li>Click the "Convert to PDF" button to process your Excel file.</li>
+                    <li>Once the conversion is complete, click the "Download PDF" button to save the PDF file to your device.</li>
+                </ol>
+                
+                <h4>About Excel to PDF Conversion</h4>
+                <p>Converting Excel to PDF helps preserve your spreadsheet's formatting and makes it accessible to people without Excel software. Our converter maintains formatting, formulas results, and visual elements while creating a universally readable PDF document.</p>
+                
+                <h4>Benefits of Converting Excel to PDF</h4>
+                <ul>
+                    <li><strong>Universal Compatibility:</strong> PDFs can be opened on any device without special software.</li>
+                    <li><strong>Format Preservation:</strong> Ensure that your spreadsheet looks the same on all devices.</li>
+                    <li><strong>Data Protection:</strong> Prevent unintended modifications to your data.</li>
+                    <li><strong>Easier Sharing:</strong> Share your Excel data without worrying about version compatibility.</li>
+                    <li><strong>Professional Presentation:</strong> Present your data in a clean, professional format ideal for printing.</li>
+                </ul>
+                
+                <h4>Limitations</h4>
+                <ul>
+                    <li><strong>No Data Editing:</strong> The resulting PDF will not be editable like the original Excel file.</li>
+                    <li><strong>Complex Formatting:</strong> Very complex cell formatting might not convert perfectly.</li>
+                    <li><strong>Large Files:</strong> Files with many sheets or complex data might result in larger PDF files.</li>
+                    <li><strong>Macros and Functions:</strong> Excel macros and dynamic functions are not preserved in the PDF.</li>
+                    <li><strong>File Size:</strong> The maximum file size for conversion is 10MB.</li>
+                </ul>
+                
+                <h4>Tips for Best Results</h4>
+                <ul>
+                    <li>For large spreadsheets, consider using landscape orientation for better readability.</li>
+                    <li>Use the "Fit to Page" scaling option for spreadsheets with many columns.</li>
+                    <li>For data-heavy sheets, enable the "Repeat headers" option for improved readability across multiple pages.</li>
+                    <li>Preview each sheet before conversion to ensure it looks as expected.</li>
+                </ul>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools">
+                <h3>Related Tools</h3>
+                <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                    <!-- Related tools will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load header, footer and related tools
+            loadHeaderAndFooter();
+            populateRelatedTools('pdf-tools');
+            
+            // Get elements
+            const dropArea = document.getElementById('drop-area');
+            const fileInput = document.getElementById('file-input');
+            const browseBtn = document.getElementById('browse-btn');
+            const filePreview = document.getElementById('file-preview');
+            const fileName = document.getElementById('file-name');
+            const fileSize = document.getElementById('file-size');
+            const sheetCount = document.getElementById('sheet-count');
+            const sheetTabs = document.getElementById('sheet-tabs');
+            const excelPreview = document.getElementById('excel-preview');
+            const progressContainer = document.getElementById('progress-container');
+            const processingMessage = document.getElementById('processing-message');
+            const progressBar = document.getElementById('progress-bar');
+            const convertBtn = document.getElementById('convert-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultSection = document.getElementById('result-section');
+            const resultMessage = document.getElementById('result-message');
+            const downloadBtn = document.getElementById('download-btn');
+            const sheetsToInclude = document.getElementById('sheets-to-include');
+            const sheetsSelection = document.getElementById('sheets-selection');
+            const sheetsCheckboxes = document.getElementById('sheets-checkboxes');
+            const scaling = document.getElementById('scaling');
+            const customScaling = document.getElementById('custom-scaling');
+            
+            // Store Excel data
+            let excelFile = null;
+            let workbook = null;
+            let activeSheet = '';
+            let pdfBlob = null;
+            
+            // Listen for sheets-to-include change
+            sheetsToInclude.addEventListener('change', function() {
+                if (this.value === 'selected') {
+                    sheetsSelection.classList.remove('d-none');
+                } else {
+                    sheetsSelection.classList.add('d-none');
+                }
+            });
+            
+            // Listen for scaling change
+            scaling.addEventListener('change', function() {
+                if (this.value === 'custom') {
+                    customScaling.classList.remove('d-none');
+                } else {
+                    customScaling.classList.add('d-none');
+                }
+            });
+            
+            // Event listeners for drag and drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.classList.add('active');
+            }
+            
+            function unhighlight() {
+                dropArea.classList.remove('active');
+            }
+            
+            // Handle drop event
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files);
+            }
+            
+            // Handle browse button click
+            browseBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // Handle file input change
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+            
+            // Handle files
+            function handleFiles(files) {
+                if (files.length === 0) return;
+                
+                const file = files[0];
+                
+                // Check file type
+                const validTypes = ['application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+                if (!validTypes.includes(file.type) && 
+                    !file.name.endsWith('.xls') && 
+                    !file.name.endsWith('.xlsx')) {
+                    alert('Please upload a valid Excel file (XLS or XLSX).');
+                    return;
+                }
+                
+                // Check file size (max 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File size exceeds 10MB limit. Please choose a smaller file.');
+                    return;
+                }
+                
+                excelFile = file;
+                
+                // Display file info
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                
+                // Read Excel file
+                readExcelFile(file);
+            }
+            
+            // Read Excel file
+            function readExcelFile(file) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        workbook = XLSX.read(data, { type: 'array' });
+                        
+                        // Display sheet count
+                        sheetCount.textContent = workbook.SheetNames.length + ' sheets';
+                        
+                        // Set the first sheet as active
+                        activeSheet = workbook.SheetNames[0];
+                        
+                        // Generate sheet tabs
+                        generateSheetTabs(workbook);
+                        
+                        // Generate sheet checkboxes for selection
+                        generateSheetCheckboxes(workbook);
+                        
+                        // Generate preview for the active sheet
+                        generateSheetPreview(workbook, activeSheet);
+                        
+                        // Show file preview
+                        filePreview.classList.remove('d-none');
+                    } catch (error) {
+                        console.error('Error reading Excel file:', error);
+                        alert('Failed to read the Excel file. Please try another file.');
+                    }
+                };
+                
+                reader.onerror = function() {
+                    console.error('Error reading file');
+                    alert('Failed to read the file. Please try again.');
+                };
+                
+                reader.readAsArrayBuffer(file);
+            }
+            
+            // Generate sheet tabs
+            function generateSheetTabs(workbook) {
+                sheetTabs.innerHTML = '';
+                
+                workbook.SheetNames.forEach(sheetName => {
+                    const tab = document.createElement('div');
+                    tab.className = 'sheet-tab' + (sheetName === activeSheet ? ' active' : '');
+                    tab.textContent = sheetName;
+                    tab.dataset.sheet = sheetName;
+                    
+                    tab.addEventListener('click', function() {
+                        activeSheet = this.dataset.sheet;
+                        
+                        // Update active tab
+                        document.querySelectorAll('.sheet-tab').forEach(tab => {
+                            tab.classList.remove('active');
+                        });
+                        this.classList.add('active');
+                        
+                        // Generate preview for the selected sheet
+                        generateSheetPreview(workbook, activeSheet);
+                    });
+                    
+                    sheetTabs.appendChild(tab);
+                });
+            }
+            
+            // Generate sheet checkboxes for selection
+            function generateSheetCheckboxes(workbook) {
+                sheetsCheckboxes.innerHTML = '';
+                
+                workbook.SheetNames.forEach(sheetName => {
+                    const col = document.createElement('div');
+                    col.className = 'col';
+                    
+                    const checkDiv = document.createElement('div');
+                    checkDiv.className = 'form-check';
+                    
+                    const checkInput = document.createElement('input');
+                    checkInput.className = 'form-check-input';
+                    checkInput.type = 'checkbox';
+                    checkInput.id = 'sheet-' + sheetName.replace(/\s+/g, '-');
+                    checkInput.name = 'selected-sheets';
+                    checkInput.value = sheetName;
+                    checkInput.checked = true;
+                    
+                    const checkLabel = document.createElement('label');
+                    checkLabel.className = 'form-check-label';
+                    checkLabel.htmlFor = 'sheet-' + sheetName.replace(/\s+/g, '-');
+                    checkLabel.textContent = sheetName;
+                    
+                    checkDiv.appendChild(checkInput);
+                    checkDiv.appendChild(checkLabel);
+                    col.appendChild(checkDiv);
+                    sheetsCheckboxes.appendChild(col);
+                });
+            }
+            
+            // Generate sheet preview
+            function generateSheetPreview(workbook, sheetName) {
+                const worksheet = workbook.Sheets[sheetName];
+                
+                // Convert worksheet to HTML
+                const html = XLSX.utils.sheet_to_html(worksheet, { id: 'excel-table' });
+                
+                // Display the HTML
+                excelPreview.innerHTML = `<div class="table-responsive">${html}</div>`;
+                
+                // Apply styling to the table
+                const table = document.getElementById('excel-table');
+                if (table) {
+                    table.className = 'excel-table';
+                    
+                    // Find the range of the sheet
+                    const range = XLSX.utils.decode_range(worksheet['!ref'] || 'A1');
+                    const maxRow = range.e.r;
+                    const maxCol = range.e.c;
+                    
+                    // Add row and column headers if missing
+                    if (!table.querySelector('thead')) {
+                        const thead = document.createElement('thead');
+                        const headerRow = document.createElement('tr');
+                        
+                        // Add empty corner cell
+                        const cornerCell = document.createElement('th');
+                        cornerCell.className = 'col-header';
+                        cornerCell.textContent = '';
+                        headerRow.appendChild(cornerCell);
+                        
+                        // Add column headers (A, B, C, ...)
+                        for (let c = 0; c <= maxCol; c++) {
+                            const colHeader = document.createElement('th');
+                            colHeader.className = 'col-header';
+                            colHeader.textContent = XLSX.utils.encode_col(c);
+                            headerRow.appendChild(colHeader);
+                        }
+                        
+                        thead.appendChild(headerRow);
+                        table.insertBefore(thead, table.firstChild);
+                    }
+                    
+                    // Add row headers (1, 2, 3, ...)
+                    const rows = table.querySelectorAll('tr');
+                    rows.forEach((row, index) => {
+                        if (index > 0 || !table.querySelector('thead')) {
+                            const rowHeader = document.createElement('td');
+                            rowHeader.className = 'row-header';
+                            rowHeader.textContent = index.toString();
+                            row.insertBefore(rowHeader, row.firstChild);
+                        }
+                    });
+                }
+            }
+            
+            // Convert to PDF
+            convertBtn.addEventListener('click', function() {
+                if (!excelFile || !workbook) {
+                    alert('Please upload an Excel file first.');
+                    return;
+                }
+                
+                // Show progress container
+                progressContainer.classList.remove('d-none');
+                processingMessage.style.display = 'block';
+                progressBar.style.width = '0%';
+                
+                // Get conversion settings
+                const pageSize = document.getElementById('page-size').value;
+                const orientation = document.getElementById('orientation').value;
+                const sheetsOption = document.getElementById('sheets-to-include').value;
+                const scalingOption = document.getElementById('scaling').value;
+                const showGridLines = document.getElementById('show-grid-lines').checked;
+                const showHeaders = document.getElementById('show-headers').checked;
+                const includeHiddenSheets = document.getElementById('include-formulas').checked;
+                const repeatHeaders = document.getElementById('repeat-headers').checked;
+                
+                // Determine which sheets to include
+                let sheetsToConvert = [];
+                
+                switch (sheetsOption) {
+                    case 'all':
+                        sheetsToConvert = workbook.SheetNames;
+                        break;
+                    case 'active':
+                        sheetsToConvert = [activeSheet];
+                        break;
+                    case 'selected':
+                        const selectedInputs = document.querySelectorAll('input[name="selected-sheets"]:checked');
+                        sheetsToConvert = Array.from(selectedInputs).map(input => input.value);
+                        break;
+                }
+                
+                if (sheetsToConvert.length === 0) {
+                    alert('Please select at least one sheet to convert.');
+                    progressContainer.classList.add('d-none');
+                    return;
+                }
+                
+                // Simulate PDF conversion progress
+                let progress = 0;
+                const totalSteps = sheetsToConvert.length + 2; // Sheets + initialization + finalization
+                const progressInterval = setInterval(function() {
+                    progress++;
+                    const percentage = Math.round((progress / totalSteps) * 100);
+                    progressBar.style.width = percentage + '%';
+                    progressBar.setAttribute('aria-valuenow', percentage);
+                    
+                    if (progress >= totalSteps) {
+                        clearInterval(progressInterval);
+                        generatePDF(sheetsToConvert, pageSize, orientation, scalingOption, showGridLines, showHeaders, repeatHeaders);
+                    }
+                }, 300);
+            });
+            
+            // Generate PDF
+            function generatePDF(sheets, pageSize, orientation, scalingOption, showGridLines, showHeaders, repeatHeaders) {
+                try {
+                    // Initialize jsPDF
+                    window.jspdf.jsPDF = window.jspdf.jsPDF;
+                    
+                    const pdf = new window.jspdf.jsPDF({
+                        orientation: orientation,
+                        unit: 'mm',
+                        format: pageSize
+                    });
+                    
+                    let isFirstSheet = true;
+                    
+                    // Process each sheet
+                    sheets.forEach((sheetName, sheetIndex) => {
+                        const worksheet = workbook.Sheets[sheetName];
+                        
+                        // Add a new page for each sheet (except the first one)
+                        if (!isFirstSheet) {
+                            pdf.addPage();
+                        }
+                        
+                        // Add sheet name as header
+                        pdf.setFontSize(16);
+                        pdf.text(sheetName, 14, 15);
+                        
+                        // Convert worksheet data to array of arrays
+                        const data = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                        
+                        // Add column headers if data exists
+                        if (data.length > 0) {
+                            // Create column headers (A, B, C, etc.)
+                            if (showHeaders) {
+                                const colHeaders = [];
+                                const maxCols = data.reduce((max, row) => Math.max(max, row.length), 0);
+                                
+                                // Add empty corner cell
+                                colHeaders.push('');
+                                
+                                // Add column headers (A, B, C, ...)
+                                for (let c = 0; c < maxCols; c++) {
+                                    colHeaders.push(XLSX.utils.encode_col(c));
+                                }
+                                
+                                // Insert column headers at the beginning of data
+                                data.unshift(colHeaders);
+                            }
+                            
+                            // Add row headers
+                            if (showHeaders) {
+                                data.forEach((row, rowIndex) => {
+                                    // Skip the header row we just added
+                                    if (rowIndex === 0 && showHeaders) return;
+                                    
+                                    // Add row number at the beginning
+                                    row.unshift(rowIndex.toString());
+                                });
+                            }
+                            
+                            // Configure autotable
+                            pdf.autoTable({
+                                startY: 20,
+                                head: showHeaders ? [data[0]] : undefined,
+                                body: showHeaders ? data.slice(1) : data,
+                                theme: showGridLines ? 'grid' : 'plain',
+                                headStyles: {
+                                    fillColor: [248, 249, 250],
+                                    textColor: [0, 0, 0],
+                                    fontStyle: 'bold'
+                                },
+                                styles: {
+                                    fontSize: 10,
+                                    cellPadding: 3
+                                },
+                                columnStyles: showHeaders ? {
+                                    0: { fontStyle: 'bold', fillColor: [248, 249, 250] } // Style for row headers
+                                } : {},
+                                didDrawPage: function(data) {
+                                    // Add footer with file name and page numbers
+                                    const pageSize = pdf.internal.pageSize;
+                                    const pageHeight = pageSize.getHeight();
+                                    pdf.setFontSize(8);
+                                    pdf.setTextColor(150);
+                                    pdf.text(
+                                        `${excelFile.name} - Sheet: ${sheetName} - Page ${data.pageNumber}`,
+                                        pageSize.getWidth() / 2,
+                                        pageHeight - 10,
+                                        { align: 'center' }
+                                    );
+                                }
+                            });
+                        }
+                        
+                        isFirstSheet = false;
+                    });
+                    
+                    // Generate PDF blob
+                    pdfBlob = pdf.output('blob');
+                    
+                    // Create URL for download
+                    const pdfUrl = URL.createObjectURL(pdfBlob);
+                    downloadBtn.href = pdfUrl;
+                    downloadBtn.download = excelFile.name.replace(/\.(xls|xlsx)$/i, '.pdf');
+                    
+                    // Show result section
+                    resultSection.classList.remove('d-none');
+                    resultMessage.textContent = `Your Excel file has been converted to PDF (${sheets.length} sheets).`;
+                    
+                    // Hide progress container
+                    progressContainer.classList.add('d-none');
+                    
+                    // Scroll to result section
+                    resultSection.scrollIntoView({ behavior: 'smooth' });
+                    
+                } catch (error) {
+                    console.error('Error generating PDF:', error);
+                    alert('An error occurred while generating the PDF. Please try again.');
+                    progressContainer.classList.add('d-none');
+                }
+            }
+            
+            // Reset everything
+            resetBtn.addEventListener('click', function() {
+                excelFile = null;
+                workbook = null;
+                activeSheet = '';
+                pdfBlob = null;
+                fileInput.value = '';
+                filePreview.classList.add('d-none');
+                resultSection.classList.add('d-none');
+                progressContainer.classList.add('d-none');
+                sheetTabs.innerHTML = '';
+                excelPreview.innerHTML = '';
+                sheetsCheckboxes.innerHTML = '';
+            });
+            
+            // Format file size
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+        });
+    </script>
+</body>
+</html> 

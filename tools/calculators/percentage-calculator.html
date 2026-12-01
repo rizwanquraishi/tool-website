@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Percentage Calculator - Multi-Tools</title>
+    <meta name="description" content="Calculate percentages easily with our free online Percentage Calculator. Find percentage of a number, percentage increase/decrease, or calculate a value from a percentage.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-percent tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Percentage Calculator</h1>
+                <div class="tool-description">
+                    <p>Use our free Percentage Calculator to quickly solve common percentage problems. Calculate what percentage one number is of another, find percentage increase or decrease, or determine a value from a percentage and total.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Percentage Calculations</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="nav nav-tabs" id="calculationTypes" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="percent-of-tab" data-bs-toggle="tab" data-bs-target="#percent-of" type="button" role="tab" aria-controls="percent-of" aria-selected="true">
+                                    X% of Y
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="x-is-what-percent-tab" data-bs-toggle="tab" data-bs-target="#x-is-what-percent" type="button" role="tab" aria-controls="x-is-what-percent" aria-selected="false">
+                                    X is what % of Y
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="percent-change-tab" data-bs-toggle="tab" data-bs-target="#percent-change" type="button" role="tab" aria-controls="percent-change" aria-selected="false">
+                                    Percentage Change
+                                </button>
+                            </li>
+                        </ul>
+
+                        <div class="tab-content py-3">
+                            <!-- X% of Y Calculator -->
+                            <div class="tab-pane fade show active" id="percent-of" role="tabpanel" aria-labelledby="percent-of-tab">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="percent-value" step="any" placeholder="Percentage">
+                                            <label for="percent-value">Percentage (%)</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-1 text-center">
+                                        <span class="fw-bold">of</span>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="of-value" step="any" placeholder="Number">
+                                            <label for="of-value">Number</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <button class="btn btn-primary w-100" id="calculate-percent-of">Calculate</button>
+                                    </div>
+                                </div>
+                                <div class="result-box mt-3 p-3 bg-light rounded" id="percent-of-result">
+                                    The result will appear here.
+                                </div>
+                                <div class="mt-3">
+                                    <h6>Examples:</h6>
+                                    <ul>
+                                        <li>20% of 80 = 16</li>
+                                        <li>25% of 120 = 30</li>
+                                        <li>75% of 200 = 150</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- X is what % of Y Calculator -->
+                            <div class="tab-pane fade" id="x-is-what-percent" role="tabpanel" aria-labelledby="x-is-what-percent-tab">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="part-value" step="any" placeholder="Part">
+                                            <label for="part-value">Part Value</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="total-value" step="any" placeholder="Total">
+                                            <label for="total-value">Total Value</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button class="btn btn-primary w-100" id="calculate-what-percent">Calculate</button>
+                                    </div>
+                                </div>
+                                <div class="result-box mt-3 p-3 bg-light rounded" id="what-percent-result">
+                                    The result will appear here.
+                                </div>
+                                <div class="mt-3">
+                                    <h6>Examples:</h6>
+                                    <ul>
+                                        <li>20 is 25% of 80</li>
+                                        <li>15 is 30% of 50</li>
+                                        <li>45 is 30% of 150</li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Percentage Change Calculator -->
+                            <div class="tab-pane fade" id="percent-change" role="tabpanel" aria-labelledby="percent-change-tab">
+                                <div class="row g-3 align-items-center">
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="original-value" step="any" placeholder="Original">
+                                            <label for="original-value">Original Value</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-floating">
+                                            <input type="number" class="form-control" id="new-value" step="any" placeholder="New">
+                                            <label for="new-value">New Value</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <button class="btn btn-primary w-100" id="calculate-percent-change">Calculate</button>
+                                    </div>
+                                </div>
+                                <div class="result-box mt-3 p-3 bg-light rounded" id="percent-change-result">
+                                    The result will appear here.
+                                </div>
+                                <div class="mt-3">
+                                    <h6>Examples:</h6>
+                                    <ul>
+                                        <li>From 100 to 120 = 20% increase</li>
+                                        <li>From 80 to 60 = 25% decrease</li>
+                                        <li>From 200 to 300 = 50% increase</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">History</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="calculation-history">
+                                <thead>
+                                    <tr>
+                                        <th>Calculation Type</th>
+                                        <th>Inputs</th>
+                                        <th>Result</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- History will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <button class="btn btn-outline-danger" id="clear-history">Clear History</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>How to Use This Percentage Calculator</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Finding a Percentage of a Number</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Select the "X% of Y" tab</li>
+                                    <li>Enter the percentage value in the first field</li>
+                                    <li>Enter the number in the second field</li>
+                                    <li>Click "Calculate" to see the result</li>
+                                </ol>
+                                <p class="mb-0"><strong>Example:</strong> To find 15% of 200, enter 15 in the first field and 200 in the second field.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Finding What Percentage X is of Y</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Select the "X is what % of Y" tab</li>
+                                    <li>Enter the part value in the first field</li>
+                                    <li>Enter the total value in the second field</li>
+                                    <li>Click "Calculate" to see the percentage</li>
+                                </ol>
+                                <p class="mb-0"><strong>Example:</strong> To find what percentage 30 is of 150, enter 30 in the first field and 150 in the second field.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Calculating Percentage Change</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Select the "Percentage Change" tab</li>
+                                    <li>Enter the original value in the first field</li>
+                                    <li>Enter the new value in the second field</li>
+                                    <li>Click "Calculate" to see the percentage change</li>
+                                </ol>
+                                <p class="mb-0"><strong>Example:</strong> To find the percentage change from 80 to 100, enter 80 in the first field and 100 in the second field.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle me-2"></i>Percentage Formula Reference</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>X% of Y:</strong><br>
+                            (X/100) × Y = Result</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>X is what % of Y:</strong><br>
+                            (X/Y) × 100 = Percentage</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Percentage Change:</strong><br>
+                            ((New - Original)/Original) × 100 = % Change</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements for X% of Y
+            const percentValue = document.getElementById('percent-value');
+            const ofValue = document.getElementById('of-value');
+            const calculatePercentOfBtn = document.getElementById('calculate-percent-of');
+            const percentOfResult = document.getElementById('percent-of-result');
+
+            // Elements for X is what % of Y
+            const partValue = document.getElementById('part-value');
+            const totalValue = document.getElementById('total-value');
+            const calculateWhatPercentBtn = document.getElementById('calculate-what-percent');
+            const whatPercentResult = document.getElementById('what-percent-result');
+
+            // Elements for Percentage Change
+            const originalValue = document.getElementById('original-value');
+            const newValue = document.getElementById('new-value');
+            const calculatePercentChangeBtn = document.getElementById('calculate-percent-change');
+            const percentChangeResult = document.getElementById('percent-change-result');
+
+            // History elements
+            const calculationHistory = document.getElementById('calculation-history').querySelector('tbody');
+            const clearHistoryBtn = document.getElementById('clear-history');
+
+            // Load history from localStorage if available
+            let history = JSON.parse(localStorage.getItem('percentageCalculatorHistory')) || [];
+            renderHistory();
+
+            // Calculate X% of Y
+            calculatePercentOfBtn.addEventListener('click', function() {
+                const percent = parseFloat(percentValue.value);
+                const value = parseFloat(ofValue.value);
+
+                if (isNaN(percent) || isNaN(value)) {
+                    percentOfResult.innerHTML = '<div class="alert alert-danger mb-0">Please enter valid numbers.</div>';
+                    return;
+                }
+
+                const result = (percent / 100) * value;
+                percentOfResult.innerHTML = `<div class="alert alert-success mb-0">
+                    <span class="h4">${percent}% of ${value} = ${result.toLocaleString('en-US', {maximumFractionDigits: 4})}</span>
+                </div>`;
+
+                // Add to history
+                addToHistory('X% of Y', `${percent}% of ${value}`, result.toLocaleString('en-US', {maximumFractionDigits: 4}));
+            });
+
+            // Calculate X is what % of Y
+            calculateWhatPercentBtn.addEventListener('click', function() {
+                const part = parseFloat(partValue.value);
+                const total = parseFloat(totalValue.value);
+
+                if (isNaN(part) || isNaN(total)) {
+                    whatPercentResult.innerHTML = '<div class="alert alert-danger mb-0">Please enter valid numbers.</div>';
+                    return;
+                }
+
+                if (total === 0) {
+                    whatPercentResult.innerHTML = '<div class="alert alert-danger mb-0">Total value cannot be zero.</div>';
+                    return;
+                }
+
+                const result = (part / total) * 100;
+                whatPercentResult.innerHTML = `<div class="alert alert-success mb-0">
+                    <span class="h4">${part} is ${result.toLocaleString('en-US', {maximumFractionDigits: 2})}% of ${total}</span>
+                </div>`;
+
+                // Add to history
+                addToHistory('X is what % of Y', `${part} of ${total}`, `${result.toLocaleString('en-US', {maximumFractionDigits: 2})}%`);
+            });
+
+            // Calculate Percentage Change
+            calculatePercentChangeBtn.addEventListener('click', function() {
+                const original = parseFloat(originalValue.value);
+                const newVal = parseFloat(newValue.value);
+
+                if (isNaN(original) || isNaN(newVal)) {
+                    percentChangeResult.innerHTML = '<div class="alert alert-danger mb-0">Please enter valid numbers.</div>';
+                    return;
+                }
+
+                if (original === 0) {
+                    percentChangeResult.innerHTML = '<div class="alert alert-danger mb-0">Original value cannot be zero.</div>';
+                    return;
+                }
+
+                const change = ((newVal - original) / Math.abs(original)) * 100;
+                const increaseOrDecrease = change >= 0 ? 'increase' : 'decrease';
+                
+                percentChangeResult.innerHTML = `<div class="alert alert-success mb-0">
+                    <span class="h4">Percentage ${increaseOrDecrease}: ${Math.abs(change).toLocaleString('en-US', {maximumFractionDigits: 2})}%</span>
+                </div>`;
+
+                // Add to history
+                addToHistory('Percentage Change', `From ${original} to ${newVal}`, 
+                    `${Math.abs(change).toLocaleString('en-US', {maximumFractionDigits: 2})}% ${increaseOrDecrease}`);
+            });
+
+            // Add calculation to history
+            function addToHistory(type, inputs, result) {
+                // Limit history to 10 items
+                if (history.length >= 10) {
+                    history.shift();
+                }
+
+                history.push({
+                    type: type,
+                    inputs: inputs,
+                    result: result,
+                    timestamp: new Date().toISOString()
+                });
+
+                // Save to localStorage
+                localStorage.setItem('percentageCalculatorHistory', JSON.stringify(history));
+
+                // Update displayed history
+                renderHistory();
+            }
+
+            // Render calculation history
+            function renderHistory() {
+                calculationHistory.innerHTML = '';
+
+                if (history.length === 0) {
+                    const row = document.createElement('tr');
+                    row.innerHTML = '<td colspan="3" class="text-center">No calculations yet</td>';
+                    calculationHistory.appendChild(row);
+                    return;
+                }
+
+                // Display the most recent calculations first
+                for (let i = history.length - 1; i >= 0; i--) {
+                    const calculation = history[i];
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${calculation.type}</td>
+                        <td>${calculation.inputs}</td>
+                        <td>${calculation.result}</td>
+                    `;
+                    
+                    calculationHistory.appendChild(row);
+                }
+            }
+
+            // Clear history
+            clearHistoryBtn.addEventListener('click', function() {
+                if (confirm('Are you sure you want to clear your calculation history?')) {
+                    history = [];
+                    localStorage.removeItem('percentageCalculatorHistory');
+                    renderHistory();
+                }
+            });
+
+            // Input validation - only allow numbers and decimal points
+            const numberInputs = document.querySelectorAll('input[type="number"]');
+            numberInputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    this.value = this.value.replace(/[^0-9.-]/g, '');
+                });
+            });
+
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

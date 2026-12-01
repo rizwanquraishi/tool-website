@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator - Multi-Tools</title>
+    <meta name="description" content="Perform complex mathematical calculations with our free online Scientific Calculator. Includes trigonometric functions, logarithms, statistics, and more.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .calculator {
+            max-width: 450px;
+            margin: 0 auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        .calc-screen {
+            font-family: monospace;
+            font-size: 1.5rem;
+            min-height: 80px;
+            text-align: right;
+            padding: 10px 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            resize: none;
+            overflow-y: auto;
+        }
+        .history-screen {
+            font-family: monospace;
+            font-size: 0.875rem;
+            min-height: 80px;
+            max-height: 120px;
+            text-align: right;
+            padding: 10px 15px;
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            overflow-y: auto;
+            color: #6c757d;
+        }
+        .calc-button {
+            width: 100%;
+            font-size: 1.25rem;
+            padding: 10px 0;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+        .calc-button.operator {
+            background-color: #e9ecef;
+        }
+        .calc-button.function {
+            background-color: #d8e2dc;
+        }
+        .calc-button.memory {
+            background-color: #d5bdaf;
+        }
+        .calc-button.equal {
+            background-color: #007bff;
+            color: white;
+        }
+        .calc-button.clear {
+            background-color: #dc3545;
+            color: white;
+        }
+        .calc-button.backspace {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        .calc-button.number {
+            background-color: #f8f9fa;
+        }
+        .calc-mode-toggle {
+            margin-bottom: 15px;
+        }
+        .scientific-buttons {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-calculator tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Scientific Calculator</h1>
+                <div class="tool-description">
+                    <p>Perform advanced mathematical calculations with our free online Scientific Calculator. This tool provides all the standard functions of a basic calculator plus scientific functions including trigonometry, logarithms, exponents, statistics, and more. Perfect for students, engineers, scientists, or anyone needing complex math operations.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="calculator">
+                    <div class="card">
+                        <div class="card-body">
+                            <!-- Calculator Display -->
+                            <div class="mb-3">
+                                <div class="history-screen mb-2" id="history-display"></div>
+                                <div class="calc-screen" id="display">0</div>
+                            </div>
+                            
+                            <!-- Calculator Mode Toggle -->
+                            <div class="calc-mode-toggle text-center mb-3">
+                                <div class="btn-group" role="group" aria-label="Calculator Mode">
+                                    <input type="radio" class="btn-check" name="calc-mode" id="basic-mode" autocomplete="off" checked>
+                                    <label class="btn btn-outline-primary" for="basic-mode">Basic</label>
+                                    
+                                    <input type="radio" class="btn-check" name="calc-mode" id="scientific-mode" autocomplete="off">
+                                    <label class="btn btn-outline-primary" for="scientific-mode">Scientific</label>
+                                </div>
+                            </div>
+                            
+                            <!-- Calculator Keypad -->
+                            <div class="row">
+                                <!-- Memory Buttons -->
+                                <div class="col-12 mb-2">
+                                    <div class="row g-1">
+                                        <div class="col-3">
+                                            <button class="btn calc-button memory" data-action="memory-clear">MC</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button memory" data-action="memory-recall">MR</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button memory" data-action="memory-add">M+</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button memory" data-action="memory-subtract">M-</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Scientific Functions (hidden by default) -->
+                                <div class="col-12 scientific-buttons mb-2">
+                                    <div class="row g-1">
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="sin">sin</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="cos">cos</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="tan">tan</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="pi">π</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12 scientific-buttons mb-2">
+                                    <div class="row g-1">
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="log">log</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="ln">ln</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="exp">e^x</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="e">e</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12 scientific-buttons mb-2">
+                                    <div class="row g-1">
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="sqrt">√</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="square">x²</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="power">x^y</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="factorial">x!</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12 scientific-buttons mb-2">
+                                    <div class="row g-1">
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="rad-deg">Rad/Deg</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="mod">Mod</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="abs">|x|</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button function" data-action="random">Rand</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Basic Calculator Buttons -->
+                                <div class="col-12">
+                                    <div class="row g-1">
+                                        <div class="col-3">
+                                            <button class="btn calc-button clear" data-action="clear">C</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button backspace" data-action="backspace">⌫</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button operator" data-action="percent">%</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button operator" data-action="divide">÷</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <div class="row g-1">
+                                        <div class="col-3">
+                                            <button class="btn calc-button number" data-number="7">7</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button number" data-number="8">8</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button number" data-number="9">9</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button operator" data-action="multiply">×</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <div class="row g-1">
+                                        <div class="col-3">
+                                            <button class="btn calc-button number" data-number="4">4</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button number" data-number="5">5</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button number" data-number="6">6</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button operator" data-action="subtract">-</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <div class="row g-1">
+                                        <div class="col-3">
+                                            <button class="btn calc-button number" data-number="1">1</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button number" data-number="2">2</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button number" data-number="3">3</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button operator" data-action="add">+</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-12">
+                                    <div class="row g-1">
+                                        <div class="col-3">
+                                            <button class="btn calc-button number" data-number="0">0</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button number" data-action="decimal">.</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button operator" data-action="negate">±</button>
+                                        </div>
+                                        <div class="col-3">
+                                            <button class="btn calc-button equal" data-action="calculate">=</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output (Calculator History) -->
+            <div class="tool-output mt-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Calculation History</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group" id="calculation-history">
+                            <li class="list-group-item text-center text-muted">No calculations yet</li>
+                        </ul>
+                        <div class="text-center mt-3">
+                            <button class="btn btn-outline-danger" id="clear-history">Clear History</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>How to Use This Scientific Calculator</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Basic Operations</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul>
+                                    <li><strong>Addition (+):</strong> Add numbers together</li>
+                                    <li><strong>Subtraction (-):</strong> Find the difference between numbers</li>
+                                    <li><strong>Multiplication (×):</strong> Multiply numbers together</li>
+                                    <li><strong>Division (÷):</strong> Divide one number by another</li>
+                                    <li><strong>Decimal Point (.):</strong> Enter decimal numbers</li>
+                                    <li><strong>Equals (=):</strong> Calculate the result</li>
+                                    <li><strong>Clear (C):</strong> Reset the calculator</li>
+                                    <li><strong>Backspace (⌫):</strong> Delete the last digit</li>
+                                    <li><strong>Percentage (%):</strong> Calculate percentages</li>
+                                    <li><strong>Negate (±):</strong> Change a number from positive to negative or vice versa</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Scientific Functions</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul>
+                                    <li><strong>Trigonometric Functions:</strong> sin, cos, tan</li>
+                                    <li><strong>Logarithmic Functions:</strong> log (base 10), ln (natural log)</li>
+                                    <li><strong>Constants:</strong> π (pi), e (Euler's number)</li>
+                                    <li><strong>Powers:</strong> x² (square), x^y (power), e^x (exponential)</li>
+                                    <li><strong>Square Root (√):</strong> Calculate the square root</li>
+                                    <li><strong>Factorial (x!):</strong> Calculate the factorial of a number</li>
+                                    <li><strong>Absolute Value (|x|):</strong> The positive value of a number</li>
+                                    <li><strong>Random (Rand):</strong> Generate a random number between 0 and 1</li>
+                                    <li><strong>Rad/Deg:</strong> Toggle between radians and degrees</li>
+                                    <li><strong>Mod:</strong> Calculate the remainder after division</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">Memory Functions</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <ul>
+                                    <li><strong>MC (Memory Clear):</strong> Clear the stored value from memory</li>
+                                    <li><strong>MR (Memory Recall):</strong> Recall the value stored in memory</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <ul>
+                                    <li><strong>M+ (Memory Add):</strong> Add the displayed value to memory</li>
+                                    <li><strong>M- (Memory Subtract):</strong> Subtract the displayed value from memory</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle me-2"></i>Calculator Tips</h5>
+                    <ul>
+                        <li>Switch between Basic and Scientific modes using the toggle buttons</li>
+                        <li>Your calculation history is saved and displayed below the calculator</li>
+                        <li>For complex calculations, the order of operations (PEMDAS) is followed</li>
+                        <li>Trigonometric functions can be calculated in either radians or degrees</li>
+                        <li>The calculator will indicate when a calculation error occurs</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const display = document.getElementById('display');
+            const historyDisplay = document.getElementById('history-display');
+            const calculationHistory = document.getElementById('calculation-history');
+            const clearHistoryBtn = document.getElementById('clear-history');
+            const basicModeBtn = document.getElementById('basic-mode');
+            const scientificModeBtn = document.getElementById('scientific-mode');
+            const scientificButtons = document.querySelectorAll('.scientific-buttons');
+            
+            // Calculator state
+            let currentInput = '0';
+            let currentCalculation = '';
+            let lastResult = null;
+            let memory = 0;
+            let isInRadianMode = true;
+            let waitingForOperand = false;
+            let history = [];
+            
+            // Load history from localStorage if available
+            const savedHistory = localStorage.getItem('calculatorHistory');
+            if (savedHistory) {
+                history = JSON.parse(savedHistory);
+                updateHistoryUI();
+            }
+            
+            // Update calculator display
+            function updateDisplay() {
+                display.textContent = currentInput;
+                historyDisplay.textContent = currentCalculation;
+            }
+            
+            // Format number for display
+            function formatNumber(num) {
+                if (Number.isNaN(num) || !Number.isFinite(num)) {
+                    return num.toString();
+                }
+                
+                // Convert to string and remove trailing zeros for decimal numbers
+                const numStr = num.toString();
+                if (numStr.includes('e')) {
+                    return numStr; // Keep scientific notation as is
+                }
+                
+                if (numStr.includes('.')) {
+                    return parseFloat(numStr).toLocaleString('en-US', {
+                        maximumFractionDigits: 10,
+                        useGrouping: true
+                    });
+                }
+                
+                return parseFloat(numStr).toLocaleString('en-US');
+            }
+            
+            // Clear calculator
+            function clearCalculator() {
+                currentInput = '0';
+                currentCalculation = '';
+                waitingForOperand = false;
+                updateDisplay();
+            }
+            
+            // Perform calculation
+            function calculate() {
+                try {
+                    // Create a math scope with constants and functions
+                    const scope = {
+                        pi: Math.PI,
+                        e: Math.E
+                    };
+                    
+                    // Prepare expression for evaluation
+                    let expression = currentCalculation;
+                    
+                    // Replace UI symbols with JavaScript operators
+                    expression = expression.replace(/×/g, '*')
+                                          .replace(/÷/g, '/')
+                                          .replace(/π/g, 'pi')
+                                          .replace(/\^/g, '**')
+                                          .replace(/mod/g, '%');
+                    
+                    // Evaluate the expression
+                    const result = math.evaluate(expression, scope);
+                    
+                    // Add to history
+                    const historyItem = {
+                        expression: currentCalculation,
+                        result: formatNumber(result),
+                        timestamp: new Date().toISOString()
+                    };
+                    
+                    history.unshift(historyItem);
+                    if (history.length > 10) {
+                        history.pop();
+                    }
+                    
+                    // Save to localStorage
+                    localStorage.setItem('calculatorHistory', JSON.stringify(history));
+                    
+                    // Update history UI
+                    updateHistoryUI();
+                    
+                    // Update display with result
+                    lastResult = result;
+                    currentInput = formatNumber(result);
+                    currentCalculation = '';
+                    waitingForOperand = true;
+                    
+                } catch (error) {
+                    currentInput = 'Error';
+                    waitingForOperand = true;
+                }
+                
+                updateDisplay();
+            }
+            
+            // Update history UI
+            function updateHistoryUI() {
+                calculationHistory.innerHTML = '';
+                
+                if (history.length === 0) {
+                    calculationHistory.innerHTML = '<li class="list-group-item text-center text-muted">No calculations yet</li>';
+                    return;
+                }
+                
+                history.forEach((item, index) => {
+                    const listItem = document.createElement('li');
+                    listItem.className = 'list-group-item';
+                    listItem.innerHTML = `
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>${item.expression} = <strong>${item.result}</strong></div>
+                            <button class="btn btn-sm btn-outline-primary use-result-btn" data-index="${index}">
+                                <i class="fas fa-arrow-up"></i>
+                            </button>
+                        </div>
+                    `;
+                    calculationHistory.appendChild(listItem);
+                });
+                
+                // Add event listeners to "use result" buttons
+                document.querySelectorAll('.use-result-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const index = parseInt(this.getAttribute('data-index'));
+                        currentInput = history[index].result.replace(/,/g, '');
+                        updateDisplay();
+                    });
+                });
+            }
+            
+            // Handle number button clicks
+            function inputNumber(number) {
+                if (waitingForOperand) {
+                    currentInput = number;
+                    waitingForOperand = false;
+                } else {
+                    currentInput = currentInput === '0' ? number : currentInput + number;
+                }
+                updateDisplay();
+            }
+            
+            // Handle decimal point
+            function inputDecimal() {
+                if (waitingForOperand) {
+                    currentInput = '0.';
+                    waitingForOperand = false;
+                } else if (!currentInput.includes('.')) {
+                    currentInput += '.';
+                }
+                updateDisplay();
+            }
+            
+            // Handle operator
+            function handleOperator(operator) {
+                const inputValue = parseFloat(currentInput.replace(/,/g, ''));
+                
+                if (currentCalculation === '') {
+                    currentCalculation = currentInput;
+                } else if (waitingForOperand) {
+                    // Replace the last operator
+                    currentCalculation = currentCalculation.slice(0, -1) + operator;
+                    updateDisplay();
+                    return;
+                } else {
+                    currentCalculation += currentInput;
+                }
+                
+                currentCalculation += operator;
+                waitingForOperand = true;
+                updateDisplay();
+            }
+            
+            // Handle special functions (sin, cos, etc.)
+            function handleFunction(func) {
+                let inputValue = parseFloat(currentInput.replace(/,/g, ''));
+                
+                try {
+                    switch (func) {
+                        case 'sin':
+                            if (isInRadianMode) {
+                                currentCalculation = `sin(${currentInput})`;
+                            } else {
+                                currentCalculation = `sin(${currentInput}*pi/180)`;
+                            }
+                            break;
+                        case 'cos':
+                            if (isInRadianMode) {
+                                currentCalculation = `cos(${currentInput})`;
+                            } else {
+                                currentCalculation = `cos(${currentInput}*pi/180)`;
+                            }
+                            break;
+                        case 'tan':
+                            if (isInRadianMode) {
+                                currentCalculation = `tan(${currentInput})`;
+                            } else {
+                                currentCalculation = `tan(${currentInput}*pi/180)`;
+                            }
+                            break;
+                        case 'log':
+                            currentCalculation = `log10(${currentInput})`;
+                            break;
+                        case 'ln':
+                            currentCalculation = `log(${currentInput})`;
+                            break;
+                        case 'sqrt':
+                            currentCalculation = `sqrt(${currentInput})`;
+                            break;
+                        case 'square':
+                            currentCalculation = `(${currentInput})^2`;
+                            break;
+                        case 'exp':
+                            currentCalculation = `e^(${currentInput})`;
+                            break;
+                        case 'power':
+                            currentCalculation = `${currentInput}^`;
+                            waitingForOperand = true;
+                            updateDisplay();
+                            return;
+                        case 'factorial':
+                            if (inputValue < 0 || !Number.isInteger(inputValue)) {
+                                currentInput = 'Error';
+                                updateDisplay();
+                                return;
+                            }
+                            currentCalculation = `factorial(${currentInput})`;
+                            break;
+                        case 'pi':
+                            currentInput = Math.PI.toString();
+                            updateDisplay();
+                            return;
+                        case 'e':
+                            currentInput = Math.E.toString();
+                            updateDisplay();
+                            return;
+                        case 'rad-deg':
+                            isInRadianMode = !isInRadianMode;
+                            const modeButton = document.querySelector('[data-action="rad-deg"]');
+                            modeButton.textContent = isInRadianMode ? 'Rad' : 'Deg';
+                            return;
+                        case 'abs':
+                            currentCalculation = `abs(${currentInput})`;
+                            break;
+                        case 'random':
+                            currentInput = Math.random().toString();
+                            updateDisplay();
+                            return;
+                        case 'mod':
+                            currentCalculation = `${currentInput} mod `;
+                            waitingForOperand = true;
+                            updateDisplay();
+                            return;
+                    }
+                    
+                    calculate();
+                } catch (error) {
+                    currentInput = 'Error';
+                    waitingForOperand = true;
+                    updateDisplay();
+                }
+            }
+            
+            // Handle memory operations
+            function handleMemory(operation) {
+                const inputValue = parseFloat(currentInput.replace(/,/g, ''));
+                
+                switch (operation) {
+                    case 'memory-clear':
+                        memory = 0;
+                        break;
+                    case 'memory-recall':
+                        currentInput = memory.toString();
+                        waitingForOperand = false;
+                        break;
+                    case 'memory-add':
+                        memory += inputValue;
+                        waitingForOperand = true;
+                        break;
+                    case 'memory-subtract':
+                        memory -= inputValue;
+                        waitingForOperand = true;
+                        break;
+                }
+                
+                updateDisplay();
+            }
+            
+            // Handle percentage
+            function handlePercentage() {
+                const inputValue = parseFloat(currentInput.replace(/,/g, ''));
+                currentInput = (inputValue / 100).toString();
+                updateDisplay();
+            }
+            
+            // Handle negation
+            function handleNegate() {
+                const inputValue = parseFloat(currentInput.replace(/,/g, ''));
+                currentInput = (-inputValue).toString();
+                updateDisplay();
+            }
+            
+            // Handle backspace
+            function handleBackspace() {
+                if (currentInput.length > 1) {
+                    currentInput = currentInput.slice(0, -1);
+                } else {
+                    currentInput = '0';
+                }
+                updateDisplay();
+            }
+            
+            // Add event listeners for number buttons
+            document.querySelectorAll('[data-number]').forEach(button => {
+                button.addEventListener('click', () => {
+                    inputNumber(button.getAttribute('data-number'));
+                });
+            });
+            
+            // Add event listeners for action buttons
+            document.querySelectorAll('[data-action]').forEach(button => {
+                button.addEventListener('click', () => {
+                    const action = button.getAttribute('data-action');
+                    
+                    switch (action) {
+                        case 'clear':
+                            clearCalculator();
+                            break;
+                        case 'calculate':
+                            if (currentCalculation !== '') {
+                                currentCalculation += currentInput;
+                                calculate();
+                            }
+                            break;
+                        case 'add':
+                            handleOperator('+');
+                            break;
+                        case 'subtract':
+                            handleOperator('-');
+                            break;
+                        case 'multiply':
+                            handleOperator('×');
+                            break;
+                        case 'divide':
+                            handleOperator('÷');
+                            break;
+                        case 'decimal':
+                            inputDecimal();
+                            break;
+                        case 'percent':
+                            handlePercentage();
+                            break;
+                        case 'negate':
+                            handleNegate();
+                            break;
+                        case 'backspace':
+                            handleBackspace();
+                            break;
+                        default:
+                            // Handle functions and memory operations
+                            if (action.startsWith('memory-')) {
+                                handleMemory(action);
+                            } else {
+                                handleFunction(action);
+                            }
+                            break;
+                    }
+                });
+            });
+            
+            // Clear history button
+            clearHistoryBtn.addEventListener('click', function() {
+                history = [];
+                localStorage.removeItem('calculatorHistory');
+                updateHistoryUI();
+            });
+            
+            // Toggle calculator mode
+            basicModeBtn.addEventListener('change', function() {
+                if (this.checked) {
+                    scientificButtons.forEach(el => el.style.display = 'none');
+                }
+            });
+            
+            scientificModeBtn.addEventListener('change', function() {
+                if (this.checked) {
+                    scientificButtons.forEach(el => el.style.display = 'block');
+                }
+            });
+            
+            // Initialize keyboard support
+            document.addEventListener('keydown', function(event) {
+                const key = event.key;
+                
+                // Prevent default action for calculator keys
+                if (/[0-9+\-*/.=]/.test(key) || key === 'Enter' || key === 'Escape' || key === 'Backspace') {
+                    event.preventDefault();
+                }
+                
+                if (/[0-9]/.test(key)) {
+                    inputNumber(key);
+                } else {
+                    switch (key) {
+                        case '+':
+                            handleOperator('+');
+                            break;
+                        case '-':
+                            handleOperator('-');
+                            break;
+                        case '*':
+                            handleOperator('×');
+                            break;
+                        case '/':
+                            handleOperator('÷');
+                            break;
+                        case '.':
+                            inputDecimal();
+                            break;
+                        case '=':
+                        case 'Enter':
+                            if (currentCalculation !== '') {
+                                currentCalculation += currentInput;
+                                calculate();
+                            }
+                            break;
+                        case 'Escape':
+                            clearCalculator();
+                            break;
+                        case 'Backspace':
+                            handleBackspace();
+                            break;
+                    }
+                }
+            });
+            
+            // Initialize display
+            updateDisplay();
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool from URL
+            const currentPageUrl = window.location.pathname;
+            const currentToolId = currentPageUrl.split('/').pop().replace('.html', '');
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html> 

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Convert speed between different units including miles per hour, kilometers per hour, meters per second, feet per second, knots, and more with this free online speed converter.">
+    <title>Speed Converter - Convert Between MPH, KPH, M/S and More</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.3.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Header -->
+            <div class="col-12" id="header"></div>
+
+            <!-- Main Content -->
+            <div class="col-12 col-lg-8 col-xxl-9">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header d-flex align-items-center">
+                        <i class="fas fa-tachometer-alt text-primary me-2"></i>
+                        <h1 class="h5 mb-0">Speed Converter</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">
+                            Convert speed between different units including miles per hour (mph), kilometers per hour (kph), 
+                            meters per second (m/s), feet per second (ft/s), knots, and more.
+                        </p>
+                        
+                        <!-- Tool Controls -->
+                        <div class="tool-controls mb-4">
+                            <form id="converter-form" class="row g-3">
+                                <div class="col-md-12">
+                                    <div class="input-group mb-3">
+                                        <input type="number" class="form-control" id="valueInput" placeholder="Enter value" step="any" required>
+                                        <select class="form-select" id="fromUnit">
+                                            <option value="mph">Miles per hour (mph)</option>
+                                            <option value="kph">Kilometers per hour (km/h)</option>
+                                            <option value="mps">Meters per second (m/s)</option>
+                                            <option value="fps">Feet per second (ft/s)</option>
+                                            <option value="knot">Knots</option>
+                                            <option value="mach">Mach</option>
+                                            <option value="c">Speed of light (c)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-12">
+                                    <div class="d-flex justify-content-center mb-3">
+                                        <button type="button" id="swapBtn" class="btn btn-outline-secondary">
+                                            <i class="fas fa-exchange-alt"></i> Swap
+                                        </button>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-12">
+                                    <div class="input-group mb-3">
+                                        <input type="number" class="form-control" id="resultInput" placeholder="Result" step="any" readonly>
+                                        <select class="form-select" id="toUnit">
+                                            <option value="kph">Kilometers per hour (km/h)</option>
+                                            <option value="mph">Miles per hour (mph)</option>
+                                            <option value="mps">Meters per second (m/s)</option>
+                                            <option value="fps">Feet per second (ft/s)</option>
+                                            <option value="knot">Knots</option>
+                                            <option value="mach">Mach</option>
+                                            <option value="c">Speed of light (c)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-12">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-calculator me-2"></i>Convert
+                                        </button>
+                                        <button type="button" id="resetBtn" class="btn btn-secondary">
+                                            <i class="fas fa-redo me-2"></i>Reset
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        
+                        <!-- Output Section -->
+                        <div class="tool-output mb-4">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h2 class="h6 mb-0">Conversion Results</h2>
+                                </div>
+                                <div class="card-body">
+                                    <div id="resultDetails" class="mb-3 d-none">
+                                        <div class="alert alert-success mb-3">
+                                            <span id="conversionText"></span>
+                                        </div>
+                                        
+                                        <h3 class="h6 mb-3">All Conversions:</h3>
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered table-striped table-sm">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Unit</th>
+                                                        <th>Value</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="allConversions">
+                                                    <!-- Will be populated with JavaScript -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    
+                                    <div id="conversionHistory" class="mb-3 d-none">
+                                        <h3 class="h6 mb-3">Conversion History:</h3>
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered table-striped table-sm">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>From</th>
+                                                        <th>To</th>
+                                                        <th>Value</th>
+                                                        <th>Result</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody id="historyBody">
+                                                    <!-- Will be populated with JavaScript -->
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <h3 class="h6 mb-3">Common Speed References:</h3>
+                                        <div class="table-responsive">
+                                            <table class="table table-bordered table-sm">
+                                                <thead class="table-light">
+                                                    <tr>
+                                                        <th>Description</th>
+                                                        <th>Speed</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr>
+                                                        <td>Average walking speed</td>
+                                                        <td>3-4 mph (5-6.5 km/h)</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Average running speed</td>
+                                                        <td>8-12 mph (13-19 km/h)</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Highway speed limit (US)</td>
+                                                        <td>65-70 mph (105-113 km/h)</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>High-speed train</td>
+                                                        <td>150-220 mph (240-350 km/h)</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Speed of sound (at sea level)</td>
+                                                        <td>767 mph (1,235 km/h, Mach 1)</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Earth's orbital speed</td>
+                                                        <td>67,000 mph (107,000 km/h)</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>Speed of light in vacuum</td>
+                                                        <td>670,616,629 mph (1,079,252,849 km/h)</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Instructions Section -->
+                        <div class="tool-instructions mb-4">
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h2 class="h6 mb-0">How to Use the Speed Converter</h2>
+                                </div>
+                                <div class="card-body">
+                                    <ol class="mb-0">
+                                        <li>Enter the value you want to convert in the top input field.</li>
+                                        <li>Select the unit you're converting from in the dropdown menu.</li>
+                                        <li>Select the unit you want to convert to in the bottom dropdown menu.</li>
+                                        <li>Click the "Convert" button to perform the conversion.</li>
+                                        <li>View the result and additional conversions in the "Conversion Results" section.</li>
+                                        <li>Use the "Swap" button to quickly switch between "from" and "to" units.</li>
+                                        <li>Click "Reset" to clear all inputs and start over.</li>
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Related Tools Section -->
+                        <div class="related-tools mb-4">
+                            <h2 class="h6 mb-3">Related Tools</h2>
+                            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3" id="relatedTools">
+                                <!-- Will be populated with JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <!-- Ad Space -->
+                        <div class="ad-space text-center mb-4">
+                            <div class="card">
+                                <div class="card-body">
+                                    <p class="text-muted">Advertisement Space</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="col-12 col-lg-4 col-xxl-3">
+                <div id="sidebar"></div>
+            </div>
+            
+            <!-- Footer -->
+            <div class="col-12" id="footer"></div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/assets/js/common.js"></script>
+    <script src="/assets/js/tools-data.js"></script>
+    <script>
+        // Conversion factors to meters per second (base unit)
+        const conversionFactors = {
+            mps: 1, // meters per second (base unit)
+            kph: 0.277778, // kilometers per hour to m/s
+            mph: 0.44704, // miles per hour to m/s
+            fps: 0.3048, // feet per second to m/s
+            knot: 0.514444, // knots to m/s
+            mach: 343, // mach to m/s (approximate, at sea level)
+            c: 299792458 // speed of light in m/s
+        };
+
+        // Unit labels for display
+        const unitLabels = {
+            mps: "meters per second (m/s)",
+            kph: "kilometers per hour (km/h)",
+            mph: "miles per hour (mph)",
+            fps: "feet per second (ft/s)",
+            knot: "knots",
+            mach: "Mach",
+            c: "speed of light (c)"
+        };
+
+        // Max history items to store
+        const MAX_HISTORY = 5;
+        let conversionHistory = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('converter-form');
+            const valueInput = document.getElementById('valueInput');
+            const fromUnit = document.getElementById('fromUnit');
+            const toUnit = document.getElementById('toUnit');
+            const resultInput = document.getElementById('resultInput');
+            const swapBtn = document.getElementById('swapBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const resultDetails = document.getElementById('resultDetails');
+            const conversionText = document.getElementById('conversionText');
+            const allConversions = document.getElementById('allConversions');
+            const conversionHistory = document.getElementById('conversionHistory');
+            const historyBody = document.getElementById('historyBody');
+
+            // Handle form submission
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get form values
+                const value = parseFloat(valueInput.value);
+                const from = fromUnit.value;
+                const to = toUnit.value;
+                
+                if (isNaN(value)) {
+                    alert('Please enter a valid number.');
+                    return;
+                }
+                
+                // Convert the value
+                const result = convertSpeed(value, from, to);
+                resultInput.value = formatNumber(result);
+                
+                // Display conversion text
+                conversionText.textContent = `${formatNumber(value)} ${unitLabels[from]} = ${formatNumber(result)} ${unitLabels[to]}`;
+                
+                // Show all conversions
+                showAllConversions(value, from);
+                
+                // Add to history
+                addToHistory(value, from, to, result);
+                
+                // Show result details
+                resultDetails.classList.remove('d-none');
+            });
+            
+            // Handle swap button click
+            swapBtn.addEventListener('click', function() {
+                const fromValue = fromUnit.value;
+                fromUnit.value = toUnit.value;
+                toUnit.value = fromValue;
+                
+                if (valueInput.value && resultInput.value) {
+                    // Swap values if both inputs have values
+                    const tempValue = valueInput.value;
+                    valueInput.value = resultInput.value;
+                    resultInput.value = tempValue;
+                }
+            });
+            
+            // Handle reset button click
+            resetBtn.addEventListener('click', function() {
+                form.reset();
+                resultInput.value = '';
+                resultDetails.classList.add('d-none');
+            });
+            
+            // Function to convert speed
+            function convertSpeed(value, fromUnit, toUnit) {
+                // Convert to base unit (m/s)
+                const valueInBaseUnit = value * conversionFactors[fromUnit];
+                
+                // Convert from base unit to target unit
+                const result = valueInBaseUnit / conversionFactors[toUnit];
+                
+                return result;
+            }
+            
+            // Function to show all conversions
+            function showAllConversions(value, fromUnit) {
+                // Convert to base unit (m/s)
+                const valueInBaseUnit = value * conversionFactors[fromUnit];
+                
+                // Clear previous conversions
+                allConversions.innerHTML = '';
+                
+                // Generate all conversions
+                for (const unit in conversionFactors) {
+                    const convertedValue = valueInBaseUnit / conversionFactors[unit];
+                    const formattedValue = formatNumber(convertedValue);
+                    
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${unitLabels[unit]}</td>
+                        <td>${formattedValue}</td>
+                    `;
+                    allConversions.appendChild(row);
+                }
+            }
+            
+            // Function to add to history
+            function addToHistory(value, fromUnit, toUnit, result) {
+                // Create history item
+                const historyItem = {
+                    value: value,
+                    fromUnit: fromUnit,
+                    toUnit: toUnit,
+                    result: result,
+                    timestamp: new Date().toISOString()
+                };
+                
+                // Add to history array
+                conversionHistory.unshift(historyItem);
+                
+                // Limit history size
+                if (conversionHistory.length > MAX_HISTORY) {
+                    conversionHistory.pop();
+                }
+                
+                // Update history display
+                updateHistoryDisplay();
+            }
+            
+            // Function to update history display
+            function updateHistoryDisplay() {
+                // Clear history
+                historyBody.innerHTML = '';
+                
+                // Show history container if we have items
+                if (conversionHistory.length > 0) {
+                    conversionHistory.forEach(item => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${formatNumber(item.value)} ${unitLabels[item.fromUnit]}</td>
+                            <td>${unitLabels[item.toUnit]}</td>
+                            <td>${formatNumber(item.value)}</td>
+                            <td>${formatNumber(item.result)}</td>
+                        `;
+                        historyBody.appendChild(row);
+                    });
+                    
+                    conversionHistory.classList.remove('d-none');
+                } else {
+                    conversionHistory.classList.add('d-none');
+                }
+            }
+            
+            // Format number helper function
+            function formatNumber(num) {
+                // If the number is very large or very small, use scientific notation
+                if (Math.abs(num) < 0.000001 || Math.abs(num) > 999999) {
+                    return num.toExponential(6);
+                }
+                
+                // Otherwise, use fixed decimal places based on number size
+                if (Math.abs(num) < 0.01) {
+                    return num.toFixed(6);
+                } else if (Math.abs(num) < 1) {
+                    return num.toFixed(4);
+                } else if (Math.abs(num) < 100) {
+                    return num.toFixed(2);
+                } else {
+                    return num.toFixed(0);
+                }
+            }
+            
+            // Load related tools based on current tool's category
+            const currentToolId = 'speed-converter';
+            populateRelatedTools(currentToolId, 'converters');
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools(currentToolId, category) {
+            const relatedToolsContainer = document.getElementById('relatedTools');
+            
+            // Filter tools data to get related tools in the same category
+            const relatedTools = toolsData.filter(tool => 
+                tool.category === category && tool.id !== currentToolId
+            );
+            
+            // Limit to 6 related tools
+            const limitedTools = relatedTools.slice(0, 6);
+            
+            // Populate the container
+            limitedTools.forEach(tool => {
+                const toolCard = document.createElement('div');
+                toolCard.className = 'col';
+                toolCard.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h3 class="h6 card-title">
+                                <i class="${tool.icon} text-primary me-2"></i>
+                                <a href="${tool.url}" class="text-decoration-none">${tool.name}</a>
+                            </h3>
+                            <p class="card-text small">${tool.description}</p>
+                        </div>
+                    </div>
+                `;
+                relatedToolsContainer.appendChild(toolCard);
+            });
+        }
+    </script>
+</body>
+</html>

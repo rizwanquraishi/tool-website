@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Converter - Multi-Tools Website</title>
+    <meta name="description" content="Convert between binary, decimal, hexadecimal, and octal number systems with this free online tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .result-card {
+            background-color: #f8f9fa;
+            border-left: 4px solid #0d6efd;
+            transition: all 0.3s ease;
+        }
+        .result-card:hover {
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+        }
+        .result-value {
+            font-family: monospace;
+            font-size: 1.2rem;
+            word-break: break-all;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            opacity: 0.7;
+            transition: opacity 0.2s ease;
+        }
+        .copy-btn:hover {
+            opacity: 1;
+        }
+        .nav-tabs .nav-link.active {
+            font-weight: bold;
+            border-bottom: 3px solid #0d6efd;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fas fa-exchange-alt me-2"></i>Binary Converter</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Convert between binary, decimal, hexadecimal, and octal number systems with this free online tool.</p>
+                        
+                        <ul class="nav nav-tabs mb-4" id="conversionTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="binary-tab" data-bs-toggle="tab" data-bs-target="#binary" type="button" role="tab" aria-controls="binary" aria-selected="true">
+                                    <i class="fas fa-code me-1"></i>Binary
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="decimal-tab" data-bs-toggle="tab" data-bs-target="#decimal" type="button" role="tab" aria-controls="decimal" aria-selected="false">
+                                    <i class="fas fa-calculator me-1"></i>Decimal
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="hex-tab" data-bs-toggle="tab" data-bs-target="#hex" type="button" role="tab" aria-controls="hex" aria-selected="false">
+                                    <i class="fas fa-hashtag me-1"></i>Hexadecimal
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="octal-tab" data-bs-toggle="tab" data-bs-target="#octal" type="button" role="tab" aria-controls="octal" aria-selected="false">
+                                    <i class="fas fa-sort-numeric-up me-1"></i>Octal
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content" id="conversionTabContent">
+                            <!-- Binary Tab -->
+                            <div class="tab-pane fade show active" id="binary" role="tabpanel" aria-labelledby="binary-tab">
+                                <div class="mb-3">
+                                    <label for="binaryInput" class="form-label">Binary Number (Base-2)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">2</span>
+                                        <input type="text" class="form-control" id="binaryInput" placeholder="Enter binary number (e.g., 10101010)" pattern="[01]+" maxlength="64">
+                                    </div>
+                                    <div class="form-text">Only 0s and 1s are allowed</div>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-4">
+                                    <button class="btn btn-primary" id="convertFromBinary">
+                                        <i class="fas fa-sync me-1"></i>Convert
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Decimal Tab -->
+                            <div class="tab-pane fade" id="decimal" role="tabpanel" aria-labelledby="decimal-tab">
+                                <div class="mb-3">
+                                    <label for="decimalInput" class="form-label">Decimal Number (Base-10)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">10</span>
+                                        <input type="number" class="form-control" id="decimalInput" placeholder="Enter decimal number (e.g., 170)" min="0" max="18446744073709551615">
+                                    </div>
+                                    <div class="form-text">Enter a positive integer</div>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-4">
+                                    <button class="btn btn-primary" id="convertFromDecimal">
+                                        <i class="fas fa-sync me-1"></i>Convert
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Hexadecimal Tab -->
+                            <div class="tab-pane fade" id="hex" role="tabpanel" aria-labelledby="hex-tab">
+                                <div class="mb-3">
+                                    <label for="hexInput" class="form-label">Hexadecimal Number (Base-16)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">16</span>
+                                        <input type="text" class="form-control" id="hexInput" placeholder="Enter hexadecimal number (e.g., AA)" pattern="[0-9A-Fa-f]+" maxlength="16">
+                                    </div>
+                                    <div class="form-text">Valid characters: 0-9, A-F (case insensitive)</div>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-4">
+                                    <button class="btn btn-primary" id="convertFromHex">
+                                        <i class="fas fa-sync me-1"></i>Convert
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Octal Tab -->
+                            <div class="tab-pane fade" id="octal" role="tabpanel" aria-labelledby="octal-tab">
+                                <div class="mb-3">
+                                    <label for="octalInput" class="form-label">Octal Number (Base-8)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">8</span>
+                                        <input type="text" class="form-control" id="octalInput" placeholder="Enter octal number (e.g., 252)" pattern="[0-7]+" maxlength="22">
+                                    </div>
+                                    <div class="form-text">Valid characters: 0-7</div>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-4">
+                                    <button class="btn btn-primary" id="convertFromOctal">
+                                        <i class="fas fa-sync me-1"></i>Convert
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr>
+                        
+                        <!-- Results Section -->
+                        <h3 class="h5 mb-3">Conversion Results</h3>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="card result-card position-relative">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Binary (Base-2)</h5>
+                                        <div class="result-value" id="binaryResult">0</div>
+                                        <button class="btn btn-sm btn-outline-secondary copy-btn" data-result="binaryResult">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card result-card position-relative">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Decimal (Base-10)</h5>
+                                        <div class="result-value" id="decimalResult">0</div>
+                                        <button class="btn btn-sm btn-outline-secondary copy-btn" data-result="decimalResult">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card result-card position-relative">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Hexadecimal (Base-16)</h5>
+                                        <div class="result-value" id="hexResult">0</div>
+                                        <button class="btn btn-sm btn-outline-secondary copy-btn" data-result="hexResult">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card result-card position-relative">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Octal (Base-8)</h5>
+                                        <div class="result-value" id="octalResult">0</div>
+                                        <button class="btn btn-sm btn-outline-secondary copy-btn" data-result="octalResult">
+                                            <i class="fas fa-copy"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info mt-4" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span>This converter handles positive integers only. For binary numbers, the maximum supported length is 64 bits.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements - inputs
+            const binaryInput = document.getElementById('binaryInput');
+            const decimalInput = document.getElementById('decimalInput');
+            const hexInput = document.getElementById('hexInput');
+            const octalInput = document.getElementById('octalInput');
+            
+            // DOM elements - results
+            const binaryResult = document.getElementById('binaryResult');
+            const decimalResult = document.getElementById('decimalResult');
+            const hexResult = document.getElementById('hexResult');
+            const octalResult = document.getElementById('octalResult');
+            
+            // DOM elements - buttons
+            const convertFromBinary = document.getElementById('convertFromBinary');
+            const convertFromDecimal = document.getElementById('convertFromDecimal');
+            const convertFromHex = document.getElementById('convertFromHex');
+            const convertFromOctal = document.getElementById('convertFromOctal');
+            const copyButtons = document.querySelectorAll('.copy-btn');
+            
+            // Input validation
+            binaryInput.addEventListener('input', function() {
+                this.value = this.value.replace(/[^01]/g, '');
+            });
+            
+            hexInput.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-9A-Fa-f]/g, '');
+            });
+            
+            octalInput.addEventListener('input', function() {
+                this.value = this.value.replace(/[^0-7]/g, '');
+            });
+            
+            // Conversion functions
+            function convertBinary() {
+                const binary = binaryInput.value.trim();
+                if (!binary) {
+                    showError('Please enter a valid binary number');
+                    return;
+                }
+                
+                if (!/^[01]+$/.test(binary)) {
+                    showError('Binary numbers can only contain 0s and 1s');
+                    return;
+                }
+                
+                try {
+                    const decimal = parseInt(binary, 2);
+                    updateResults(binary, decimal);
+                } catch (error) {
+                    showError('Error converting binary: ' + error.message);
+                }
+            }
+            
+            function convertDecimal() {
+                const decimal = decimalInput.value.trim();
+                if (!decimal || isNaN(decimal) || decimal < 0) {
+                    showError('Please enter a valid positive decimal number');
+                    return;
+                }
+                
+                try {
+                    const decimalNum = parseInt(decimal, 10);
+                    updateResults(decimalNum.toString(2), decimalNum);
+                } catch (error) {
+                    showError('Error converting decimal: ' + error.message);
+                }
+            }
+            
+            function convertHex() {
+                const hex = hexInput.value.trim();
+                if (!hex) {
+                    showError('Please enter a valid hexadecimal number');
+                    return;
+                }
+                
+                if (!/^[0-9A-Fa-f]+$/.test(hex)) {
+                    showError('Hexadecimal numbers can only contain 0-9 and A-F');
+                    return;
+                }
+                
+                try {
+                    const decimal = parseInt(hex, 16);
+                    updateResults(decimal.toString(2), decimal);
+                } catch (error) {
+                    showError('Error converting hexadecimal: ' + error.message);
+                }
+            }
+            
+            function convertOctal() {
+                const octal = octalInput.value.trim();
+                if (!octal) {
+                    showError('Please enter a valid octal number');
+                    return;
+                }
+                
+                if (!/^[0-7]+$/.test(octal)) {
+                    showError('Octal numbers can only contain 0-7');
+                    return;
+                }
+                
+                try {
+                    const decimal = parseInt(octal, 8);
+                    updateResults(decimal.toString(2), decimal);
+                } catch (error) {
+                    showError('Error converting octal: ' + error.message);
+                }
+            }
+            
+            // Update all results
+            function updateResults(binary, decimal) {
+                binaryResult.textContent = binary;
+                decimalResult.textContent = decimal;
+                hexResult.textContent = decimal.toString(16).toUpperCase();
+                octalResult.textContent = decimal.toString(8);
+            }
+            
+            // Show error message
+            function showError(message) {
+                alert(message);
+            }
+            
+            // Event listeners for conversion buttons
+            convertFromBinary.addEventListener('click', convertBinary);
+            convertFromDecimal.addEventListener('click', convertDecimal);
+            convertFromHex.addEventListener('click', convertHex);
+            convertFromOctal.addEventListener('click', convertOctal);
+            
+            // Copy to clipboard functionality
+            copyButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const resultId = this.dataset.result;
+                    const resultText = document.getElementById(resultId).textContent;
+                    
+                    navigator.clipboard.writeText(resultText).then(() => {
+                        // Show feedback
+                        const originalHTML = this.innerHTML;
+                        this.innerHTML = '<i class="fas fa-check"></i>';
+                        
+                        setTimeout(() => {
+                            this.innerHTML = originalHTML;
+                        }, 1500);
+                    });
+                });
+            });
+            
+            // Tab change event - clear inputs
+            const tabs = document.querySelectorAll('button[data-bs-toggle="tab"]');
+            tabs.forEach(tab => {
+                tab.addEventListener('shown.bs.tab', function(event) {
+                    // Clear the input field for the newly activated tab
+                    const targetId = event.target.getAttribute('aria-controls');
+                    const input = document.querySelector(`#${targetId}Input`);
+                    if (input) {
+                        input.value = '';
+                    }
+                });
+            });
+            
+            // Initialize with default values
+            updateResults('0', 0);
+        });
+    </script>
+</body>
+</html>

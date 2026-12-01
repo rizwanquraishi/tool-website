@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Post Generator - Multi-Tools Website</title>
+    <meta name="description" content="Generate engaging social media posts for different platforms with this free online tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .topic-input {
+            border-radius: 0.25rem;
+        }
+        .result-container {
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px solid #dee2e6;
+            display: none;
+        }
+        .post-container {
+            margin-top: 1.5rem;
+        }
+        .post-card {
+            margin-bottom: 1.5rem;
+            border-radius: 0.25rem;
+            overflow: hidden;
+            box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+        }
+        .post-header {
+            background-color: #f8f9fa;
+            padding: 1rem;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+        }
+        .platform-icon {
+            font-size: 1.5rem;
+            margin-right: 0.75rem;
+        }
+        .post-content {
+            padding: 1.5rem;
+            background-color: #fff;
+        }
+        .post-actions {
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+            display: flex;
+            justify-content: flex-end;
+        }
+        .platform-tabs .nav-link {
+            color: #495057;
+            border-radius: 0;
+            padding: 0.75rem 1rem;
+        }
+        .platform-tabs .nav-link.active {
+            color: #0d6efd;
+            background-color: transparent;
+            border-bottom: 3px solid #0d6efd;
+            font-weight: bold;
+        }
+        .platform-icon-tab {
+            font-size: 1.2rem;
+            margin-right: 0.5rem;
+        }
+        .instructions-list {
+            counter-reset: step-counter;
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .instructions-list li {
+            position: relative;
+            padding-left: 2.5rem;
+            margin-bottom: 1rem;
+            counter-increment: step-counter;
+        }
+        .instructions-list li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1.8rem;
+            height: 1.8rem;
+            background-color: #0d6efd;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .error-message {
+            display: none;
+            color: #dc3545;
+            margin-top: 1rem;
+        }
+        .tone-badge {
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .tone-badge.selected {
+            background-color: #0d6efd !important;
+            color: white !important;
+        }
+        .character-count {
+            font-size: 0.875rem;
+            color: #6c757d;
+            margin-top: 0.5rem;
+        }
+        .character-count.warning {
+            color: #fd7e14;
+        }
+        .character-count.danger {
+            color: #dc3545;
+        }
+        .instagram-color { color: #C13584; }
+        .facebook-color { color: #3b5998; }
+        .twitter-color { color: #1DA1F2; }
+        .linkedin-color { color: #0077B5; }
+        .tiktok-color { color: #000000; }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fas fa-pen-fancy me-2"></i>Social Media Post Generator</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Generate engaging social media posts for different platforms with this free online tool.</p>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span>Enter your topic or product details, select a platform and tone, and we'll generate a post optimized for that platform.</span>
+                        </div>
+                        
+                        <form id="generateForm">
+                            <div class="mb-3">
+                                <label for="postTopic" class="form-label">What would you like to post about?</label>
+                                <textarea class="form-control topic-input" id="postTopic" rows="3" 
+                                    placeholder="Example: Our new eco-friendly water bottle that keeps drinks cold for 24 hours" required></textarea>
+                                <div class="form-text">Be specific about your product, service, or topic for better results</div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Select platform</label>
+                                <ul class="nav nav-tabs platform-tabs" id="platformTabs" role="tablist">
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link active" id="instagram-tab" data-bs-toggle="tab" data-bs-target="#instagram" type="button" role="tab">
+                                            <i class="fab fa-instagram platform-icon-tab instagram-color"></i>Instagram
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="facebook-tab" data-bs-toggle="tab" data-bs-target="#facebook" type="button" role="tab">
+                                            <i class="fab fa-facebook platform-icon-tab facebook-color"></i>Facebook
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="twitter-tab" data-bs-toggle="tab" data-bs-target="#twitter" type="button" role="tab">
+                                            <i class="fab fa-twitter platform-icon-tab twitter-color"></i>Twitter
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="linkedin-tab" data-bs-toggle="tab" data-bs-target="#linkedin" type="button" role="tab">
+                                            <i class="fab fa-linkedin platform-icon-tab linkedin-color"></i>LinkedIn
+                                        </button>
+                                    </li>
+                                    <li class="nav-item" role="presentation">
+                                        <button class="nav-link" id="tiktok-tab" data-bs-toggle="tab" data-bs-target="#tiktok" type="button" role="tab">
+                                            <i class="fab fa-tiktok platform-icon-tab tiktok-color"></i>TikTok
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Select tone</label>
+                                <div>
+                                    <span class="badge bg-light text-dark tone-badge selected" data-tone="casual">Casual</span>
+                                    <span class="badge bg-light text-dark tone-badge" data-tone="professional">Professional</span>
+                                    <span class="badge bg-light text-dark tone-badge" data-tone="funny">Funny</span>
+                                    <span class="badge bg-light text-dark tone-badge" data-tone="informative">Informative</span>
+                                    <span class="badge bg-light text-dark tone-badge" data-tone="promotional">Promotional</span>
+                                    <span class="badge bg-light text-dark tone-badge" data-tone="inspirational">Inspirational</span>
+                                    <span class="badge bg-light text-dark tone-badge" data-tone="storytelling">Storytelling</span>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Include hashtags?</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="includeHashtags" checked>
+                                    <label class="form-check-label" for="includeHashtags">Yes, add relevant hashtags</label>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label">Include call-to-action?</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="includeCta" checked>
+                                    <label class="form-check-label" for="includeCta">Yes, add a call-to-action</label>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-primary" id="generateBtn">
+                                    <span class="btn-text"><i class="fas fa-magic me-1"></i>Generate Post</span>
+                                    <span class="loading-spinner spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                </button>
+                            </div>
+                        </form>
+                        
+                        <div class="error-message" id="errorMessage">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span id="errorText">Unable to generate post. Please try again with different details.</span>
+                        </div>
+                        
+                        <div class="result-container" id="resultContainer">
+                            <div class="tab-content" id="platformTabContent">
+                                <div class="tab-pane fade show active" id="instagram" role="tabpanel">
+                                    <h3 class="h5 mb-3">Instagram Post</h3>
+                                    <div class="post-container" id="instagramPostContainer">
+                                        <!-- Post will be displayed here -->
+                                    </div>
+                                </div>
+                                
+                                <div class="tab-pane fade" id="facebook" role="tabpanel">
+                                    <h3 class="h5 mb-3">Facebook Post</h3>
+                                    <div class="post-container" id="facebookPostContainer">
+                                        <!-- Post will be displayed here -->
+                                    </div>
+                                </div>
+                                
+                                <div class="tab-pane fade" id="twitter" role="tabpanel">
+                                    <h3 class="h5 mb-3">Twitter Post</h3>
+                                    <div class="post-container" id="twitterPostContainer">
+                                        <!-- Post will be displayed here -->
+                                    </div>
+                                </div>
+                                
+                                <div class="tab-pane fade" id="linkedin" role="tabpanel">
+                                    <h3 class="h5 mb-3">LinkedIn Post</h3>
+                                    <div class="post-container" id="linkedinPostContainer">
+                                        <!-- Post will be displayed here -->
+                                    </div>
+                                </div>
+                                
+                                <div class="tab-pane fade" id="tiktok" role="tabpanel">
+                                    <h3 class="h5 mb-3">TikTok Caption</h3>
+                                    <div class="post-container" id="tiktokPostContainer">
+                                        <!-- Post will be displayed here -->
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                                <button class="btn btn-outline-primary" id="regenerateBtn">
+                                    <i class="fas fa-sync-alt me-1"></i>Regenerate
+                                </button>
+                                <button class="btn btn-success" id="copyBtn">
+                                    <i class="fas fa-copy me-1"></i>Copy to Clipboard
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h3 class="h5 mb-3">How to Use the Social Media Post Generator</h3>
+                        <ol class="instructions-list">
+                            <li>Enter details about what you want to post in the text area.</li>
+                            <li>Select the social media platform you're creating content for.</li>
+                            <li>Choose a tone that matches your brand voice.</li>
+                            <li>Decide if you want to include hashtags and a call-to-action.</li>
+                            <li>Click "Generate Post" and wait for the results.</li>
+                            <li>Copy the generated post to use on your social media platform.</li>
+                            <li>If you're not satisfied, click "Regenerate" for a new version.</li>
+                        </ol>
+                        
+                        <div class="alert alert-warning mt-4" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Tip:</strong> Always review and personalize the generated content before posting to ensure it aligns with your brand voice and messaging.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const generateForm = document.getElementById('generateForm');
+            const postTopic = document.getElementById('postTopic');
+            const includeHashtags = document.getElementById('includeHashtags');
+            const includeCta = document.getElementById('includeCta');
+            const generateBtn = document.getElementById('generateBtn');
+            const btnText = generateBtn.querySelector('.btn-text');
+            const loadingSpinner = generateBtn.querySelector('.loading-spinner');
+            const resultContainer = document.getElementById('resultContainer');
+            const instagramPostContainer = document.getElementById('instagramPostContainer');
+            const facebookPostContainer = document.getElementById('facebookPostContainer');
+            const twitterPostContainer = document.getElementById('twitterPostContainer');
+            const linkedinPostContainer = document.getElementById('linkedinPostContainer');
+            const tiktokPostContainer = document.getElementById('tiktokPostContainer');
+            const regenerateBtn = document.getElementById('regenerateBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            const platformTabs = document.getElementById('platformTabs');
+            const toneBadges = document.querySelectorAll('.tone-badge');
+            
+            // Selected tone
+            let selectedTone = 'casual';
+            
+            // Tone selection
+            toneBadges.forEach(badge => {
+                badge.addEventListener('click', function() {
+                    toneBadges.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedTone = this.getAttribute('data-tone');
+                });
+            });
+            
+            // Form submission
+            generateForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get the post topic
+                const topic = postTopic.value.trim();
+                
+                // Validate topic
+                if (!topic) {
+                    showError('Please enter a topic for your post');
+                    return;
+                }
+                
+                // Show loading state
+                setLoading(true);
+                
+                // Hide previous results and errors
+                resultContainer.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                // Get the active platform
+                const activeTab = document.querySelector('.platform-tabs .nav-link.active');
+                const platform = activeTab.id.replace('-tab', '');
+                
+                // Get options
+                const useHashtags = includeHashtags.checked;
+                const useCta = includeCta.checked;
+                
+                // Generate posts
+                setTimeout(function() {
+                    generatePosts(topic, platform, selectedTone, useHashtags, useCta);
+                    setLoading(false);
+                }, 1500);
+            });
+            
+            // Generate posts for all platforms
+            function generatePosts(topic, activePlatform, tone, useHashtags, useCta) {
+                // Generate posts for each platform
+                const instagramPost = generateInstagramPost(topic, tone, useHashtags, useCta);
+                const facebookPost = generateFacebookPost(topic, tone, useHashtags, useCta);
+                const twitterPost = generateTwitterPost(topic, tone, useHashtags, useCta);
+                const linkedinPost = generateLinkedInPost(topic, tone, useHashtags, useCta);
+                const tiktokPost = generateTikTokPost(topic, tone, useHashtags, useCta);
+                
+                // Display posts
+                displayPost(instagramPostContainer, 'Instagram', instagramPost, 'instagram');
+                displayPost(facebookPostContainer, 'Facebook', facebookPost, 'facebook');
+                displayPost(twitterPostContainer, 'Twitter', twitterPost, 'twitter');
+                displayPost(linkedinPostContainer, 'LinkedIn', linkedinPost, 'linkedin');
+                displayPost(tiktokPostContainer, 'TikTok', tiktokPost, 'tiktok');
+                
+                // Show result container
+                resultContainer.style.display = 'block';
+                
+                // Switch to the active platform tab
+                const tabElement = document.getElementById(`${activePlatform}-tab`);
+                const tab = new bootstrap.Tab(tabElement);
+                tab.show();
+            }
+            
+            // Generate Instagram post
+            function generateInstagramPost(topic, tone, useHashtags, useCta) {
+                const posts = {
+                    casual: [
+                        `Just got my hands on ${topic} and I'm obsessed! 😍 What do you think?`,
+                        `Loving this ${topic} today! Perfect for my everyday needs.`,
+                        `Chilling with my new ${topic} and couldn't be happier! ✌️`,
+                        `This ${topic} is a total game-changer for my routine!`,
+                        `Weekend vibes with ${topic} 💯`
+                    ],
+                    professional: [
+                        `Excited to share this ${topic} with our community. It's designed to enhance your experience.`,
+                        `Introducing our latest ${topic}, crafted with attention to detail and quality.`,
+                        `We're proud to present ${topic}, the result of months of development and testing.`,
+                        `Quality meets innovation with our new ${topic}.`,
+                        `Elevate your experience with ${topic}, now available.`
+                    ],
+                    funny: [
+                        `When they said I couldn't have ${topic}, I said "watch me" 😂`,
+                        `My reaction when I finally got ${topic} 👉 🤯 Anyone else?`,
+                        `That moment when ${topic} is so good you forget to take a photo first... oops! 🙈`,
+                        `Me + ${topic} = a comedy of errors you don't want to miss 🤣`,
+                        `If loving ${topic} is wrong, I don't want to be right! 😜`
+                    ],
+                    informative: [
+                        `Did you know that ${topic} can help you improve your daily routine? Here's how it works...`,
+                        `${topic} offers several benefits including improved efficiency and better results.`,
+                        `Understanding how ${topic} works can help you make better decisions. Let me explain...`,
+                        `Here's what makes ${topic} different from alternatives in the market.`,
+                        `The science behind ${topic} is fascinating. Let me share some insights...`
+                    ],
+                    promotional: [
+                        `✨ NEW ARRIVAL ✨ Check out our amazing ${topic} that's changing the game!`,
+                        `Limited time offer on ${topic}! Don't miss out on this incredible opportunity.`,
+                        `Transform your experience with our revolutionary ${topic}. Available now!`,
+                        `The wait is over! ${topic} is finally here and it's everything you've been waiting for.`,
+                        `Exclusive deal alert! Get your hands on ${topic} before it's gone.`
+                    ],
+                    inspirational: [
+                        `${topic} reminded me that the journey is just as important as the destination. Keep pushing forward!`,
+                        `Finding joy in the little things, like this amazing ${topic}. What brings you joy today?`,
+                        `Sometimes the right ${topic} comes along just when you need it most. Trust the timing of your life.`,
+                        `${topic} has taught me that growth comes from embracing new experiences. What's helping you grow?`,
+                        `Every day is a new opportunity to be better. ${topic} is helping me on this journey.`
+                    ],
+                    storytelling: [
+                        `I still remember the first time I discovered ${topic}. It was a rainy Tuesday and I was looking for something to brighten my day...`,
+                        `The journey that led me to ${topic} started three years ago when I realized I needed a change...`,
+                        `There's a story behind how ${topic} became part of my life, and it begins with an unexpected encounter...`,
+                        `${topic} entered my life at exactly the right moment. Here's what happened...`,
+                        `Sometimes the most meaningful connections happen by chance. That's how I found ${topic}...`
+                    ]
+                };
+                
+                // Select random post from the tone category
+                const postOptions = posts[tone];
+                let post = postOptions[Math.floor(Math.random() * postOptions.length)];
+                
+                // Add call to action if requested
+                if (useCta) {
+                    const ctas = [
+                        `Double tap if you agree!`,
+                        `Tag someone who needs this!`,
+                        `Share your thoughts in the comments below!`,
+                        `Save this post for later!`,
+                        `Follow us for more content like this!`
+                    ];
+                    const randomCta = ctas[Math.floor(Math.random() * ctas.length)];
+                    post += `\n\n${randomCta}`;
+                }
+                
+                // Add hashtags if requested
+                if (useHashtags) {
+                    const keywords = topic.toLowerCase().split(/\s+/).filter(word => word.length > 2);
+                    const commonHashtags = ['instagood', 'photooftheday', 'love', 'fashion', 'beautiful', 'happy', 'cute', 'travel', 'style', 'instadaily'];
+                    
+                    let hashtags = '\n\n';
+                    // Add 3-5 topic-related hashtags
+                    keywords.slice(0, Math.min(5, keywords.length)).forEach(keyword => {
+                        hashtags += `#${keyword.replace(/[^\w]/g, '')} `;
+                    });
+                    
+                    // Add 3-5 common hashtags
+                    const shuffledCommon = shuffleArray(commonHashtags).slice(0, 5);
+                    shuffledCommon.forEach(tag => {
+                        hashtags += `#${tag} `;
+                    });
+                    
+                    post += hashtags;
+                }
+                
+                return post;
+            }
+            
+            // Generate Facebook post
+            function generateFacebookPost(topic, tone, useHashtags, useCta) {
+                const posts = {
+                    casual: [
+                        `Just tried out ${topic} and I'm really impressed! Anyone else use this?`,
+                        `So happy with my new ${topic}! It's made such a difference already.`,
+                        `Weekend plans: Me, ${topic}, and absolutely zero responsibilities!`,
+                        `Can't believe I waited so long to try ${topic}. What was I thinking?`,
+                        `Nothing beats relaxing with ${topic} after a long day.`
+                    ],
+                    professional: [
+                        `We're excited to announce the launch of ${topic}, designed to meet the needs of our valued customers.`,
+                        `${topic} represents our commitment to quality and innovation in the industry.`,
+                        `After months of development, we're proud to introduce ${topic} to our product lineup.`,
+                        `${topic} sets a new standard in the market with its exceptional features and benefits.`,
+                        `We've listened to your feedback and created ${topic} to address your most important needs.`
+                    ],
+                    funny: [
+                        `I told myself I didn't need ${topic}. Then I laughed and laughed... and ordered it anyway.`,
+                        `My relationship status with ${topic}: It's complicated but we're working through it. 😂`,
+                        `Tried to use ${topic} today. The good news is my home insurance covers most of the damage.`,
+                        `${topic} is like pizza - even when it's bad, it's still pretty good!`,
+                        `I'm not saying ${topic} changed my life, but I'm now dividing my life into "Before ${topic}" and "After ${topic}" eras.`
+                    ],
+                    informative: [
+                        `${topic} offers several key benefits that many people don't know about. First, it can help you save time by streamlining your process. Second, it's designed with user experience in mind, making it intuitive to use.`,
+                        `Here's what you need to know about ${topic}: It was developed to solve common problems in an innovative way. The technology behind it is based on years of research and testing.`,
+                        `${topic} works by utilizing advanced technology to deliver results more efficiently than traditional methods. This means you can accomplish more in less time while maintaining quality.`,
+                        `Understanding ${topic} can help you make better decisions. It works by addressing key pain points and providing solutions that are both effective and easy to implement.`,
+                        `The history of ${topic} is fascinating. It was developed in response to a growing need for more efficient solutions. Since its inception, it has evolved to incorporate feedback from users and advances in technology.`
+                    ],
+                    promotional: [
+                        `🎉 EXCITING NEWS! 🎉 We've just launched ${topic} and it's already getting rave reviews! Limited quantities available - get yours today!`,
+                        `SPECIAL OFFER: Be among the first to experience ${topic} and receive 20% off your purchase! This deal won't last long.`,
+                        `Introducing ${topic} - the solution you've been waiting for! Click the link to learn more about how it can transform your experience.`,
+                        `NEW ARRIVAL ALERT! ${topic} is now available and it's everything you've been asking for. Order now for fast delivery!`,
+                        `Don't miss out on ${topic} - our fastest-selling product this year! Find out why everyone is talking about it.`
+                    ],
+                    inspirational: [
+                        `${topic} reminded me that sometimes the smallest changes can make the biggest difference in our lives. What small change has impacted you recently?`,
+                        `I found ${topic} at a time when I needed it most, and it's been a constant reminder that good things come to those who persevere. Never give up on what matters to you.`,
+                        `${topic} has taught me that growth often happens outside our comfort zones. Today, I'm challenging myself to embrace new experiences. What are you doing to grow?`,
+                        `The journey with ${topic} hasn't always been easy, but it's been worth it. Remember that the most rewarding paths often have the most obstacles.`,
+                        `${topic} represents more than just a product to me - it's a symbol of possibility. What reminds you that anything is possible when you believe in yourself?`
+                    ],
+                    storytelling: [
+                        `I still remember the day I discovered ${topic}. I was struggling with a problem that seemed insurmountable, feeling frustrated and ready to give up. Then, by chance, I came across ${topic}. At first, I was skeptical - could this really be the solution I'd been searching for? But I decided to give it a try, and that decision changed everything. Now, months later, I can't imagine my life without it.`,
+                        `The story of how ${topic} became part of my life is one of those happy accidents. I was actually looking for something completely different when a friend mentioned it in passing. "You should try ${topic}," they said, not knowing how much I needed exactly that solution. Sometimes the best discoveries happen when we're not even looking for them.`,
+                        `Three years ago, if you had told me that ${topic} would become an essential part of my daily routine, I would have laughed. I was set in my ways, convinced that my old methods were working just fine. Then a series of events forced me to reconsider. Reluctantly, I tried ${topic}, expecting to be disappointed. Instead, I found exactly what I had been missing all along.`,
+                        `My journey with ${topic} began on what seemed like an ordinary Tuesday. I was facing a deadline, stressed and overwhelmed, when a colleague suggested I try a different approach. "Have you considered ${topic}?" they asked. That simple question led me down a path I never expected, opening doors I didn't know existed. Sometimes the most life-changing moments start with the simplest questions.`,
+                        `The first time I encountered ${topic}, I almost walked right past it. It didn't look special or revolutionary - just another option in a sea of choices. But something made me pause and take a closer look. That moment of curiosity turned out to be pivotal. ${topic} solved problems I didn't even realize I had, simplifying aspects of my life in ways I never imagined possible.`
+                    ]
+                };
+                
+                // Select random post from the tone category
+                const postOptions = posts[tone];
+                let post = postOptions[Math.floor(Math.random() * postOptions.length)];
+                
+                // Add call to action if requested
+                if (useCta) {
+                    const ctas = [
+                        `What do you think? Let me know in the comments!`,
+                        `Has anyone else tried this? Share your experience below!`,
+                        `Like and share if you found this helpful!`,
+                        `Click the link in my bio to learn more!`,
+                        `Tag someone who needs to see this!`
+                    ];
+                    const randomCta = ctas[Math.floor(Math.random() * ctas.length)];
+                    post += `\n\n${randomCta}`;
+                }
+                
+                // Add hashtags if requested (Facebook uses fewer hashtags)
+                if (useHashtags) {
+                    const keywords = topic.toLowerCase().split(/\s+/).filter(word => word.length > 2);
+                    
+                    let hashtags = '\n\n';
+                    // Add 2-3 topic-related hashtags (Facebook posts perform better with fewer hashtags)
+                    keywords.slice(0, Math.min(3, keywords.length)).forEach(keyword => {
+                        hashtags += `#${keyword.replace(/[^\w]/g, '')} `;
+                    });
+                    
+                    post += hashtags;
+                }
+                
+                return post;
+            }
+            
+            // Generate Twitter post
+            function generateTwitterPost(topic, tone, useHashtags, useCta) {
+                const posts = {
+                    casual: [
+                        `Just discovered ${topic} and it's exactly what I needed!`,
+                        `Anyone else loving ${topic} as much as I am?`,
+                        `Can't get enough of ${topic} lately.`,
+                        `${topic} is my new favorite thing. That's the tweet.`,
+                        `Finally tried ${topic} and I'm impressed!`
+                    ],
+                    professional: [
+                        `We're excited to introduce ${topic}, designed to improve your experience.`,
+                        `${topic} offers a new approach to solving common challenges.`,
+                        `Announcing ${topic}: our latest innovation now available.`,
+                        `${topic} represents our commitment to quality and excellence.`,
+                        `We've developed ${topic} based on your feedback. We think you'll love it.`
+                    ],
+                    funny: [
+                        `My bank account: "Please stop buying things." Me: *buys ${topic}* My bank account: "I'm literally begging you"`,
+                        `No one: Absolutely no one: Me: Let me tell you about ${topic}!`,
+                        `Tried ${topic} for the first time. The good news is the fire department was very understanding.`,
+                        `${topic} is like my cooking - unpredictable but occasionally brilliant.`,
+                        `I don't always try new things, but when I do, it's ${topic}. Stay curious, friends.`
+                    ],
+                    informative: [
+                        `${topic} can improve efficiency by up to 30%. Here's what you need to know:`,
+                        `3 key benefits of ${topic}: 1) Time savings 2) Improved results 3) User-friendly design`,
+                        `Did you know ${topic} was developed to address the most common pain points in the industry?`,
+                        `${topic} vs traditional alternatives: faster, more efficient, and more cost-effective.`,
+                        `The science behind ${topic} is fascinating. It works by optimizing key processes.`
+                    ],
+                    promotional: [
+                        `🚨 NEW LAUNCH 🚨 Introducing ${topic}! Limited quantities available - get yours now!`,
+                        `Special offer: Try ${topic} today and get 20% off your first purchase!`,
+                        `${topic} is now available! Be among the first to experience the difference.`,
+                        `The wait is over! ${topic} has arrived and it's exceeding expectations.`,
+                        `Flash sale on ${topic}! Today only - don't miss out!`
+                    ],
+                    inspirational: [
+                        `${topic} reminded me that progress is made one step at a time. Keep moving forward.`,
+                        `${topic} taught me that the best investments are those we make in ourselves.`,
+                        `Sometimes the right tool makes all the difference. ${topic} has been that tool for me.`,
+                        `${topic} has shown me that small changes can lead to big results. What's your catalyst?`,
+                        `The journey with ${topic} has been transformative. Embrace the tools that help you grow.`
+                    ],
+                    storytelling: [
+                        `I discovered ${topic} by accident, but it's become essential. Funny how the best finds happen unexpectedly.`,
+                        `A year ago, I was skeptical about ${topic}. Now I can't imagine my routine without it.`,
+                        `The story of how ${topic} changed my approach started with a simple recommendation from a friend.`,
+                        `${topic} entered my life when I needed it most. Sometimes the timing is just right.`,
+                        `From reluctant skeptic to enthusiastic advocate - that's my journey with ${topic}.`
+                    ]
+                };
+                
+                // Select random post from the tone category
+                const postOptions = posts[tone];
+                let post = postOptions[Math.floor(Math.random() * postOptions.length)];
+                
+                // Add call to action if requested (Twitter CTAs are shorter)
+                if (useCta) {
+                    const ctas = [
+                        `Thoughts?`,
+                        `What do you think?`,
+                        `RT if you agree!`,
+                        `Share your experience!`,
+                        `Reply with your take!`
+                    ];
+                    const randomCta = ctas[Math.floor(Math.random() * ctas.length)];
+                    post += ` ${randomCta}`;
+                }
+                
+                // Add hashtags if requested (Twitter needs to be concise)
+                if (useHashtags) {
+                    const keywords = topic.toLowerCase().split(/\s+/).filter(word => word.length > 2);
+                    
+                    let hashtags = ' ';
+                    // Add 1-2 topic-related hashtags
+                    keywords.slice(0, Math.min(2, keywords.length)).forEach(keyword => {
+                        hashtags += `#${keyword.replace(/[^\w]/g, '')} `;
+                    });
+                    
+                    post += hashtags;
+                }
+                
+                // Ensure Twitter character limit (280)
+                if (post.length > 280) {
+                    post = post.substring(0, 277) + '...';
+                }
+                
+                return post;
+            }
+            
+            // Generate LinkedIn post
+            function generateLinkedInPost(topic, tone, useHashtags, useCta) {
+                const posts = {
+                    casual: [
+                        `I recently discovered ${topic} and wanted to share my positive experience with my network.`,
+                        `Has anyone else tried ${topic}? I'd love to hear your thoughts on it.`,
+                        `${topic} has been a great addition to my professional toolkit. Highly recommend checking it out.`,
+                        `Just implemented ${topic} in my workflow and I'm seeing great results already.`,
+                        `Looking for feedback from others who have experience with ${topic}. What was your experience?`
+                    ],
+                    professional: [
+                        `I'm pleased to announce that we've launched ${topic}, designed to address key challenges in our industry. This innovation represents months of research and development by our dedicated team.`,
+                        `${topic} offers a comprehensive solution for professionals seeking to optimize their processes. We've developed this with the end-user in mind, focusing on usability and efficiency.`,
+                        `After extensive market research and client feedback, we're proud to introduce ${topic}. This solution addresses the most common pain points reported by professionals in our field.`,
+                        `${topic} represents our commitment to excellence and innovation. We've leveraged the latest technology to create a solution that delivers measurable results for our clients.`,
+                        `We're excited to share ${topic} with our professional network. This development is the result of collaboration across departments and a shared vision for improving industry standards.`
+                    ],
+                    funny: [
+                        `They say you can't solve all your problems with ${topic}, but I haven't found a problem it doesn't help with yet! Anyone else find unexpected uses for professional tools?`,
+                        `My colleagues laughed when I suggested implementing ${topic}. They're not laughing now that we've increased productivity by 30%. Well, actually they are laughing - but with joy this time.`,
+                        `Relationship status with ${topic}: "It's complicated but worth it." Anyone else have a love-hate relationship with tools that ultimately make your job easier?`,
+                        `I told my team I could implement ${topic} in a day. Three weeks later, I'm proud to announce it only took me 21 days longer than expected! #WorthIt`,
+                        `${topic} has taught me that behind every successful professional is a good tool and approximately 37 browser tabs of troubleshooting forums.`
+                    ],
+                    informative: [
+                        `${topic} offers several key advantages for professionals in our industry:\n\n1. Increased efficiency through streamlined processes\n2. Improved accuracy and reduced error rates\n3. Better collaboration capabilities\n4. Comprehensive analytics for data-driven decisions\n5. Scalability to grow with your business needs\n\nImplementing this solution can lead to significant improvements in both productivity and outcomes.`,
+                        `Understanding ${topic} can give professionals a competitive edge. Here's what you need to know:\n\n- It was developed to address specific industry challenges\n- The technology is based on proven methodologies\n- Implementation typically takes 2-4 weeks\n- ROI is generally seen within the first quarter\n- Training resources are readily available\n\nHave you considered how this might benefit your organization?`,
+                        `${topic} represents a significant advancement in our field. The technology works by optimizing key processes that traditionally create bottlenecks. By implementing this solution, organizations typically see:\n\n• 40% reduction in processing time\n• 25% decrease in operational costs\n• 60% improvement in user satisfaction\n\nThese results are based on aggregated data from early adopters.`,
+                        `The evolution of ${topic} demonstrates how our industry is adapting to changing demands. This solution incorporates:\n\n- AI-driven analytics\n- Cloud-based infrastructure\n- Real-time collaboration tools\n- Automated reporting\n- Customizable interfaces\n\nThese features combine to create a comprehensive approach to challenges that have historically been difficult to address with traditional methods.`,
+                        `${topic} addresses a critical gap in existing solutions. Through careful analysis of industry needs, this development provides:\n\n1) Integrated workflows that eliminate redundancy\n2) Adaptive learning capabilities that improve over time\n3) Enterprise-grade security protocols\n4) Compatibility with existing systems\n5) Scalable architecture for growing organizations\n\nThis approach represents a fundamental shift in how we approach these challenges.`
+                    ],
+                    promotional: [
+                        `🔹 ANNOUNCING ${topic.toUpperCase()} 🔹\n\nWe're thrilled to introduce our latest innovation designed to transform how professionals approach their work. After months of development and testing, we're confident this solution will exceed expectations.\n\nLimited early access is available for qualified organizations. Connect with me to learn more about how this can benefit your team.`,
+                        `I'm excited to share that ${topic} is now available!\n\nThis solution was developed in response to the challenges many of us face daily. It offers:\n\n✅ Streamlined processes\n✅ Improved outcomes\n✅ Significant time savings\n✅ Enhanced collaboration\n\nSpecial pricing is available for early adopters. Message me for details.`,
+                        `Introducing ${topic} - the professional solution you've been waiting for.\n\nDesigned with input from industry leaders, this innovative approach addresses the most common pain points reported by professionals like you.\n\nWe're offering exclusive demonstrations for qualified organizations this month. Comment below or message me directly to schedule yours.`,
+                        `NEW RELEASE: ${topic}\n\nAfter a successful beta testing period with select clients, we're pleased to announce the general availability of our latest solution.\n\nEarly users report:\n- 35% increase in productivity\n- 40% reduction in errors\n- 28% improvement in satisfaction scores\n\nLimited onboarding slots available for Q2. Reach out to secure yours.`,
+                        `We've listened to your feedback and created ${topic} in response.\n\nThis comprehensive solution addresses the key challenges identified by professionals in our network:\n\n• Process inefficiencies\n• Communication gaps\n• Data accessibility\n• Reporting limitations\n\nSpecial implementation packages available this quarter. Connect to learn more.`
+                    ],
+                    inspirational: [
+                        `My journey with ${topic} began during a particularly challenging period in my career. What started as a solution to a specific problem has evolved into a complete transformation of how I approach my work. Sometimes the tools we discover during our most difficult moments become the catalysts for our greatest growth.`,
+                        `${topic} has reminded me that innovation often comes from necessity. When faced with seemingly insurmountable challenges, we find new approaches that not only solve our immediate problems but create entirely new possibilities. What challenges have led to unexpected innovations in your professional journey?`,
+                        `I've found that ${topic} represents more than just a tool—it embodies a mindset of continuous improvement and adaptation. In today's rapidly evolving professional landscape, our willingness to embrace new approaches often determines our success. How are you challenging yourself to grow beyond comfortable methods?`,
+                        `The implementation of ${topic} in our organization has taught me an important lesson about leadership: sometimes the most impactful changes come from being willing to question established processes. By having the courage to try new approaches, we've discovered efficiencies we never thought possible. What established "truths" might be limiting your team's potential?`,
+                        `${topic} entered my professional life at exactly the right moment—when I was ready to embrace change. I've learned that timing is often as important as the solution itself. Our readiness to implement new ideas often determines their effectiveness. Are you creating space for innovation in your professional practice?`
+                    ],
+                    storytelling: [
+                        `Three years ago, our team faced a challenge that seemed insurmountable. Deadlines were missed, quality was inconsistent, and team morale was suffering. That's when we discovered ${topic}.
+                        
+                        Initially, there was resistance—change is never easy. But as we began implementation, something remarkable happened. Processes that once took days were completed in hours. Communication improved. Quality became consistent.
+                        
+                        Today, we can't imagine working any other way. Sometimes the solutions to our biggest challenges come in unexpected forms. What challenges is your team facing that might benefit from a fresh approach?`,
+                        `I still remember the skepticism in my colleague's voice when I suggested we try ${topic}. "We've always done it this way," she said, echoing a sentiment that has stalled innovation in countless organizations.
+                        
+                        Six months later, that same colleague is now our biggest advocate for this approach. The transformation has been remarkable—not just in our results, but in how we think about problem-solving as a team.
+                        
+                        This experience has reinforced an important lesson: sometimes the most valuable innovations come when we're willing to question established methods. What processes in your organization might benefit from a fresh perspective?`,
+                        `My journey with ${topic} began out of necessity rather than choice. Facing tight deadlines and limited resources, we needed a solution that could scale with our growing demands.
+                        
+                        The first few weeks were challenging as we adapted to new workflows and perspectives. There were moments when we questioned our decision. But we persevered, making adjustments and learning as we went.
+                        
+                        One year later, this approach has transformed not just our processes but our entire organizational culture. We've become more adaptive, more collaborative, and more innovative. Sometimes our greatest growth comes from our most difficult challenges.
+                        
+                        When we first implemented ${topic}, we had modest expectations—perhaps some incremental improvements in efficiency or quality. What we didn't anticipate was how this solution would fundamentally transform our approach to problem-solving.
+                        
+                        Beyond the tangible benefits—faster processes, better outcomes, improved collaboration—we've experienced a shift in mindset. Our team now approaches challenges with curiosity rather than apprehension.
+                        
+                        This journey has taught me that the right tools don't just solve problems; they change how we think about problems. And that might be the most valuable benefit of all.
+                        
+                        The story of how ${topic} transformed our organization doesn't begin with technology or processes—it begins with people. Specifically, with a team that was willing to acknowledge that our current approach wasn't delivering the results we needed.
+                        
+                        That admission—difficult as it was—opened the door to exploring new possibilities. When we discovered ${topic}, we approached it not as a silver bullet but as an opportunity to rethink our fundamental assumptions.
+                        
+                        The results have exceeded our expectations, not because the solution is perfect, but because our team was ready for change. I've learned that the most powerful transformations happen when the right solution meets a receptive team.`
+                    ]
+                };
+                
+                // Select random post from the tone category
+                const postOptions = posts[tone];
+                let post = postOptions[Math.floor(Math.random() * postOptions.length)];
+                
+                // Add call to action if requested
+                if (useCta) {
+                    const ctas = [
+                        `I'd love to hear your thoughts on this. Please share your experiences in the comments.`,
+                        `Have you implemented something similar? What results have you seen?`,
+                        `Connect with me to discuss how this approach might benefit your organization.`,
+                        `What strategies have worked for you in this area? Let's learn from each other.`,
+                        `If you're interested in learning more, feel free to message me directly.`
+                    ];
+                    const randomCta = ctas[Math.floor(Math.random() * ctas.length)];
+                    post += `\n\n${randomCta}`;
+                }
+                
+                // Add hashtags if requested (LinkedIn uses professional hashtags)
+                if (useHashtags) {
+                    const keywords = topic.toLowerCase().split(/\s+/).filter(word => word.length > 2);
+                    const professionalHashtags = ['innovation', 'leadership', 'professionaldevelopment', 'business', 'productivity', 'strategy', 'growth', 'success', 'networking', 'career'];
+                    
+                    let hashtags = '\n\n';
+                    // Add 2-3 topic-related hashtags
+                    keywords.slice(0, Math.min(3, keywords.length)).forEach(keyword => {
+                        hashtags += `#${keyword.replace(/[^\w]/g, '')} `;
+                    });
+                    
+                    // Add 2-3 professional hashtags
+                    const shuffledProfessional = shuffleArray(professionalHashtags).slice(0, 3);
+                    shuffledProfessional.forEach(tag => {
+                        hashtags += `#${tag} `;
+                    });
+                    
+                    post += hashtags;
+                }
+                
+                return post;
+            }
+            
+            // Generate TikTok post
+            function generateTikTokPost(topic, tone, useHashtags, useCta) {
+                const posts = {
+                    casual: [
+                        `Trying out ${topic} for the first time! 😮`,
+                        `POV: You just discovered ${topic} and your life is changed forever`,
+                        `Day in my life with ${topic} ✨`,
+                        `${topic} review that nobody asked for 🤷‍♀️`,
+                        `I can't be the only one obsessed with ${topic}...`
+                    ],
+                    professional: [
+                        `How ${topic} can transform your workflow`,
+                        `3 ways ${topic} can save you time and energy`,
+                        `Professional tips for getting the most out of ${topic}`,
+                        `Why ${topic} is a game-changer for professionals`,
+                        `The benefits of ${topic} explained in 60 seconds`
+                    ],
+                    funny: [
+                        `My mom: "What did you buy now?" Me: ${topic} 🙈`,
+                        `Tell me you're obsessed with ${topic} without telling me you're obsessed with ${topic}`,
+                        `POV: You try to explain ${topic} to your friends who don't get it 😂`,
+                        `${topic} expectations vs reality 🤣`,
+                        `When ${topic} is your entire personality now 💁‍♀️`
+                    ],
+                    informative: [
+                        `Did you know these facts about ${topic}? #learnontiktok`,
+                        `${topic} explained in 60 seconds! Here's what you need to know:`,
+                        `3 things nobody tells you about ${topic}`,
+                        `How ${topic} actually works - quick explanation!`,
+                        `The history of ${topic} in under a minute`
+                    ],
+                    promotional: [
+                        `You NEED to try ${topic}! Here's why... ✨`,
+                        `${topic} is going viral for a reason! 🔥`,
+                        `I found the perfect ${topic} so you don't have to!`,
+                        `This ${topic} changed everything! Limited time offer in bio`,
+                        `Run don't walk to get this ${topic}! 🏃‍♀️`
+                    ],
+                    inspirational: [
+                        `How ${topic} helped me transform my life ✨`,
+                        `My journey with ${topic} - from struggle to success`,
+                        `${topic} taught me this important life lesson...`,
+                        `Finding joy in the little things like ${topic} 💫`,
+                        `This is your sign to try ${topic} today! You deserve it 🌟`
+                    ],
+                    storytelling: [
+                        `The day ${topic} changed everything for me... (story time)`,
+                        `How I discovered ${topic} by accident (best mistake ever)`,
+                        `From skeptic to obsessed: my ${topic} journey`,
+                        `Plot twist: ${topic} wasn't what I expected at all...`,
+                        `The real reason I started using ${topic} (emotional)`
+                    ]
+                };
+                
+                // Select random post from the tone category
+                const postOptions = posts[tone];
+                let post = postOptions[Math.floor(Math.random() * postOptions.length)];
+                
+                // Add call to action if requested
+                if (useCta) {
+                    const ctas = [
+                        `Like for part 2!`,
+                        `Follow for more tips!`,
+                        `Comment if you want a tutorial!`,
+                        `Save this for later!`,
+                        `Share with someone who needs to see this!`
+                    ];
+                    const randomCta = ctas[Math.floor(Math.random() * ctas.length)];
+                    post += `\n\n${randomCta}`;
+                }
+                
+                // Add hashtags if requested (TikTok uses many hashtags)
+                if (useHashtags) {
+                    const keywords = topic.toLowerCase().split(/\s+/).filter(word => word.length > 2);
+                    const tiktokHashtags = ['fyp', 'foryou', 'foryoupage', 'viral', 'trending', 'tiktok', 'tiktokmademebuyit', 'recommendation', 'viralvideo', 'trending'];
+                    
+                    let hashtags = '\n\n';
+                    // Add topic-related hashtags
+                    keywords.slice(0, Math.min(4, keywords.length)).forEach(keyword => {
+                        hashtags += `#${keyword.replace(/[^\w]/g, '')} `;
+                    });
+                    
+                    // Add TikTok-specific hashtags
+                    const shuffledTiktok = shuffleArray(tiktokHashtags).slice(0, 5);
+                    shuffledTiktok.forEach(tag => {
+                        hashtags += `#${tag} `;
+                    });
+                    
+                    post += hashtags;
+                }
+                
+                return post;
+            }
+            
+            // Display post in UI
+            function displayPost(container, platformName, postContent, platformClass) {
+                const postHtml = `
+                    <div class="post-card">
+                        <div class="post-header">
+                            <i class="fab fa-${platformClass} platform-icon ${platformClass}-color"></i>
+                            <h4 class="mb-0">${platformName} Post</h4>
+                        </div>
+                        <div class="post-content">
+                            <p class="mb-0">${postContent.replace(/\n/g, '<br>')}</p>
+                            <div class="character-count ${getCharacterCountClass(postContent.length, platformClass)}">
+                                ${postContent.length} characters
+                            </div>
+                        </div>
+                        <div class="post-actions">
+                            <button class="btn btn-sm btn-outline-primary copy-post-btn" data-post="${encodeURIComponent(postContent)}">
+                                <i class="fas fa-copy me-1"></i>Copy
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML = postHtml;
+                
+                // Add click event to copy button
+                const copyBtn = container.querySelector('.copy-post-btn');
+                copyBtn.addEventListener('click', function() {
+                    const postText = decodeURIComponent(this.getAttribute('data-post'));
+                    copyToClipboard(postText);
+                    
+                    // Show feedback
+                    const originalText = this.innerHTML;
+                    this.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                    
+                    setTimeout(() => {
+                        this.innerHTML = originalText;
+                    }, 2000);
+                });
+            }
+            
+            // Get character count class based on platform
+            function getCharacterCountClass(length, platform) {
+                if (platform === 'twitter') {
+                    if (length > 240) return 'danger';
+                    if (length > 200) return 'warning';
+                    return '';
+                }
+                
+                if (platform === 'instagram') {
+                    if (length > 2000) return 'danger';
+                    if (length > 1500) return 'warning';
+                    return '';
+                }
+                
+                if (platform === 'linkedin') {
+                    if (length > 2600) return 'danger';
+                    if (length > 2000) return 'warning';
+                    return '';
+                }
+                
+                return '';
+            }
+            
+            // Regenerate post
+            regenerateBtn.addEventListener('click', function() {
+                // Get the active platform
+                const activeTab = document.querySelector('.platform-tabs .nav-link.active');
+                const platform = activeTab.id.replace('-tab', '');
+                
+                // Get the post topic
+                const topic = postTopic.value.trim();
+                
+                // Get options
+                const useHashtags = includeHashtags.checked;
+                const useCta = includeCta.checked;
+                
+                // Show loading state
+                setLoading(true);
+                
+                // Generate new post for active platform
+                setTimeout(function() {
+                    let post;
+                    switch (platform) {
+                        case 'instagram':
+                            post = generateInstagramPost(topic, selectedTone, useHashtags, useCta);
+                            displayPost(instagramPostContainer, 'Instagram', post, 'instagram');
+                            break;
+                        case 'facebook':
+                            post = generateFacebookPost(topic, selectedTone, useHashtags, useCta);
+                            displayPost(facebookPostContainer, 'Facebook', post, 'facebook');
+                            break;
+                        case 'twitter':
+                            post = generateTwitterPost(topic, selectedTone, useHashtags, useCta);
+                            displayPost(twitterPostContainer, 'Twitter', post, 'twitter');
+                            break;
+                        case 'linkedin':
+                            post = generateLinkedInPost(topic, selectedTone, useHashtags, useCta);
+                            displayPost(linkedinPostContainer, 'LinkedIn', post, 'linkedin');
+                            break;
+                        case 'tiktok':
+                            post = generateTikTokPost(topic, selectedTone, useHashtags, useCta);
+                            displayPost(tiktokPostContainer, 'TikTok', post, 'tiktok');
+                            break;
+                    }
+                    
+                    setLoading(false);
+                }, 1000);
+            });
+            
+            // Copy active post to clipboard
+            copyBtn.addEventListener('click', function() {
+                // Get the active platform
+                const activeTab = document.querySelector('.platform-tabs .nav-link.active');
+                const platform = activeTab.id.replace('-tab', '');
+                
+                // Get the post container
+                const postContainer = document.getElementById(`${platform}PostContainer`);
+                const copyBtn = postContainer.querySelector('.copy-post-btn');
+                
+                // Trigger click on the copy button
+                if (copyBtn) {
+                    copyBtn.click();
+                }
+            });
+            
+            // Shuffle array (Fisher-Yates algorithm)
+            function shuffleArray(array) {
+                const newArray = [...array];
+                for (let i = newArray.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+                }
+                return newArray;
+            }
+            
+            // Copy to clipboard
+            function copyToClipboard(text) {
+                navigator.clipboard.writeText(text).catch(err => {
+                    console.error('Could not copy text: ', err);
+                    
+                    // Fallback method
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.style.position = 'fixed';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                });
+            }
+            
+            // Show error message
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.style.display = 'block';
+                setLoading(false);
+            }
+            
+            // Set loading state
+            function setLoading(isLoading) {
+                if (isLoading) {
+                    btnText.style.display = 'none';
+                    loadingSpinner.style.display = 'inline-block';
+                    generateBtn.disabled = true;
+                } else {
+                    btnText.style.display = 'inline-block';
+                    loadingSpinner.style.display = 'none';
+                    generateBtn.disabled = false;
+                }
+            }
+            
+            // Clear form on page load
+            postTopic.value = '';
+        });
+    </script>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Resizer - Multi-Tools Website</title>
+    <meta name="description" content="Resize your images online for free. Change dimensions, maintain aspect ratio, and download the resized image.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .preview-container {
+            max-width: 100%;
+            overflow: hidden;
+            margin-top: 20px;
+            text-align: center;
+        }
+        #imagePreview {
+            max-width: 100%;
+            max-height: 400px;
+            display: none;
+        }
+        .drag-area {
+            border: 2px dashed #ccc;
+            padding: 30px;
+            text-align: center;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .drag-area:hover {
+            border-color: #0d6efd;
+            background-color: #f1f8ff;
+        }
+        .drag-area.active {
+            border-color: #0d6efd;
+            background-color: #e6f2ff;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0">Image Resizer</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Upload an image and specify new dimensions to resize it. You can maintain the aspect ratio or set custom dimensions.</p>
+                        
+                        <div class="drag-area mb-3" id="dropArea">
+                            <div class="icon"><i class="fas fa-cloud-upload-alt fa-3x mb-3"></i></div>
+                            <h4>Drag & Drop to Upload File</h4>
+                            <p>OR</p>
+                            <button class="btn btn-primary" id="browseBtn">Browse File</button>
+                            <input type="file" id="fileInput" accept="image/*" hidden>
+                        </div>
+                        
+                        <div class="row mb-3" id="dimensionsControls" style="display: none;">
+                            <div class="col-md-6">
+                                <label for="widthInput" class="form-label">Width (px)</label>
+                                <input type="number" class="form-control" id="widthInput" placeholder="Width">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="heightInput" class="form-label">Height (px)</label>
+                                <input type="number" class="form-control" id="heightInput" placeholder="Height">
+                            </div>
+                            <div class="col-12 mt-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="maintainAspectRatio" checked>
+                                    <label class="form-check-label" for="maintainAspectRatio">
+                                        Maintain aspect ratio
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mb-3" id="resizeButtonContainer" style="display: none;">
+                            <button class="btn btn-success" id="resizeBtn">Resize Image</button>
+                        </div>
+                        
+                        <div class="preview-container">
+                            <img id="imagePreview" class="img-fluid rounded" alt="Image Preview">
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-3" id="downloadContainer" style="display: none;">
+                            <button class="btn btn-primary" id="downloadBtn">
+                                <i class="fas fa-download"></i> Download Resized Image
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-4 shadow-sm">
+                    <div class="card-header bg-light">
+                        <h2 class="h5 mb-0">How to Use the Image Resizer</h2>
+                    </div>
+                    <div class="card-body">
+                        <ol class="mb-0">
+                            <li>Upload an image by dragging and dropping or browsing your files</li>
+                            <li>Enter the desired width and height in pixels</li>
+                            <li>Check "Maintain aspect ratio" if you want to preserve proportions</li>
+                            <li>Click "Resize Image" to process your image</li>
+                            <li>Preview the result and download the resized image</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropArea = document.getElementById('dropArea');
+            const fileInput = document.getElementById('fileInput');
+            const browseBtn = document.getElementById('browseBtn');
+            const imagePreview = document.getElementById('imagePreview');
+            const widthInput = document.getElementById('widthInput');
+            const heightInput = document.getElementById('heightInput');
+            const maintainAspectRatio = document.getElementById('maintainAspectRatio');
+            const resizeBtn = document.getElementById('resizeBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const dimensionsControls = document.getElementById('dimensionsControls');
+            const resizeButtonContainer = document.getElementById('resizeButtonContainer');
+            const downloadContainer = document.getElementById('downloadContainer');
+            
+            let originalImage = null;
+            let aspectRatio = 0;
+            
+            // Event listeners for drag and drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.classList.add('active');
+            }
+            
+            function unhighlight() {
+                dropArea.classList.remove('active');
+            }
+            
+            // Handle file drop
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files);
+            }
+            
+            // Handle file selection via button
+            browseBtn.addEventListener('click', () => {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+            
+            function handleFiles(files) {
+                if (files.length > 0) {
+                    const file = files[0];
+                    if (file.type.match('image.*')) {
+                        const reader = new FileReader();
+                        
+                        reader.onload = function(e) {
+                            // Create an image to get dimensions
+                            const img = new Image();
+                            img.onload = function() {
+                                originalImage = img;
+                                aspectRatio = img.width / img.height;
+                                
+                                // Set initial dimensions
+                                widthInput.value = img.width;
+                                heightInput.value = img.height;
+                                
+                                // Show the image preview
+                                imagePreview.src = e.target.result;
+                                imagePreview.style.display = 'block';
+                                
+                                // Show dimension controls and resize button
+                                dimensionsControls.style.display = 'block';
+                                resizeButtonContainer.style.display = 'block';
+                                downloadContainer.style.display = 'none';
+                            };
+                            img.src = e.target.result;
+                        };
+                        
+                        reader.readAsDataURL(file);
+                    } else {
+                        alert('Please upload an image file');
+                    }
+                }
+            }
+            
+            // Handle dimension changes
+            widthInput.addEventListener('input', function() {
+                if (maintainAspectRatio.checked && this.value) {
+                    heightInput.value = Math.round(this.value / aspectRatio);
+                }
+            });
+            
+            heightInput.addEventListener('input', function() {
+                if (maintainAspectRatio.checked && this.value) {
+                    widthInput.value = Math.round(this.value * aspectRatio);
+                }
+            });
+            
+            // Resize image
+            resizeBtn.addEventListener('click', function() {
+                if (!originalImage) return;
+                
+                const width = parseInt(widthInput.value);
+                const height = parseInt(heightInput.value);
+                
+                if (isNaN(width) || isNaN(height) || width <= 0 || height <= 0) {
+                    alert('Please enter valid dimensions');
+                    return;
+                }
+                
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(originalImage, 0, 0, width, height);
+                
+                // Update preview
+                imagePreview.src = canvas.toDataURL('image/png');
+                
+                // Show download button
+                downloadContainer.style.display = 'block';
+                
+                // Set up download button
+                downloadBtn.onclick = function() {
+                    const link = document.createElement('a');
+                    link.download = 'resized-image.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                };
+            });
+        });
+    </script>
+</body>
+</html>

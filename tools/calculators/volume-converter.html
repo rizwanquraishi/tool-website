@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume Converter - Multi-Tools</title>
+    <meta name="description" content="Convert between different volume units including liters, milliliters, cubic meters, cubic centimeters, gallons, quarts, pints, fluid ounces, and more with our free Volume Converter tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-flask tool-icon mb-3" style="font-size: 3rem;"></i>
+                <h1>Volume Converter</h1>
+                <div class="tool-description">
+                    <p>Convert between different volume units with our free Volume Converter tool. Easily convert between liters, milliliters, cubic meters, cubic centimeters, gallons, quarts, pints, fluid ounces, and more.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Convert Volume</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <input type="number" class="form-control" id="value" step="0.001" min="0" placeholder="Value">
+                                    <label for="value">Value</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <select class="form-select" id="from-unit">
+                                        <option value="l" selected>Liter (L)</option>
+                                        <option value="ml">Milliliter (mL)</option>
+                                        <option value="m3">Cubic Meter (m³)</option>
+                                        <option value="cm3">Cubic Centimeter (cm³)</option>
+                                        <option value="gal">US Gallon (gal)</option>
+                                        <option value="qt">US Quart (qt)</option>
+                                        <option value="pt">US Pint (pt)</option>
+                                        <option value="cup">US Cup</option>
+                                        <option value="floz">US Fluid Ounce (fl oz)</option>
+                                        <option value="tbsp">US Tablespoon (tbsp)</option>
+                                        <option value="tsp">US Teaspoon (tsp)</option>
+                                        <option value="gal_uk">UK Gallon (gal)</option>
+                                        <option value="qt_uk">UK Quart (qt)</option>
+                                        <option value="pt_uk">UK Pint (pt)</option>
+                                        <option value="floz_uk">UK Fluid Ounce (fl oz)</option>
+                                        <option value="in3">Cubic Inch (in³)</option>
+                                        <option value="ft3">Cubic Foot (ft³)</option>
+                                    </select>
+                                    <label for="from-unit">From</label>
+                                </div>
+                            </div>
+                            <div class="col-md-1 d-flex align-items-center justify-content-center">
+                                <button class="btn btn-outline-secondary" id="swap-units">
+                                    <i class="fas fa-exchange-alt"></i>
+                                </button>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-floating">
+                                    <select class="form-select" id="to-unit">
+                                        <option value="l">Liter (L)</option>
+                                        <option value="ml" selected>Milliliter (mL)</option>
+                                        <option value="m3">Cubic Meter (m³)</option>
+                                        <option value="cm3">Cubic Centimeter (cm³)</option>
+                                        <option value="gal">US Gallon (gal)</option>
+                                        <option value="qt">US Quart (qt)</option>
+                                        <option value="pt">US Pint (pt)</option>
+                                        <option value="cup">US Cup</option>
+                                        <option value="floz">US Fluid Ounce (fl oz)</option>
+                                        <option value="tbsp">US Tablespoon (tbsp)</option>
+                                        <option value="tsp">US Teaspoon (tsp)</option>
+                                        <option value="gal_uk">UK Gallon (gal)</option>
+                                        <option value="qt_uk">UK Quart (qt)</option>
+                                        <option value="pt_uk">UK Pint (pt)</option>
+                                        <option value="floz_uk">UK Fluid Ounce (fl oz)</option>
+                                        <option value="in3">Cubic Inch (in³)</option>
+                                        <option value="ft3">Cubic Foot (ft³)</option>
+                                    </select>
+                                    <label for="to-unit">To</label>
+                                </div>
+                            </div>
+                            <div class="col-md-1">
+                                <button class="btn btn-primary w-100 h-100" id="convert-button">Convert</button>
+                            </div>
+                        </div>
+
+                        <div class="result-box mt-4 p-4 bg-light rounded text-center" id="conversion-result">
+                            <p class="mb-0">Enter a value and select units to convert</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">Common Volume Equivalents</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Volume</th>
+                                        <th>Equivalent</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>1 Liter (L)</td>
+                                        <td>1,000 Milliliters (mL)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1 Cubic Meter (m³)</td>
+                                        <td>1,000 Liters (L)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1 US Gallon</td>
+                                        <td>3.78541 Liters (L)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1 UK Gallon</td>
+                                        <td>4.54609 Liters (L)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1 US Cup</td>
+                                        <td>236.588 Milliliters (mL)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1 US Fluid Ounce</td>
+                                        <td>29.5735 Milliliters (mL)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1 UK Fluid Ounce</td>
+                                        <td>28.4131 Milliliters (mL)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>1 Tablespoon (US)</td>
+                                        <td>14.7868 Milliliters (mL)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">Conversion History</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="conversion-history">
+                                <thead>
+                                    <tr>
+                                        <th>From</th>
+                                        <th>To</th>
+                                        <th>Value</th>
+                                        <th>Result</th>
+                                        <th>Date & Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- History will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center">
+                            <button class="btn btn-outline-danger" id="clear-history">Clear History</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-5">
+                <h3>How to Use This Volume Converter</h3>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Basic Conversion</h5>
+                            </div>
+                            <div class="card-body">
+                                <ol>
+                                    <li>Enter the value you want to convert</li>
+                                    <li>Select the unit you're converting from</li>
+                                    <li>Select the unit you're converting to</li>
+                                    <li>Click the "Convert" button</li>
+                                    <li>View the converted value</li>
+                                </ol>
+                                <p>You can also swap the units quickly by clicking the swap button (<i class="fas fa-exchange-alt"></i>) between the dropdown menus.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header bg-primary text-white">
+                                <h5 class="mb-0">Volume Units Explained</h5>
+                            </div>
+                            <div class="card-body">
+                                <p>This converter supports various volume units:</p>
+                                <ul>
+                                    <li><strong>Metric:</strong> Liters, milliliters, cubic meters, cubic centimeters</li>
+                                    <li><strong>US Customary:</strong> Gallons, quarts, pints, cups, fluid ounces, tablespoons, teaspoons</li>
+                                    <li><strong>Imperial (UK):</strong> Gallons, quarts, pints, fluid ounces</li>
+                                    <li><strong>Other:</strong> Cubic inches, cubic feet</li>
+                                </ul>
+                                <p>The common equivalents table shows the relationship between frequently used volume units.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info mt-4">
+                    <h5><i class="fas fa-info-circle"></i> Cooking and Baking Tip</h5>
+                    <p>When following recipes, note that US and UK measurements differ. For precise cooking and baking results, pay attention to whether the recipe uses US or metric measurements. For best results in baking, consider using weight measurements (grams) instead of volume measurements.</p>
+                </div>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools-section mt-5">
+                <h3>Related Tools</h3>
+                <div class="row mt-3" id="related-tools">
+                    <!-- Related tools will be populated here -->
+                </div>
+            </div>
+
+            <!-- Ad Space -->
+            <div class="ad-space my-5">
+                <div class="ad-placeholder">
+                    <p class="mb-0">Advertisement Space</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/jquery-3.6.0.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    
+    <script>
+        // Volume conversion factors to liters
+        const conversionFactors = {
+            'l': 1, // Liter (base unit)
+            'ml': 0.001, // Milliliter
+            'm3': 1000, // Cubic meter
+            'cm3': 0.001, // Cubic centimeter
+            'gal': 3.78541, // US gallon
+            'qt': 0.946353, // US quart
+            'pt': 0.473176, // US pint
+            'cup': 0.236588, // US cup
+            'floz': 0.0295735, // US fluid ounce
+            'tbsp': 0.0147868, // US tablespoon
+            'tsp': 0.00492892, // US teaspoon
+            'gal_uk': 4.54609, // UK gallon
+            'qt_uk': 1.13652, // UK quart
+            'pt_uk': 0.568261, // UK pint
+            'floz_uk': 0.0284131, // UK fluid ounce
+            'in3': 0.0163871, // Cubic inch
+            'ft3': 28.3168, // Cubic foot
+        };
+
+        // Unit names for display
+        const unitNames = {
+            'l': 'Liter (L)',
+            'ml': 'Milliliter (mL)',
+            'm3': 'Cubic Meter (m³)',
+            'cm3': 'Cubic Centimeter (cm³)',
+            'gal': 'US Gallon (gal)',
+            'qt': 'US Quart (qt)',
+            'pt': 'US Pint (pt)',
+            'cup': 'US Cup',
+            'floz': 'US Fluid Ounce (fl oz)',
+            'tbsp': 'US Tablespoon (tbsp)',
+            'tsp': 'US Teaspoon (tsp)',
+            'gal_uk': 'UK Gallon (gal)',
+            'qt_uk': 'UK Quart (qt)',
+            'pt_uk': 'UK Pint (pt)',
+            'floz_uk': 'UK Fluid Ounce (fl oz)',
+            'in3': 'Cubic Inch (in³)',
+            'ft3': 'Cubic Foot (ft³)',
+        };
+
+        // Convert volume units
+        function convertVolume() {
+            const value = parseFloat($("#value").val());
+            const fromUnit = $("#from-unit").val();
+            const toUnit = $("#to-unit").val();
+            
+            if (isNaN(value) || value < 0) {
+                $("#conversion-result").html(`<p class="mb-0 text-danger">Please enter a valid positive number</p>`);
+                return;
+            }
+
+            // Convert to liters first, then to the target unit
+            const valueInLiters = value * conversionFactors[fromUnit];
+            const result = valueInLiters / conversionFactors[toUnit];
+            
+            // Format the result based on its magnitude
+            let formattedResult;
+            if (result < 0.001 || result > 1000000) {
+                formattedResult = result.toExponential(6);
+            } else if (result < 0.1) {
+                formattedResult = result.toFixed(6);
+            } else if (result < 1) {
+                formattedResult = result.toFixed(4);
+            } else if (result < 10) {
+                formattedResult = result.toFixed(3);
+            } else if (result < 100) {
+                formattedResult = result.toFixed(2);
+            } else {
+                formattedResult = result.toFixed(1);
+            }
+
+            // Display the conversion result
+            $("#conversion-result").html(`
+                <h4>${value} ${unitNames[fromUnit]} = ${formattedResult} ${unitNames[toUnit]}</h4>
+                <p class="text-muted mb-0">Conversion factor: 1 ${unitNames[fromUnit]} = ${(conversionFactors[fromUnit] / conversionFactors[toUnit]).toFixed(6)} ${unitNames[toUnit]}</p>
+            `);
+
+            // Add to conversion history
+            addToHistory(value, fromUnit, toUnit, formattedResult);
+        }
+
+        // Add conversion to history
+        function addToHistory(value, fromUnit, toUnit, result) {
+            const now = new Date();
+            const dateTimeStr = now.toLocaleString();
+            
+            const historyRow = `
+                <tr>
+                    <td>${value} ${unitNames[fromUnit]}</td>
+                    <td>${unitNames[toUnit]}</td>
+                    <td>${value}</td>
+                    <td>${result}</td>
+                    <td>${dateTimeStr}</td>
+                </tr>
+            `;
+            
+            $("#conversion-history tbody").prepend(historyRow);
+            
+            // Save history to localStorage
+            const history = getHistoryFromStorage();
+            history.unshift({
+                fromUnit: fromUnit,
+                toUnit: toUnit,
+                value: value,
+                result: result,
+                dateTime: dateTimeStr
+            });
+            
+            // Limit history to 10 items
+            if (history.length > 10) {
+                history.pop();
+            }
+            
+            localStorage.setItem('volumeConversionHistory', JSON.stringify(history));
+        }
+
+        // Get history from localStorage
+        function getHistoryFromStorage() {
+            const historyString = localStorage.getItem('volumeConversionHistory');
+            return historyString ? JSON.parse(historyString) : [];
+        }
+
+        // Load history from localStorage
+        function loadHistory() {
+            const history = getHistoryFromStorage();
+            $("#conversion-history tbody").empty();
+            
+            history.forEach(item => {
+                const historyRow = `
+                    <tr>
+                        <td>${item.value} ${unitNames[item.fromUnit]}</td>
+                        <td>${unitNames[item.toUnit]}</td>
+                        <td>${item.value}</td>
+                        <td>${item.result}</td>
+                        <td>${item.dateTime}</td>
+                    </tr>
+                `;
+                $("#conversion-history tbody").append(historyRow);
+            });
+        }
+
+        // Clear history
+        function clearHistory() {
+            localStorage.removeItem('volumeConversionHistory');
+            $("#conversion-history tbody").empty();
+        }
+
+        // Document ready
+        $(document).ready(function() {
+            // Load history from localStorage
+            loadHistory();
+
+            // Convert button click event
+            $("#convert-button").click(function() {
+                convertVolume();
+            });
+
+            // Swap units button click event
+            $("#swap-units").click(function() {
+                const fromUnit = $("#from-unit").val();
+                const toUnit = $("#to-unit").val();
+                
+                $("#from-unit").val(toUnit);
+                $("#to-unit").val(fromUnit);
+            });
+
+            // Clear history button click event
+            $("#clear-history").click(function() {
+                clearHistory();
+            });
+
+            // Handle Enter key in the value input
+            $("#value").keypress(function(e) {
+                if (e.which === 13) {
+                    convertVolume();
+                }
+            });
+
+            // Get related tools
+            getRelatedTools('calculators');
+        });
+    </script>
+</body>
+</html> 

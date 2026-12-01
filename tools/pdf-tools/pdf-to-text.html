@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to Text Converter - Multi-Tools</title>
+    <meta name="description" content="Extract text content from PDF files with this free online tool. Convert PDF documents to plain text format easily.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.7.107/pdf.min.js"></script>
+    <style>
+        .drag-area {
+            border: 2px dashed #0d6efd;
+            border-radius: 5px;
+            padding: 2rem;
+            text-align: center;
+            transition: border-color 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .drag-area.active {
+            border-color: #198754;
+        }
+        
+        .drag-area .icon {
+            font-size: 3rem;
+            color: #0d6efd;
+        }
+        
+        .preview-container {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1.5rem;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            padding: 1rem;
+        }
+        
+        .file-info {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+            border-left: 4px solid #0d6efd;
+        }
+        
+        .progress-container {
+            margin-top: 1.5rem;
+        }
+        
+        .processing-message {
+            display: none;
+            margin-bottom: 1rem;
+        }
+        
+        .spinner-border {
+            margin-right: 0.5rem;
+        }
+        
+        .text-preview {
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            font-size: 0.9rem;
+        }
+        
+        .extraction-settings {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-file-alt tool-icon mb-3" style="font-size: 3rem; color: #212529;"></i>
+                <h1>PDF to Text Converter</h1>
+                <div class="tool-description">
+                    <p>Extract text content from PDF documents and convert to plain text format. This tool allows you to easily extract and copy text from PDF files without the need for specialized software.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="drag-area mb-4" id="drop-area">
+                    <div class="icon mb-3">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <header>Drag & Drop PDF file here</header>
+                    <p>OR</p>
+                    <button type="button" class="btn btn-primary" id="browse-btn">Browse Files</button>
+                    <input type="file" id="file-input" accept=".pdf" hidden>
+                    <div class="mt-2 text-muted">
+                        <small>Supported format: PDF</small>
+                    </div>
+                </div>
+                
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Note:</strong> Maximum file size is 10MB. Your files are processed in your browser and are not uploaded to any server.
+                </div>
+                
+                <div id="file-preview" class="d-none">
+                    <div class="file-info">
+                        <h5 id="file-name"></h5>
+                        <div class="small text-muted">
+                            <span id="file-size"></span> • <span id="page-count"></span>
+                        </div>
+                    </div>
+                    
+                    <div class="extraction-settings">
+                        <h5>Text Extraction Settings</h5>
+                        
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="page-range" class="form-label">Page Range</label>
+                                <input type="text" class="form-control" id="page-range" placeholder="e.g., 1-5, 8, 11-13">
+                                <div class="form-text">Leave blank to extract text from all pages</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="output-format" class="form-label">Output Format</label>
+                                <select class="form-select" id="output-format">
+                                    <option value="plain" selected>Plain Text</option>
+                                    <option value="structured">Structured Text (preserve layout)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="include-page-breaks" checked>
+                            <label class="form-check-label" for="include-page-breaks">Include page breaks</label>
+                        </div>
+                        
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="ignore-images">
+                            <label class="form-check-label" for="ignore-images">Ignore image alt text</label>
+                        </div>
+                    </div>
+                    
+                    <div class="progress-container d-none" id="progress-container">
+                        <div class="processing-message" id="processing-message">
+                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            Processing... Please wait while we extract text from your PDF.
+                        </div>
+                        <div class="progress">
+                            <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                        <button id="extract-btn" class="btn btn-success btn-lg">
+                            <i class="fas fa-file-alt me-2"></i>Extract Text
+                        </button>
+                        <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output d-none" id="result-section">
+                <div id="result-container" class="p-3">
+                    <h4 class="mb-3">Text Extraction Completed</h4>
+                    <div class="alert alert-success">
+                        <p id="result-message">Text has been successfully extracted from your PDF.</p>
+                    </div>
+                    
+                    <div class="card mb-4">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span>Extracted Text</span>
+                            <div>
+                                <button id="copy-btn" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-copy me-1"></i>Copy
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="text-preview" class="text-preview">
+                                <!-- Extracted text will appear here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <a id="download-btn" href="#" download="extracted_text.txt" class="btn btn-primary btn-lg mb-3">
+                            <i class="fas fa-download me-2"></i>Download Text File
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Instructions -->
+            <div class="tool-instructions">
+                <h3>How to Use the PDF to Text Converter</h3>
+                <ol>
+                    <li>Upload your PDF file by dragging and dropping it into the upload area or by clicking the "Browse Files" button.</li>
+                    <li>Once uploaded, you'll see information about your PDF file.</li>
+                    <li>Configure your text extraction settings:
+                        <ul>
+                            <li><strong>Page Range:</strong> Specify which pages to extract text from, or leave blank for all pages.</li>
+                            <li><strong>Output Format:</strong> Choose between plain text or structured text that tries to preserve the original layout.</li>
+                            <li><strong>Include page breaks:</strong> Add page separators between each page in the output.</li>
+                            <li><strong>Ignore image alt text:</strong> Exclude any text associated with images in the PDF.</li>
+                        </ul>
+                    </li>
+                    <li>Click the "Extract Text" button to process your PDF.</li>
+                    <li>Once extraction is complete, you can view the extracted text in the preview area.</li>
+                    <li>Use the "Copy" button to copy the text to your clipboard, or click "Download Text File" to save it as a .txt file.</li>
+                </ol>
+                
+                <h4>About PDF Text Extraction</h4>
+                <p>Text extraction from PDF files allows you to reuse and repurpose content without manual retyping. Common uses include:</p>
+                <ul>
+                    <li>Extracting content from reports, research papers, or e-books</li>
+                    <li>Converting PDF documents to editable format</li>
+                    <li>Analyzing text content from PDF files</li>
+                    <li>Making PDF content accessible for screen readers or text-to-speech applications</li>
+                </ul>
+                
+                <h4>Limitations</h4>
+                <p>Please note the following limitations of PDF text extraction:</p>
+                <ul>
+                    <li><strong>Scanned PDFs:</strong> Text cannot be extracted from image-based or scanned PDFs without OCR (Optical Character Recognition).</li>
+                    <li><strong>Complex Layouts:</strong> PDFs with complex layouts may not preserve formatting perfectly when converted to text.</li>
+                    <li><strong>Protected PDFs:</strong> Text cannot be extracted from password-protected or encrypted PDF files.</li>
+                    <li><strong>Special Characters:</strong> Some special characters or symbols may not be extracted correctly.</li>
+                    <li><strong>File Size:</strong> The maximum file size for processing is 10MB.</li>
+                </ul>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools">
+                <h3>Related Tools</h3>
+                <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                    <!-- Related tools will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set up PDF.js worker
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.7.107/pdf.worker.min.js';
+            
+            // Load header, footer and related tools
+            loadHeaderAndFooter();
+            populateRelatedTools('pdf-tools');
+            
+            // Get elements
+            const dropArea = document.getElementById('drop-area');
+            const fileInput = document.getElementById('file-input');
+            const browseBtn = document.getElementById('browse-btn');
+            const filePreview = document.getElementById('file-preview');
+            const fileName = document.getElementById('file-name');
+            const fileSize = document.getElementById('file-size');
+            const pageCount = document.getElementById('page-count');
+            const progressContainer = document.getElementById('progress-container');
+            const processingMessage = document.getElementById('processing-message');
+            const progressBar = document.getElementById('progress-bar');
+            const extractBtn = document.getElementById('extract-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const resultSection = document.getElementById('result-section');
+            const resultMessage = document.getElementById('result-message');
+            const textPreview = document.getElementById('text-preview');
+            const copyBtn = document.getElementById('copy-btn');
+            const downloadBtn = document.getElementById('download-btn');
+            
+            // Store PDF data
+            let pdfFile = null;
+            let pdfDoc = null;
+            let extractedText = '';
+            
+            // Event listeners for drag and drop
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                dropArea.classList.add('active');
+            }
+            
+            function unhighlight() {
+                dropArea.classList.remove('active');
+            }
+            
+            // Handle drop event
+            dropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                handleFiles(files);
+            }
+            
+            // Handle browse button click
+            browseBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            // Handle file input change
+            fileInput.addEventListener('change', function() {
+                handleFiles(this.files);
+            });
+            
+            // Handle files
+            function handleFiles(files) {
+                if (files.length === 0) return;
+                
+                const file = files[0];
+                
+                // Check file type
+                if (file.type !== 'application/pdf') {
+                    alert('Please upload a valid PDF file.');
+                    return;
+                }
+                
+                // Check file size (max 10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File size exceeds 10MB limit. Please choose a smaller file.');
+                    return;
+                }
+                
+                pdfFile = file;
+                
+                // Display file info
+                fileName.textContent = file.name;
+                fileSize.textContent = formatFileSize(file.size);
+                
+                // Load PDF
+                loadPdf(file);
+            }
+            
+            // Load PDF
+            function loadPdf(file) {
+                const fileReader = new FileReader();
+                
+                fileReader.onload = function() {
+                    const typedArray = new Uint8Array(this.result);
+                    
+                    // Load PDF document
+                    pdfjsLib.getDocument(typedArray).promise.then(function(pdf) {
+                        pdfDoc = pdf;
+                        
+                        // Display page count
+                        pageCount.textContent = pdf.numPages + ' pages';
+                        
+                        // Show file preview
+                        filePreview.classList.remove('d-none');
+                    }).catch(function(error) {
+                        console.error('Error loading PDF:', error);
+                        alert('Failed to load PDF. Please try another file.');
+                    });
+                };
+                
+                fileReader.readAsArrayBuffer(file);
+            }
+            
+            // Extract text from PDF
+            extractBtn.addEventListener('click', function() {
+                if (!pdfFile || !pdfDoc) {
+                    alert('Please upload a PDF file first.');
+                    return;
+                }
+                
+                // Show progress container
+                progressContainer.classList.remove('d-none');
+                processingMessage.style.display = 'block';
+                progressBar.style.width = '0%';
+                
+                // Get extraction settings
+                const pageRange = document.getElementById('page-range').value;
+                const outputFormat = document.getElementById('output-format').value;
+                const includePageBreaks = document.getElementById('include-page-breaks').checked;
+                const ignoreImages = document.getElementById('ignore-images').checked;
+                
+                // Parse page range
+                let pagesToExtract = [];
+                if (pageRange.trim() === '') {
+                    // Extract all pages
+                    for (let i = 1; i <= pdfDoc.numPages; i++) {
+                        pagesToExtract.push(i);
+                    }
+                } else {
+                    // Parse page range string (e.g., "1-5, 8, 11-13")
+                    const rangeParts = pageRange.split(',');
+                    for (const part of rangeParts) {
+                        const trimmedPart = part.trim();
+                        if (trimmedPart.includes('-')) {
+                            const [start, end] = trimmedPart.split('-').map(num => parseInt(num.trim()));
+                            for (let i = start; i <= end; i++) {
+                                if (i >= 1 && i <= pdfDoc.numPages) {
+                                    pagesToExtract.push(i);
+                                }
+                            }
+                        } else {
+                            const pageNum = parseInt(trimmedPart);
+                            if (pageNum >= 1 && pageNum <= pdfDoc.numPages) {
+                                pagesToExtract.push(pageNum);
+                            }
+                        }
+                    }
+                }
+                
+                // Remove duplicates and sort
+                pagesToExtract = [...new Set(pagesToExtract)].sort((a, b) => a - b);
+                
+                if (pagesToExtract.length === 0) {
+                    alert('No valid pages to extract. Please check your page range.');
+                    progressContainer.classList.add('d-none');
+                    return;
+                }
+                
+                // Extract text from all pages
+                extractedText = '';
+                let processedPages = 0;
+                
+                function processPage(pageIndex) {
+                    if (pageIndex >= pagesToExtract.length) {
+                        // All pages processed
+                        finishExtraction();
+                        return;
+                    }
+                    
+                    const pageNum = pagesToExtract[pageIndex];
+                    
+                    // Update progress
+                    const progress = Math.round(((pageIndex + 1) / pagesToExtract.length) * 100);
+                    progressBar.style.width = progress + '%';
+                    progressBar.setAttribute('aria-valuenow', progress);
+                    
+                    // Get page
+                    pdfDoc.getPage(pageNum).then(function(page) {
+                        // Get text content
+                        page.getTextContent().then(function(textContent) {
+                            let pageText = '';
+                            
+                            if (outputFormat === 'plain') {
+                                // Simple text extraction
+                                for (const item of textContent.items) {
+                                    if (item.str) {
+                                        pageText += item.str + ' ';
+                                    }
+                                }
+                            } else {
+                                // Structured text extraction (try to preserve layout)
+                                const viewport = page.getViewport({ scale: 1.0 });
+                                const pageHeight = viewport.height;
+                                
+                                // Sort items by position
+                                const sortedItems = textContent.items.slice();
+                                
+                                // Group items by lines (based on y-coordinate)
+                                const lines = [];
+                                let currentLine = [];
+                                let lastY = null;
+                                
+                                for (const item of sortedItems) {
+                                    const y = item.transform[5]; // y-coordinate
+                                    
+                                    if (lastY === null || Math.abs(y - lastY) < 5) {
+                                        // Same line
+                                        currentLine.push(item);
+                                    } else {
+                                        // New line
+                                        if (currentLine.length > 0) {
+                                            lines.push(currentLine);
+                                        }
+                                        currentLine = [item];
+                                    }
+                                    
+                                    lastY = y;
+                                }
+                                
+                                if (currentLine.length > 0) {
+                                    lines.push(currentLine);
+                                }
+                                
+                                // Sort lines by y-coordinate (top to bottom)
+                                lines.sort((a, b) => b[0].transform[5] - a[0].transform[5]);
+                                
+                                // Build text from lines
+                                for (const line of lines) {
+                                    // Sort items in line by x-coordinate (left to right)
+                                    line.sort((a, b) => a.transform[4] - b.transform[4]);
+                                    
+                                    // Build line text
+                                    let lineText = '';
+                                    for (const item of line) {
+                                        lineText += item.str + ' ';
+                                    }
+                                    
+                                    pageText += lineText.trim() + '\n';
+                                }
+                            }
+                            
+                            // Add page break if needed
+                            if (includePageBreaks && pageIndex < pagesToExtract.length - 1) {
+                                pageText += '\n\n----- Page ' + pageNum + ' -----\n\n';
+                            }
+                            
+                            extractedText += pageText;
+                            
+                            // Process next page
+                            processPage(pageIndex + 1);
+                        });
+                    });
+                }
+                
+                // Start processing pages
+                processPage(0);
+            });
+            
+            // Finish extraction and show results
+            function finishExtraction() {
+                // Update result message
+                resultMessage.textContent = `Text has been successfully extracted from ${pagesToExtract.length} page(s).`;
+                
+                // Show extracted text
+                textPreview.textContent = extractedText.trim();
+                
+                // Create text file for download
+                const textBlob = new Blob([extractedText.trim()], { type: 'text/plain' });
+                const downloadUrl = URL.createObjectURL(textBlob);
+                downloadBtn.href = downloadUrl;
+                downloadBtn.download = pdfFile.name.replace('.pdf', '.txt');
+                
+                // Hide progress container
+                progressContainer.classList.add('d-none');
+                
+                // Show result section
+                resultSection.classList.remove('d-none');
+                
+                // Scroll to result section
+                resultSection.scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // Copy text to clipboard
+            copyBtn.addEventListener('click', function() {
+                navigator.clipboard.writeText(extractedText.trim()).then(function() {
+                    const originalText = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                    
+                    setTimeout(function() {
+                        copyBtn.innerHTML = originalText;
+                    }, 2000);
+                }).catch(function(err) {
+                    console.error('Could not copy text: ', err);
+                    alert('Failed to copy text. Please try again or select and copy manually.');
+                });
+            });
+            
+            // Reset everything
+            resetBtn.addEventListener('click', function() {
+                pdfFile = null;
+                pdfDoc = null;
+                extractedText = '';
+                fileInput.value = '';
+                filePreview.classList.add('d-none');
+                resultSection.classList.add('d-none');
+                progressContainer.classList.add('d-none');
+                
+                // Reset form values
+                document.getElementById('page-range').value = '';
+                document.getElementById('output-format').value = 'plain';
+                document.getElementById('include-page-breaks').checked = true;
+                document.getElementById('ignore-images').checked = false;
+            });
+            
+            // Format file size
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+        });
+    </script>
+</body>
+</html> 

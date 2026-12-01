@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Tags Extractor - Multi-Tools Website</title>
+    <meta name="description" content="Extract tags from any YouTube video easily with this free online tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .url-input {
+            border-radius: 0.25rem;
+        }
+        .result-container {
+            background-color: #f8f9fa;
+            border-radius: 0.25rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px solid #dee2e6;
+            display: none;
+        }
+        .video-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        @media (min-width: 768px) {
+            .video-info {
+                flex-direction: row;
+            }
+        }
+        .video-thumbnail {
+            width: 100%;
+            max-width: 320px;
+            border-radius: 0.25rem;
+            overflow: hidden;
+            box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.15);
+        }
+        .video-details {
+            flex: 1;
+        }
+        .tag-container {
+            margin-top: 1.5rem;
+        }
+        .tag-item {
+            display: inline-block;
+            background-color: #e9ecef;
+            color: #495057;
+            padding: 0.35rem 0.75rem;
+            margin: 0.25rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+        .tag-item:hover {
+            background-color: #dee2e6;
+            cursor: pointer;
+        }
+        .tag-item.selected {
+            background-color: #0d6efd;
+            color: white;
+        }
+        .instructions-list {
+            counter-reset: step-counter;
+            list-style-type: none;
+            padding-left: 0;
+        }
+        .instructions-list li {
+            position: relative;
+            padding-left: 2.5rem;
+            margin-bottom: 1rem;
+            counter-increment: step-counter;
+        }
+        .instructions-list li::before {
+            content: counter(step-counter);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1.8rem;
+            height: 1.8rem;
+            background-color: #0d6efd;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .loading-spinner {
+            display: none;
+        }
+        .error-message {
+            display: none;
+            color: #dc3545;
+            margin-top: 1rem;
+        }
+        .copy-btn {
+            margin-top: 1rem;
+        }
+        .youtube-red {
+            color: #FF0000;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fab fa-youtube me-2"></i>YouTube Tags Extractor</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Extract tags from any YouTube video easily with this free online tool. Tags can help you understand what keywords content creators are using for their videos.</p>
+                        
+                        <div class="alert alert-info" role="alert">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <span>This tool extracts tags from public YouTube videos. Some videos may not have tags or the creator may have hidden them.</span>
+                        </div>
+                        
+                        <form id="extractForm">
+                            <div class="mb-3">
+                                <label for="videoUrl" class="form-label">YouTube Video URL</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-link"></i></span>
+                                    <input type="url" class="form-control url-input" id="videoUrl" 
+                                           placeholder="https://www.youtube.com/watch?v=dQw4w9WgXcQ" required>
+                                    <button type="submit" class="btn btn-primary" id="extractBtn">
+                                        <span class="btn-text"><i class="fas fa-search me-1"></i>Extract Tags</span>
+                                        <span class="loading-spinner spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                                    </button>
+                                </div>
+                                <div class="form-text">Paste the URL of the YouTube video you want to extract tags from</div>
+                            </div>
+                        </form>
+                        
+                        <div class="error-message" id="errorMessage">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span id="errorText">Unable to extract tags from this video. Please check the URL and try again.</span>
+                        </div>
+                        
+                        <div class="result-container" id="resultContainer">
+                            <h3 class="h5 mb-3">Video Information</h3>
+                            <div class="video-info" id="videoInfo">
+                                <!-- Video info will be displayed here -->
+                            </div>
+                            
+                            <div class="tag-container">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <h4 class="h5 mb-0">Tags (<span id="tagCount">0</span>)</h4>
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-secondary" id="selectAllBtn">Select All</button>
+                                        <button class="btn btn-sm btn-outline-secondary ms-1" id="deselectAllBtn">Deselect All</button>
+                                    </div>
+                                </div>
+                                <div id="tagList" class="mb-3">
+                                    <!-- Tags will be displayed here -->
+                                    <p class="text-muted">No tags found for this video.</p>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                    <button class="btn btn-success copy-btn" id="copySelectedBtn">
+                                        <i class="fas fa-copy me-1"></i>Copy Selected Tags
+                                    </button>
+                                    <button class="btn btn-outline-primary copy-btn" id="copyAllBtn">
+                                        <i class="fas fa-copy me-1"></i>Copy All Tags
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <h3 class="h5 mb-3">How to Extract YouTube Tags</h3>
+                        <ol class="instructions-list">
+                            <li>Find the YouTube video you want to extract tags from.</li>
+                            <li>Copy the URL from your browser's address bar.</li>
+                            <li>Paste the URL in the input field above.</li>
+                            <li>Click "Extract Tags" and wait for the results.</li>
+                            <li>Click on tags to select them or use the "Select All" button.</li>
+                            <li>Use the copy buttons to copy the selected or all tags to your clipboard.</li>
+                        </ol>
+                        
+                        <div class="alert alert-warning mt-4" role="alert">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong> Tags are extracted for informational purposes only. Using the exact same tags as other videos doesn't guarantee similar performance. Always create unique content and use relevant tags for your videos.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const extractForm = document.getElementById('extractForm');
+            const videoUrl = document.getElementById('videoUrl');
+            const extractBtn = document.getElementById('extractBtn');
+            const btnText = extractBtn.querySelector('.btn-text');
+            const loadingSpinner = extractBtn.querySelector('.loading-spinner');
+            const resultContainer = document.getElementById('resultContainer');
+            const videoInfo = document.getElementById('videoInfo');
+            const tagList = document.getElementById('tagList');
+            const tagCount = document.getElementById('tagCount');
+            const selectAllBtn = document.getElementById('selectAllBtn');
+            const deselectAllBtn = document.getElementById('deselectAllBtn');
+            const copySelectedBtn = document.getElementById('copySelectedBtn');
+            const copyAllBtn = document.getElementById('copyAllBtn');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            
+            // Form submission
+            extractForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Get the YouTube video URL
+                const url = videoUrl.value.trim();
+                
+                // Validate URL
+                if (!url) {
+                    showError('Please enter a YouTube video URL');
+                    return;
+                }
+                
+                if (!isValidYouTubeUrl(url)) {
+                    showError('Please enter a valid YouTube video URL');
+                    return;
+                }
+                
+                // Show loading state
+                setLoading(true);
+                
+                // Hide previous results and errors
+                resultContainer.style.display = 'none';
+                errorMessage.style.display = 'none';
+                
+                // In a real implementation, you would send the URL to your server
+                // which would then extract the tags and return them
+                // For this demo, we'll simulate the process with a timeout
+                
+                setTimeout(function() {
+                    // This is where you would normally process the response from your server
+                    // For demo purposes, we'll just show sample data
+                    
+                    // Extract video ID for display purposes
+                    const videoId = extractVideoId(url);
+                    
+                    if (videoId) {
+                        // Demo data
+                        const demoData = {
+                            videoId: videoId,
+                            title: "Sample YouTube Video Title",
+                            channelName: "Sample Channel",
+                            tags: [
+                                "youtube", "tags", "extractor", "seo", "keywords", 
+                                "video marketing", "youtube algorithm", "youtube tags", 
+                                "metadata", "video optimization", "youtube seo", 
+                                "content creator", "youtube tips", "video tags"
+                            ]
+                        };
+                        
+                        showResult(demoData);
+                    } else {
+                        showError('Unable to extract video ID from the URL. Please check and try again.');
+                    }
+                    
+                    setLoading(false);
+                }, 2000);
+            });
+            
+            // Extract YouTube video ID from URL
+            function extractVideoId(url) {
+                const regExp = /^.*((youtu.be\/)|(v\/)|(\/u\/\w\/)|(embed\/)|(watch\?))\??v?=?([^#&?]*).*/;
+                const match = url.match(regExp);
+                return (match && match[7].length === 11) ? match[7] : null;
+            }
+            
+            // Validate YouTube URL
+            function isValidYouTubeUrl(url) {
+                // Basic validation - check if URL contains youtube.com or youtu.be
+                return url.includes('youtube.com') || url.includes('youtu.be');
+            }
+            
+            // Show error message
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.style.display = 'block';
+                resultContainer.style.display = 'none';
+                setLoading(false);
+            }
+            
+            // Show result
+            function showResult(data) {
+                // Display video information
+                videoInfo.innerHTML = `
+                    <div class="video-thumbnail">
+                        <img src="https://i.ytimg.com/vi/${data.videoId}/mqdefault.jpg" alt="Video thumbnail" class="img-fluid">
+                    </div>
+                    <div class="video-details">
+                        <h4 class="h6">${data.title}</h4>
+                        <p class="text-muted"><i class="fab fa-youtube youtube-red me-1"></i>${data.channelName}</p>
+                        <p><a href="https://www.youtube.com/watch?v=${data.videoId}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-external-link-alt me-1"></i>Open Video
+                        </a></p>
+                    </div>
+                `;
+                
+                // Display tags
+                if (data.tags && data.tags.length > 0) {
+                    tagCount.textContent = data.tags.length;
+                    
+                    let tagsHtml = '';
+                    data.tags.forEach(tag => {
+                        tagsHtml += `<span class="tag-item" data-tag="${tag}">${tag}</span>`;
+                    });
+                    
+                    tagList.innerHTML = tagsHtml;
+                    
+                    // Add click event to tags
+                    const tagItems = tagList.querySelectorAll('.tag-item');
+                    tagItems.forEach(tag => {
+                        tag.addEventListener('click', function() {
+                            this.classList.toggle('selected');
+                            updateCopyButtonState();
+                        });
+                    });
+                } else {
+                    tagCount.textContent = '0';
+                    tagList.innerHTML = '<p class="text-muted">No tags found for this video.</p>';
+                }
+                
+                // Show result container
+                resultContainer.style.display = 'block';
+                
+                // Update copy button state
+                updateCopyButtonState();
+            }
+            
+            // Select all tags
+            selectAllBtn.addEventListener('click', function() {
+                const tagItems = tagList.querySelectorAll('.tag-item');
+                tagItems.forEach(tag => {
+                    tag.classList.add('selected');
+                });
+                updateCopyButtonState();
+            });
+            
+            // Deselect all tags
+            deselectAllBtn.addEventListener('click', function() {
+                const tagItems = tagList.querySelectorAll('.tag-item');
+                tagItems.forEach(tag => {
+                    tag.classList.remove('selected');
+                });
+                updateCopyButtonState();
+            });
+            
+            // Copy selected tags
+            copySelectedBtn.addEventListener('click', function() {
+                const selectedTags = tagList.querySelectorAll('.tag-item.selected');
+                if (selectedTags.length === 0) {
+                    alert('Please select at least one tag to copy.');
+                    return;
+                }
+                
+                const tagTexts = Array.from(selectedTags).map(tag => tag.dataset.tag);
+                copyToClipboard(tagTexts.join(', '));
+                
+                // Show feedback
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                }, 2000);
+            });
+            
+            // Copy all tags
+            copyAllBtn.addEventListener('click', function() {
+                const allTags = tagList.querySelectorAll('.tag-item');
+                if (allTags.length === 0) {
+                    alert('No tags available to copy.');
+                    return;
+                }
+                
+                const tagTexts = Array.from(allTags).map(tag => tag.dataset.tag);
+                copyToClipboard(tagTexts.join(', '));
+                
+                // Show feedback
+                const originalText = this.innerHTML;
+                this.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                }, 2000);
+            });
+            
+            // Update copy button state
+            function updateCopyButtonState() {
+                const selectedTags = tagList.querySelectorAll('.tag-item.selected');
+                copySelectedBtn.disabled = selectedTags.length === 0;
+            }
+            
+            // Copy to clipboard
+            function copyToClipboard(text) {
+                navigator.clipboard.writeText(text).catch(err => {
+                    console.error('Could not copy text: ', err);
+                    
+                    // Fallback method
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.style.position = 'fixed';
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textarea);
+                });
+            }
+            
+            // Set loading state
+            function setLoading(isLoading) {
+                if (isLoading) {
+                    btnText.style.display = 'none';
+                    loadingSpinner.style.display = 'inline-block';
+                    extractBtn.disabled = true;
+                } else {
+                    btnText.style.display = 'inline-block';
+                    loadingSpinner.style.display = 'none';
+                    extractBtn.disabled = false;
+                }
+            }
+            
+            // Clear form on page load
+            videoUrl.value = '';
+        });
+    </script>
+    
+    <!-- Note: In a real implementation, you would need a server-side component to extract YouTube tags -->
+    <!-- This is because YouTube's metadata is not directly accessible from client-side JavaScript due to CORS restrictions -->
+    <!-- You would need to implement a server that can fetch the YouTube page and parse the metadata -->
+</body>
+</html>

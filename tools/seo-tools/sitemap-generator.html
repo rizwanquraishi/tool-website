@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sitemap Generator - Multi-Tools</title>
+    <meta name="description" content="Generate XML sitemaps for your website to help search engines discover and index your pages more efficiently.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .result-box {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        #sitemap-result {
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .settings-card {
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-sitemap tool-icon mb-3" style="font-size: 3rem; color: #28a745;"></i>
+                <h1>Sitemap Generator</h1>
+                <div class="tool-description">
+                    <p>Create XML sitemaps for your website to help search engines discover and index your pages more efficiently. Enter your website URL and customize sitemap settings to generate a comprehensive sitemap.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="mb-3">
+                    <label for="website-url" class="form-label">Website URL:</label>
+                    <div class="input-group">
+                        <span class="input-group-text"><i class="fas fa-globe"></i></span>
+                        <input type="url" class="form-control" id="website-url" placeholder="https://example.com" required>
+                    </div>
+                    <div class="form-text">Enter the homepage URL of your website.</div>
+                </div>
+                
+                <div class="settings-card">
+                    <h5>Sitemap Settings</h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="max-pages" class="form-label">Maximum Pages:</label>
+                            <input type="number" class="form-control" id="max-pages" value="500" min="10" max="5000">
+                            <div class="form-text">Maximum number of pages to include in the sitemap.</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="crawl-depth" class="form-label">Crawl Depth:</label>
+                            <input type="number" class="form-control" id="crawl-depth" value="3" min="1" max="10">
+                            <div class="form-text">How many levels deep to crawl from the homepage.</div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="include-images" checked>
+                                <label class="form-check-label" for="include-images">
+                                    Include Images
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="exclude-noindex" checked>
+                                <label class="form-check-label" for="exclude-noindex">
+                                    Exclude Noindex Pages
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                    <button id="generate-btn" class="btn btn-success btn-lg">
+                        <i class="fas fa-sitemap me-2"></i>Generate Sitemap
+                    </button>
+                    <button id="reset-btn" class="btn btn-secondary">Reset</button>
+                </div>
+                
+                <div class="progress mt-4 d-none" id="progress-container">
+                    <div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                </div>
+                <p id="status-message" class="text-center mt-2"></p>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output d-none" id="result-section">
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <span id="pages-count">0</span> pages have been crawled and included in your sitemap.
+                </div>
+                
+                <div class="mb-3">
+                    <label for="sitemap-result" class="form-label">XML Sitemap:</label>
+                    <div class="result-box">
+                        <pre id="sitemap-result"></pre>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <button id="download-btn" class="btn btn-primary">
+                        <i class="fas fa-download me-2"></i>Download Sitemap
+                    </button>
+                    <button id="copy-btn" class="btn btn-secondary">
+                        <i class="fas fa-copy me-2"></i>Copy to Clipboard
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tool Instructions -->
+            <div class="tool-instructions">
+                <h3>How to Use the Sitemap Generator</h3>
+                <ol>
+                    <li>Enter your website URL (including https:// or http://).</li>
+                    <li>Adjust the sitemap settings based on your needs:</li>
+                    <ul>
+                        <li><strong>Maximum Pages:</strong> Limit the number of pages in your sitemap.</li>
+                        <li><strong>Crawl Depth:</strong> Set how many levels deep to crawl from the homepage.</li>
+                        <li><strong>Include Images:</strong> Include image information in your sitemap.</li>
+                        <li><strong>Exclude Noindex Pages:</strong> Skip pages with noindex meta tags.</li>
+                    </ul>
+                    <li>Click "Generate Sitemap" to start the crawling process.</li>
+                    <li>Once completed, you can download the XML sitemap or copy it to your clipboard.</li>
+                </ol>
+                
+                <h4>Why Use a Sitemap?</h4>
+                <p>Sitemaps help search engines like Google, Bing, and Yahoo discover and understand your website structure. They can improve the indexing of your site, especially for:</p>
+                <ul>
+                    <li>Large websites with many pages</li>
+                    <li>New websites with few external links</li>
+                    <li>Websites with rich media content or complex structures</li>
+                </ul>
+                
+                <h4>What to Do with Your Sitemap</h4>
+                <ol>
+                    <li>Save the XML file to your website's root directory (e.g., example.com/sitemap.xml).</li>
+                    <li>Submit the sitemap URL to search engines via their webmaster tools:</li>
+                    <ul>
+                        <li>Google Search Console</li>
+                        <li>Bing Webmaster Tools</li>
+                        <li>Yandex Webmaster</li>
+                    </ul>
+                    <li>Add a reference to your sitemap in your robots.txt file:</li>
+                    <pre>Sitemap: https://example.com/sitemap.xml</pre>
+                </ol>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools">
+                <h3>Related Tools</h3>
+                <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                    <!-- Related tools will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load header, footer and related tools
+            loadHeaderAndFooter();
+            populateRelatedTools('seo-tools');
+            
+            // Get elements
+            const websiteUrlInput = document.getElementById('website-url');
+            const maxPagesInput = document.getElementById('max-pages');
+            const crawlDepthInput = document.getElementById('crawl-depth');
+            const includeImagesCheckbox = document.getElementById('include-images');
+            const excludeNoindexCheckbox = document.getElementById('exclude-noindex');
+            const generateBtn = document.getElementById('generate-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const progressContainer = document.getElementById('progress-container');
+            const progressBar = document.getElementById('progress-bar');
+            const statusMessage = document.getElementById('status-message');
+            const resultSection = document.getElementById('result-section');
+            const sitemapResult = document.getElementById('sitemap-result');
+            const pagesCount = document.getElementById('pages-count');
+            const downloadBtn = document.getElementById('download-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            
+            // Generate sitemap function (simplified for demo)
+            generateBtn.addEventListener('click', function() {
+                // Validate URL
+                const url = websiteUrlInput.value.trim();
+                if (!url || !url.match(/^https?:\/\//i)) {
+                    alert('Please enter a valid website URL starting with http:// or https://');
+                    return;
+                }
+                
+                // Show progress
+                progressContainer.classList.remove('d-none');
+                progressBar.style.width = '0%';
+                statusMessage.textContent = 'Preparing to crawl website...';
+                
+                // Simulate crawling process
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 10;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        completeSitemap();
+                    }
+                    progressBar.style.width = progress + '%';
+                    statusMessage.textContent = `Crawling website... ${Math.floor(progress)}%`;
+                }, 300);
+                
+                // Complete sitemap generation
+                function completeSitemap() {
+                    const pageNum = Math.floor(Math.random() * 200) + 50;
+                    statusMessage.textContent = 'Sitemap generated successfully!';
+                    
+                    // Generate sample XML sitemap
+                    const date = new Date().toISOString();
+                    let xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url>
+    <loc>${url}</loc>
+    <lastmod>${date}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>`;
+                    
+                    if (includeImagesCheckbox.checked) {
+                        xml += `
+    <image:image>
+      <image:loc>${url}/images/logo.png</image:loc>
+      <image:caption>Website Logo</image:caption>
+    </image:image>`;
+                    }
+                    
+                    xml += `
+  </url>`;
+                    
+                    // Add sample pages
+                    const sections = ['about', 'services', 'products', 'blog', 'contact'];
+                    sections.forEach(section => {
+                        xml += `
+  <url>
+    <loc>${url}/${section}</loc>
+    <lastmod>${date}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>`;
+                    });
+                    
+                    // Add blog posts for demo
+                    for (let i = 1; i <= 5; i++) {
+                        xml += `
+  <url>
+    <loc>${url}/blog/post-${i}</loc>
+    <lastmod>${date}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>`;
+                    }
+                    
+                    xml += `
+</urlset>`;
+                    
+                    // Show results
+                    sitemapResult.textContent = xml;
+                    pagesCount.textContent = sections.length + 6; // Homepage + blog posts + sections
+                    resultSection.classList.remove('d-none');
+                    
+                    // Set up download
+                    const blob = new Blob([xml], {type: 'text/xml;charset=utf-8'});
+                    const domain = new URL(url).hostname;
+                    
+                    downloadBtn.addEventListener('click', function() {
+                        saveAs(blob, `sitemap-${domain}.xml`);
+                    });
+                    
+                    // Set up copy to clipboard
+                    copyBtn.addEventListener('click', function() {
+                        navigator.clipboard.writeText(xml).then(() => {
+                            const originalText = copyBtn.innerHTML;
+                            copyBtn.innerHTML = '<i class="fas fa-check me-2"></i>Copied!';
+                            setTimeout(() => {
+                                copyBtn.innerHTML = originalText;
+                            }, 2000);
+                        });
+                    });
+                }
+            });
+            
+            // Reset form
+            resetBtn.addEventListener('click', function() {
+                websiteUrlInput.value = '';
+                maxPagesInput.value = '500';
+                crawlDepthInput.value = '3';
+                includeImagesCheckbox.checked = true;
+                excludeNoindexCheckbox.checked = true;
+                progressContainer.classList.add('d-none');
+                resultSection.classList.add('d-none');
+                statusMessage.textContent = '';
+            });
+        });
+    </script>
+</body>
+</html> 

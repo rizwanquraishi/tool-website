@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTTP Headers Checker - Multi-Tools Website</title>
+    <meta name="description" content="Check and analyze HTTP response headers of any website to improve security and performance.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .header-row {
+            border-bottom: 1px solid #e9ecef;
+            padding: 8px 0;
+        }
+        .header-name {
+            font-weight: bold;
+            word-break: break-all;
+        }
+        .header-value {
+            word-break: break-all;
+        }
+        .security-good {
+            color: #198754;
+        }
+        .security-warning {
+            color: #ffc107;
+        }
+        .security-bad {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fas fa-exchange-alt me-2"></i>HTTP Headers Checker</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Check and analyze HTTP response headers of any website to improve security and performance.</p>
+                        
+                        <form id="headerForm" class="mb-4">
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="fas fa-globe"></i></span>
+                                <input type="url" class="form-control" id="urlInput" placeholder="https://example.com" required>
+                                <button class="btn btn-primary" type="submit" id="checkBtn">
+                                    <i class="fas fa-search me-1"></i>Check Headers
+                                </button>
+                            </div>
+                            <div class="form-text">Enter a full URL including the protocol (http:// or https://)</div>
+                        </form>
+                        
+                        <div id="loadingIndicator" class="text-center my-5" style="display: none;">
+                            <div class="spinner-border text-primary" role="status">
+                                <span class="visually-hidden">Loading...</span>
+                            </div>
+                            <p class="mt-2">Fetching HTTP headers...</p>
+                        </div>
+                        
+                        <div id="errorMessage" class="alert alert-danger" style="display: none;">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <span id="errorText">Unable to fetch headers. Please check the URL and try again.</span>
+                        </div>
+                        
+                        <div id="resultsContainer" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h2 class="h4 mb-0">Results for <span id="resultUrl" class="text-primary"></span></h2>
+                                <button class="btn btn-sm btn-outline-primary" id="copyBtn">
+                                    <i class="fas fa-copy me-1"></i>Copy All
+                                </button>
+                            </div>
+                            
+                            <!-- Security Score -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h3 class="h5 mb-0">Security Assessment</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-3 text-center">
+                                            <div class="display-4 mb-2" id="securityScore">-</div>
+                                            <div id="securityRating" class="badge bg-secondary">Not Rated</div>
+                                        </div>
+                                        <div class="col-md-9">
+                                            <ul class="list-group list-group-flush" id="securityIssues">
+                                                <!-- Security issues will be populated here -->
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Response Headers -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h3 class="h5 mb-0">Response Headers</h3>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th style="width: 30%">Header</th>
+                                                    <th style="width: 70%">Value</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="headersTable">
+                                                <!-- Headers will be populated here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Header Explanations -->
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h3 class="h5 mb-0">Security Headers Explained</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div id="headerExplanations">
+                                        <!-- Explanations will be populated here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const headerForm = document.getElementById('headerForm');
+            const urlInput = document.getElementById('urlInput');
+            const checkBtn = document.getElementById('checkBtn');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const errorMessage = document.getElementById('errorMessage');
+            const errorText = document.getElementById('errorText');
+            const resultsContainer = document.getElementById('resultsContainer');
+            const resultUrl = document.getElementById('resultUrl');
+            const headersTable = document.getElementById('headersTable');
+            const securityScore = document.getElementById('securityScore');
+            const securityRating = document.getElementById('securityRating');
+            const securityIssues = document.getElementById('securityIssues');
+            const headerExplanations = document.getElementById('headerExplanations');
+            const copyBtn = document.getElementById('copyBtn');
+            
+            // Security headers to check
+            const securityHeaders = {
+                'strict-transport-security': {
+                    name: 'Strict-Transport-Security (HSTS)',
+                    description: 'Forces browsers to use HTTPS for future visits to the site, protecting against protocol downgrade attacks.',
+                    recommendation: 'Recommended value: "max-age=31536000; includeSubDomains"'
+                },
+                'content-security-policy': {
+                    name: 'Content-Security-Policy (CSP)',
+                    description: 'Helps prevent Cross-Site Scripting (XSS) and data injection attacks by specifying which content sources are allowed.',
+                    recommendation: 'Should be configured based on your site\'s needs. At minimum, restrict default-src to self.'
+                },
+                'x-content-type-options': {
+                    name: 'X-Content-Type-Options',
+                    description: 'Prevents browsers from MIME-sniffing a response away from the declared content-type, reducing the risk of drive-by downloads.',
+                    recommendation: 'Should be set to "nosniff"'
+                },
+                'x-frame-options': {
+                    name: 'X-Frame-Options',
+                    description: 'Protects against clickjacking attacks by preventing your site from being embedded in frames on other sites.',
+                    recommendation: 'Should be set to "DENY" or "SAMEORIGIN"'
+                },
+                'x-xss-protection': {
+                    name: 'X-XSS-Protection',
+                    description: 'Enables the cross-site scripting (XSS) filter in browsers, which can help prevent some XSS attacks.',
+                    recommendation: 'Should be set to "1; mode=block"'
+                },
+                'referrer-policy': {
+                    name: 'Referrer-Policy',
+                    description: 'Controls how much referrer information should be included with requests.',
+                    recommendation: 'Consider "strict-origin-when-cross-origin" or "no-referrer-when-downgrade"'
+                },
+                'permissions-policy': {
+                    name: 'Permissions-Policy',
+                    description: 'Controls which browser features and APIs can be used on your site.',
+                    recommendation: 'Configure based on your site\'s needs to limit unnecessary features'
+                },
+                'feature-policy': {
+                    name: 'Feature-Policy',
+                    description: 'Older version of Permissions-Policy that controls which browser features can be used.',
+                    recommendation: 'Consider using Permissions-Policy instead'
+                }
+            };
+            
+            // Performance headers to check
+            const performanceHeaders = {
+                'cache-control': {
+                    name: 'Cache-Control',
+                    description: 'Directives for caching mechanisms in requests and responses.',
+                    recommendation: 'Set appropriate caching policies based on content type'
+                },
+                'expires': {
+                    name: 'Expires',
+                    description: 'The date/time after which the response is considered stale.',
+                    recommendation: 'Use with Cache-Control for better browser compatibility'
+                },
+                'etag': {
+                    name: 'ETag',
+                    description: 'Unique identifier for a specific version of a resource, used for conditional requests.',
+                    recommendation: 'Should be present for cacheable resources'
+                },
+                'last-modified': {
+                    name: 'Last-Modified',
+                    description: 'The date and time the server believes the resource was last modified.',
+                    recommendation: 'Should be present for cacheable resources'
+                }
+            };
+            
+            // Form submission
+            headerForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                checkHeaders();
+            });
+            
+            // Copy button
+            copyBtn.addEventListener('click', function() {
+                let headerText = '';
+                const rows = headersTable.querySelectorAll('tr');
+                
+                rows.forEach(row => {
+                    const cells = row.querySelectorAll('td');
+                    if (cells.length === 2) {
+                        headerText += `${cells[0].textContent}: ${cells[1].textContent}\n`;
+                    }
+                });
+                
+                navigator.clipboard.writeText(headerText).then(() => {
+                    // Show feedback
+                    copyBtn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = '<i class="fas fa-copy me-1"></i>Copy All';
+                    }, 2000);
+                });
+            });
+            
+            // Check headers function
+            async function checkHeaders() {
+                const url = urlInput.value.trim();
+                
+                if (!url) {
+                    showError('Please enter a valid URL');
+                    return;
+                }
+                
+                // Show loading indicator
+                loadingIndicator.style.display = 'block';
+                errorMessage.style.display = 'none';
+                resultsContainer.style.display = 'none';
+                
+                try {
+                    // Use a proxy to avoid CORS issues
+                    const proxyUrl = `https://cors-anywhere.herokuapp.com/${url}`;
+                    
+                    const response = await fetch(proxyUrl, {
+                        method: 'HEAD',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    
+                    // Process headers
+                    const headers = {};
+                    response.headers.forEach((value, name) => {
+                        headers[name.toLowerCase()] = value;
+                    });
+                    
+                    // Display results
+                    displayResults(url, headers);
+                } catch (error) {
+                    showError(`Error fetching headers: ${error.message}. Try using a different URL or check if the CORS proxy is available.`);
+                } finally {
+                    loadingIndicator.style.display = 'none';
+                }
+            }
+            
+            // Display results function
+            function displayResults(url, headers) {
+                // Set URL in results
+                resultUrl.textContent = url;
+                
+                // Clear previous results
+                headersTable.innerHTML = '';
+                securityIssues.innerHTML = '';
+                headerExplanations.innerHTML = '';
+                
+                // Display headers in table
+                Object.entries(headers).forEach(([name, value]) => {
+                    const row = document.createElement('tr');
+                    
+                    const nameCell = document.createElement('td');
+                    nameCell.className = 'header-name';
+                    nameCell.textContent = name;
+                    
+                    const valueCell = document.createElement('td');
+                    valueCell.className = 'header-value';
+                    valueCell.textContent = value;
+                    
+                    row.appendChild(nameCell);
+                    row.appendChild(valueCell);
+                    headersTable.appendChild(row);
+                });
+                
+                // Calculate security score
+                const securityAssessment = assessSecurity(headers);
+                securityScore.textContent = securityAssessment.score;
+                
+                // Set security rating badge
+                if (securityAssessment.score >= 80) {
+                    securityRating.className = 'badge bg-success';
+                    securityRating.textContent = 'Good';
+                } else if (securityAssessment.score >= 50) {
+                    securityRating.className = 'badge bg-warning text-dark';
+                    securityRating.textContent = 'Needs Improvement';
+                } else {
+                    securityRating.className = 'badge bg-danger';
+                    securityRating.textContent = 'Poor';
+                }
+                
+                // Display security issues
+                securityAssessment.issues.forEach(issue => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item';
+                    
+                    const icon = document.createElement('i');
+                    if (issue.type === 'good') {
+                        icon.className = 'fas fa-check-circle me-2 security-good';
+                    } else if (issue.type === 'warning') {
+                        icon.className = 'fas fa-exclamation-triangle me-2 security-warning';
+                    } else {
+                        icon.className = 'fas fa-times-circle me-2 security-bad';
+                    }
+                    
+                    li.appendChild(icon);
+                    li.appendChild(document.createTextNode(issue.message));
+                    securityIssues.appendChild(li);
+                });
+                
+                // Display header explanations
+                let explanationsHtml = '<div class="accordion" id="headerAccordion">';
+                
+                // Add security headers explanations
+                explanationsHtml += '<div class="accordion-item">';
+                explanationsHtml += '<h2 class="accordion-header" id="securityHeadersHeading">';
+                explanationsHtml += '<button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#securityHeadersCollapse" aria-expanded="true" aria-controls="securityHeadersCollapse">';
+                explanationsHtml += 'Security Headers';
+                explanationsHtml += '</button></h2>';
+                explanationsHtml += '<div id="securityHeadersCollapse" class="accordion-collapse collapse show" aria-labelledby="securityHeadersHeading" data-bs-parent="#headerAccordion">';
+                explanationsHtml += '<div class="accordion-body">';
+                
+                Object.entries(securityHeaders).forEach(([header, info]) => {
+                    const headerPresent = headers[header] !== undefined;
+                    explanationsHtml += `<div class="mb-3">`;
+                    explanationsHtml += `<h4 class="h6 mb-1">${info.name} `;
+                    
+                    if (headerPresent) {
+                        explanationsHtml += `<span class="badge bg-success">Present</span>`;
+                    } else {
+                        explanationsHtml += `<span class="badge bg-danger">Missing</span>`;
+                    }
+                    
+                    explanationsHtml += `</h4>`;
+                    explanationsHtml += `<p class="mb-1">${info.description}</p>`;
+                    explanationsHtml += `<p class="mb-0 small text-muted">${info.recommendation}</p>`;
+                    explanationsHtml += `</div>`;
+                });
+                
+                explanationsHtml += '</div></div></div>';
+                
+                // Add performance headers explanations
+                explanationsHtml += '<div class="accordion-item">';
+                explanationsHtml += '<h2 class="accordion-header" id="performanceHeadersHeading">';
+                explanationsHtml += '<button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#performanceHeadersCollapse" aria-expanded="false" aria-controls="performanceHeadersCollapse">';
+                explanationsHtml += 'Performance Headers';
+                explanationsHtml += '</button></h2>';
+                explanationsHtml += '<div id="performanceHeadersCollapse" class="accordion-collapse collapse" aria-labelledby="performanceHeadersHeading" data-bs-parent="#headerAccordion">';
+                explanationsHtml += '<div class="accordion-body">';
+                
+                Object.entries(performanceHeaders).forEach(([header, info]) => {
+                    const headerPresent = headers[header] !== undefined;
+                    explanationsHtml += `<div class="mb-3">`;
+                    explanationsHtml += `<h4 class="h6 mb-1">${info.name} `;
+                    
+                    if (headerPresent) {
+                        explanationsHtml += `<span class="badge bg-success">Present</span>`;
+                    } else {
+                        explanationsHtml += `<span class="badge bg-secondary">Missing</span>`;
+                    }
+                    
+                    explanationsHtml += `</h4>`;
+                    explanationsHtml += `<p class="mb-1">${info.description}</p>`;
+                    explanationsHtml += `<p class="mb-0 small text-muted">${info.recommendation}</p>`;
+                    explanationsHtml += `</div>`;
+                });
+                
+                explanationsHtml += '</div></div></div>';
+                explanationsHtml += '</div>';
+                
+                headerExplanations.innerHTML = explanationsHtml;
+                
+                // Show results
+                resultsContainer.style.display = 'block';
+            }
+            
+            // Assess security headers
+            function assessSecurity(headers) {
+                let score = 0;
+                const issues = [];
+                const maxScore = 100;
+                
+                // Check HTTPS
+                if (urlInput.value.startsWith('https://')) {
+                    score += 20;
+                    issues.push({
+                        type: 'good',
+                        message: 'HTTPS is being used, which encrypts data in transit.'
+                    });
+                } else {
+                    issues.push({
+                        type: 'bad',
+                        message: 'Site is not using HTTPS. Consider upgrading to HTTPS for better security.'
+                    });
+                }
+                
+                // Check Strict-Transport-Security
+                if (headers['strict-transport-security']) {
+                    score += 10;
+                    issues.push({
+                        type: 'good',
+                        message: 'Strict-Transport-Security (HSTS) header is present.'
+                    });
+                } else if (urlInput.value.startsWith('https://')) {
+                    issues.push({
+                        type: 'warning',
+                        message: 'Strict-Transport-Security (HSTS) header is missing. This header helps enforce HTTPS usage.'
+                    });
+                }
+                
+                // Check Content-Security-Policy
+                if (headers['content-security-policy']) {
+                    score += 15;
+                    issues.push({
+                        type: 'good',
+                        message: 'Content-Security-Policy (CSP) header is present, which helps prevent XSS attacks.'
+                    });
+                } else {
+                    issues.push({
+                        type: 'warning',
+                        message: 'Content-Security-Policy (CSP) header is missing. This header helps prevent XSS attacks.'
+                    });
+                }
+                
+                // Check X-Content-Type-Options
+                if (headers['x-content-type-options'] === 'nosniff') {
+                    score += 10;
+                    issues.push({
+                        type: 'good',
+                        message: 'X-Content-Type-Options header is properly set to "nosniff".'
+                    });
+                } else {
+                    issues.push({
+                        type: 'warning',
+                        message: 'X-Content-Type-Options header is missing or not set to "nosniff".'
+                    });
+                }
+                
+                // Check X-Frame-Options
+                if (headers['x-frame-options']) {
+                    score += 10;
+                    issues.push({
+                        type: 'good',
+                        message: 'X-Frame-Options header is present, which helps prevent clickjacking attacks.'
+                    });
+                } else {
+                    issues.push({
+                        type: 'warning',
+                        message: 'X-Frame-Options header is missing. This header helps prevent clickjacking attacks.'
+                    });
+                }
+                
+                // Check X-XSS-Protection
+                if (headers['x-xss-protection']) {
+                    score += 5;
+                    issues.push({
+                        type: 'good',
+                        message: 'X-XSS-Protection header is present, which enables browser XSS filtering.'
+                    });
+                } else {
+                    issues.push({
+                        type: 'warning',
+                        message: 'X-XSS-Protection header is missing. This header enables browser XSS filtering.'
+                    });
+                }
+                
+                // Check Referrer-Policy
+                if (headers['referrer-policy']) {
+                    score += 10;
+                    issues.push({
+                        type: 'good',
+                        message: 'Referrer-Policy header is present, which controls referrer information leakage.'
+                    });
+                } else {
+                    issues.push({
+                        type: 'warning',
+                        message: 'Referrer-Policy header is missing. This header controls referrer information leakage.'
+                    });
+                }
+                
+                // Check Permissions-Policy or Feature-Policy
+                if (headers['permissions-policy'] || headers['feature-policy']) {
+                    score += 10;
+                    issues.push({
+                        type: 'good',
+                        message: 'Permissions-Policy or Feature-Policy header is present, which restricts browser features.'
+                    });
+                } else {
+                    issues.push({
+                        type: 'warning',
+                        message: 'Permissions-Policy and Feature-Policy headers are missing. These headers restrict browser features.'
+                    });
+                }
+                
+                // Check Server header (information disclosure)
+                if (headers['server'] && headers['server'].includes(' ')) {
+                    issues.push({
+                        type: 'warning',
+                        message: 'Server header reveals detailed version information, which could help attackers target known vulnerabilities.'
+                    });
+                }
+                
+                // Check X-Powered-By header (information disclosure)
+                if (headers['x-powered-by']) {
+                    issues.push({
+                        type: 'warning',
+                        message: 'X-Powered-By header reveals technology stack information, which could help attackers target known vulnerabilities.'
+                    });
+                }
+                
+                // Normalize score to 100
+                score = Math.min(Math.round(score), maxScore);
+                
+                return {
+                    score,
+                    issues
+                };
+            }
+            
+            // Show error message
+            function showError(message) {
+                errorText.textContent = message;
+                errorMessage.style.display = 'block';
+                resultsContainer.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

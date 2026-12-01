@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Counter - Count Words, Characters, Sentences and Paragraphs</title>
+    <meta name="description" content="Free online word counter tool. Count words, characters (with and without spaces), sentences, paragraphs, and reading time.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .count-box {
+            background-color: #f8f9fa;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .count-box:hover {
+            background-color: #e9ecef;
+            transform: translateY(-5px);
+        }
+        
+        .count-box .icon {
+            font-size: 2rem;
+            color: #0d6efd;
+            margin-bottom: 0.5rem;
+        }
+        
+        .count-box .count {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #212529;
+        }
+        
+        .count-box .label {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        #text-input {
+            min-height: 200px;
+            resize: vertical;
+        }
+        
+        .reading-time {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-top: 1rem;
+        }
+        
+        .keyword-box {
+            border-radius: 0.5rem;
+            padding: 1rem;
+            background-color: #f8f9fa;
+            margin-top: 1.5rem;
+        }
+        
+        .keyword-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        .keyword-item:last-child {
+            border-bottom: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-calculator tool-icon mb-3" style="font-size: 3rem; color: #0d6efd;"></i>
+                <h1>Word Counter</h1>
+                <div class="tool-description">
+                    <p>Count words, characters (with and without spaces), sentences, paragraphs, and estimate reading time. Analyze your text with this free online word counter tool.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="mb-3">
+                    <label for="text-input" class="form-label">Enter or paste your text below:</label>
+                    <textarea class="form-control" id="text-input" rows="8" placeholder="Type or paste your text here..."></textarea>
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center mb-4">
+                    <button id="count-btn" class="btn btn-primary">Count</button>
+                    <button id="reset-btn" class="btn btn-secondary">Clear Text</button>
+                    <button id="copy-btn" class="btn btn-outline-primary">Copy Text</button>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output">
+                <div id="result-container" class="p-3">
+                    <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+                        <div class="col">
+                            <div class="count-box">
+                                <div class="icon"><i class="fas fa-font"></i></div>
+                                <div class="count" id="word-count">0</div>
+                                <div class="label">Words</div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="count-box">
+                                <div class="icon"><i class="fas fa-text-width"></i></div>
+                                <div class="count" id="char-count">0</div>
+                                <div class="label">Characters</div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="count-box">
+                                <div class="icon"><i class="fas fa-text-width"></i></div>
+                                <div class="count" id="char-no-spaces">0</div>
+                                <div class="label">Characters (no spaces)</div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="count-box">
+                                <div class="icon"><i class="fas fa-paragraph"></i></div>
+                                <div class="count" id="paragraph-count">0</div>
+                                <div class="label">Paragraphs</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row row-cols-2 row-cols-md-4 g-3 mb-4">
+                        <div class="col">
+                            <div class="count-box">
+                                <div class="icon"><i class="fas fa-align-left"></i></div>
+                                <div class="count" id="sentence-count">0</div>
+                                <div class="label">Sentences</div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="count-box">
+                                <div class="icon"><i class="fas fa-book"></i></div>
+                                <div class="count" id="line-count">0</div>
+                                <div class="label">Lines</div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="count-box">
+                                <div class="icon"><i class="fas fa-percentage"></i></div>
+                                <div class="count" id="density">0%</div>
+                                <div class="label">Density</div>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="count-box">
+                                <div class="icon"><i class="fas fa-clock"></i></div>
+                                <div class="count" id="reading-time">0 min</div>
+                                <div class="label">Reading Time</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="keyword-box">
+                                <h4 class="mb-3">Top Keywords</h4>
+                                <div id="keyword-list">
+                                    <!-- Keywords will be populated here -->
+                                    <div class="text-muted text-center">Enter text to see top keywords</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="keyword-box">
+                                <h4 class="mb-3">Additional Statistics</h4>
+                                <div class="keyword-item">
+                                    <span>Average Word Length:</span>
+                                    <span id="avg-word-length">0 characters</span>
+                                </div>
+                                <div class="keyword-item">
+                                    <span>Average Sentence Length:</span>
+                                    <span id="avg-sentence-length">0 words</span>
+                                </div>
+                                <div class="keyword-item">
+                                    <span>Longest Word:</span>
+                                    <span id="longest-word">-</span>
+                                </div>
+                                <div class="keyword-item">
+                                    <span>Unique Words:</span>
+                                    <span id="unique-words">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions Section -->
+            <div class="instructions-section mt-4">
+                <h3>How to Use This Word Counter</h3>
+                <ol>
+                    <li>Enter or paste your text in the textarea above.</li>
+                    <li>Click the "Count" button (or the counter will automatically update as you type).</li>
+                    <li>View the results showing word count, character count, and other statistics.</li>
+                    <li>Use the "Clear Text" button to reset the counter.</li>
+                </ol>
+                
+                <div class="mt-4">
+                    <h4>About Word Counter</h4>
+                    <p>The word counter tool counts the number of words, characters, sentences, and paragraphs in your text. It also provides additional statistics like keyword density, reading time, and average word/sentence length.</p>
+                    <p>This tool is useful for writers, students, SEO specialists, and anyone who needs to track their text metrics.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Related Tools Section -->
+        <div class="related-tools mt-5">
+            <h3 class="mb-4">Related Tools</h3>
+            <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                <!-- Related tools will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Ad Section -->
+        <div class="ad-section my-5 text-center">
+            <div class="ad-placeholder p-2">
+                <p class="mb-0">Advertisement Space</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <!-- Tool-specific JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const textInput = document.getElementById('text-input');
+            const countBtn = document.getElementById('count-btn');
+            const resetBtn = document.getElementById('reset-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            const wordCount = document.getElementById('word-count');
+            const charCount = document.getElementById('char-count');
+            const charNoSpaces = document.getElementById('char-no-spaces');
+            const paragraphCount = document.getElementById('paragraph-count');
+            const sentenceCount = document.getElementById('sentence-count');
+            const lineCount = document.getElementById('line-count');
+            const density = document.getElementById('density');
+            const readingTime = document.getElementById('reading-time');
+            const keywordList = document.getElementById('keyword-list');
+            const avgWordLength = document.getElementById('avg-word-length');
+            const avgSentenceLength = document.getElementById('avg-sentence-length');
+            const longestWord = document.getElementById('longest-word');
+            const uniqueWords = document.getElementById('unique-words');
+            
+            // Event Listeners
+            textInput.addEventListener('input', debounce(countText, 500));
+            countBtn.addEventListener('click', countText);
+            resetBtn.addEventListener('click', resetTool);
+            copyBtn.addEventListener('click', copyText);
+            
+            // Initialize with example text if empty
+            if (!textInput.value) {
+                textInput.placeholder = "Type or paste your text here to count words, characters, and more. This tool will automatically analyze your text as you type.";
+            }
+            
+            // Functions
+            function countText() {
+                const text = textInput.value;
+                
+                if (!text.trim()) {
+                    resetStats();
+                    return;
+                }
+                
+                // Count words
+                const words = text.match(/\S+/g) || [];
+                wordCount.textContent = words.length;
+                
+                // Count characters
+                charCount.textContent = text.length;
+                
+                // Count characters (no spaces)
+                charNoSpaces.textContent = text.replace(/\s/g, '').length;
+                
+                // Count paragraphs
+                const paragraphs = text.split(/\n+/).filter(p => p.trim().length > 0);
+                paragraphCount.textContent = paragraphs.length;
+                
+                // Count sentences
+                const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+                sentenceCount.textContent = sentences.length;
+                
+                // Count lines
+                lineCount.textContent = text.split('\n').length;
+                
+                // Calculate keyword density
+                calculateKeywordDensity(words);
+                
+                // Calculate reading time (average reading speed: 225 words per minute)
+                const minutes = Math.ceil(words.length / 225);
+                readingTime.textContent = `${minutes} min`;
+                
+                // Calculate average word length
+                if (words.length > 0) {
+                    const totalChars = words.join('').length;
+                    const avg = (totalChars / words.length).toFixed(1);
+                    avgWordLength.textContent = `${avg} characters`;
+                } else {
+                    avgWordLength.textContent = '0 characters';
+                }
+                
+                // Calculate average sentence length
+                if (sentences.length > 0) {
+                    const sentenceWords = sentences.reduce((acc, sentence) => {
+                        const wordCount = (sentence.match(/\S+/g) || []).length;
+                        return acc + wordCount;
+                    }, 0);
+                    const avg = Math.round(sentenceWords / sentences.length);
+                    avgSentenceLength.textContent = `${avg} words`;
+                } else {
+                    avgSentenceLength.textContent = '0 words';
+                }
+                
+                // Find longest word
+                if (words.length > 0) {
+                    const longest = words.reduce((a, b) => a.length > b.length ? a : b);
+                    longestWord.textContent = `${longest} (${longest.length} chars)`;
+                } else {
+                    longestWord.textContent = '-';
+                }
+                
+                // Count unique words
+                const uniqueWordCount = new Set(words.map(word => word.toLowerCase())).size;
+                uniqueWords.textContent = uniqueWordCount;
+                
+                // Calculate content density
+                const contentDensity = Math.round((uniqueWordCount / words.length) * 100);
+                density.textContent = `${isNaN(contentDensity) ? 0 : contentDensity}%`;
+            }
+            
+            function calculateKeywordDensity(words) {
+                // Skip small words (less than 4 chars) and common words
+                const commonWords = new Set([
+                    'the', 'and', 'that', 'have', 'for', 'not', 'with', 'you', 'this',
+                    'but', 'his', 'from', 'they', 'she', 'will', 'would', 'there', 'their',
+                    'what', 'about', 'which', 'when', 'make', 'can', 'like', 'time', 'just',
+                    'him', 'know', 'take', 'person', 'into', 'year', 'your', 'good', 'some',
+                    'could', 'them', 'see', 'other', 'than', 'then', 'now', 'look', 'only',
+                    'come', 'its', 'over', 'think', 'also', 'back', 'after', 'use', 'two',
+                    'how', 'our', 'work', 'first', 'well', 'way', 'even', 'new', 'want', 'because'
+                ]);
+                
+                // Count occurrences of each word
+                const wordCounts = {};
+                words.forEach(word => {
+                    const cleanWord = word.toLowerCase().replace(/[.,\/#!$%\^&\*;:{}=\-_`~()]/g, '');
+                    if (cleanWord.length >= 4 && !commonWords.has(cleanWord)) {
+                        wordCounts[cleanWord] = (wordCounts[cleanWord] || 0) + 1;
+                    }
+                });
+                
+                // Convert to array and sort by count
+                const wordArray = Object.entries(wordCounts).sort((a, b) => b[1] - a[1]);
+                
+                // Display top 10 keywords
+                keywordList.innerHTML = '';
+                
+                if (wordArray.length === 0) {
+                    keywordList.innerHTML = '<div class="text-muted text-center">No significant keywords found</div>';
+                    return;
+                }
+                
+                const topKeywords = wordArray.slice(0, 10);
+                topKeywords.forEach(([word, count]) => {
+                    const percentage = ((count / words.length) * 100).toFixed(1);
+                    const item = document.createElement('div');
+                    item.className = 'keyword-item';
+                    item.innerHTML = `
+                        <span>${word}</span>
+                        <span>${count} (${percentage}%)</span>
+                    `;
+                    keywordList.appendChild(item);
+                });
+            }
+            
+            function resetTool() {
+                textInput.value = '';
+                resetStats();
+            }
+            
+            function resetStats() {
+                wordCount.textContent = '0';
+                charCount.textContent = '0';
+                charNoSpaces.textContent = '0';
+                paragraphCount.textContent = '0';
+                sentenceCount.textContent = '0';
+                lineCount.textContent = '0';
+                density.textContent = '0%';
+                readingTime.textContent = '0 min';
+                keywordList.innerHTML = '<div class="text-muted text-center">Enter text to see top keywords</div>';
+                avgWordLength.textContent = '0 characters';
+                avgSentenceLength.textContent = '0 words';
+                longestWord.textContent = '-';
+                uniqueWords.textContent = '0';
+            }
+            
+            function copyText() {
+                textInput.select();
+                document.execCommand('copy');
+                
+                // Show feedback
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 1500);
+            }
+            
+            // Debounce function to prevent excessive calculations during typing
+            function debounce(func, delay) {
+                let timeout;
+                return function() {
+                    const context = this;
+                    const args = arguments;
+                    clearTimeout(timeout);
+                    timeout = setTimeout(() => func.apply(context, args), delay);
+                };
+            }
+            
+            // Initial count if there's text in the input
+            if (textInput.value) {
+                countText();
+            }
+            
+            // Populate related tools
+            populateRelatedTools();
+        });
+        
+        // Function to populate related tools
+        function populateRelatedTools() {
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            if (!relatedToolsContainer || typeof toolsData === 'undefined') return;
+            
+            // Get current tool id
+            const currentToolId = "word-counter";
+            
+            // Find current tool to get its category
+            const currentTool = toolsData.find(tool => tool.id === currentToolId);
+            if (!currentTool) return;
+            
+            // Find related tools (same category, excluding current tool)
+            let relatedTools = toolsData.filter(tool => 
+                tool.category === currentTool.category && 
+                tool.id !== currentToolId
+            );
+            
+            // Limit to 3 random related tools
+            if (relatedTools.length > 3) {
+                relatedTools = relatedTools.sort(() => 0.5 - Math.random()).slice(0, 3);
+            }
+            
+            // Display related tools
+            relatedTools.forEach(tool => {
+                const col = document.createElement('div');
+                col.className = 'col';
+                
+                col.innerHTML = `
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <i class="${tool.icon}" style="font-size: 2rem; color: #0d6efd;"></i>
+                            </div>
+                            <h5 class="card-title text-center">${tool.name}</h5>
+                            <p class="card-text">${tool.description}</p>
+                            <div class="d-grid">
+                                <a href="${tool.url}" class="btn btn-outline-primary">Use Tool</a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                relatedToolsContainer.appendChild(col);
+            });
+        }
+    </script>
+</body>
+</html>

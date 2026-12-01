@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temperature Converter - Multi-Tools Website</title>
+    <meta name="description" content="Convert between Celsius, Fahrenheit, Kelvin, and other temperature units.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fas fa-thermometer-half me-2"></i>Temperature Converter</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Convert between different temperature units.</p>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="fromValue" class="form-label">From:</label>
+                                <input type="number" class="form-control" id="fromValue" placeholder="Enter value" step="any">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="fromUnit" class="form-label">Unit:</label>
+                                <select class="form-select" id="fromUnit">
+                                    <option value="celsius">Celsius (°C)</option>
+                                    <option value="fahrenheit">Fahrenheit (°F)</option>
+                                    <option value="kelvin">Kelvin (K)</option>
+                                    <option value="rankine">Rankine (°R)</option>
+                                    <option value="reaumur">Réaumur (°Ré)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center my-3">
+                            <button class="btn btn-outline-secondary btn-sm" id="swapBtn">
+                                <i class="fas fa-exchange-alt"></i> Swap
+                            </button>
+                        </div>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="toValue" class="form-label">To:</label>
+                                <input type="number" class="form-control" id="toValue" placeholder="Result" readonly>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="toUnit" class="form-label">Unit:</label>
+                                <select class="form-select" id="toUnit">
+                                    <option value="celsius">Celsius (°C)</option>
+                                    <option value="fahrenheit">Fahrenheit (°F)</option>
+                                    <option value="kelvin">Kelvin (K)</option>
+                                    <option value="rankine">Rankine (°R)</option>
+                                    <option value="reaumur">Réaumur (°Ré)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-3">
+                            <button class="btn btn-primary" id="convertBtn">Convert</button>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h3 class="h5">Common Conversions:</h3>
+                            <div class="table-responsive">
+                                <table class="table table-striped table-sm">
+                                    <tbody>
+                                        <tr>
+                                            <td>0°C</td>
+                                            <td>=</td>
+                                            <td>32°F</td>
+                                        </tr>
+                                        <tr>
+                                            <td>100°C</td>
+                                            <td>=</td>
+                                            <td>212°F</td>
+                                        </tr>
+                                        <tr>
+                                            <td>0°C</td>
+                                            <td>=</td>
+                                            <td>273.15K</td>
+                                        </tr>
+                                        <tr>
+                                            <td>-273.15°C</td>
+                                            <td>=</td>
+                                            <td>0K (Absolute Zero)</td>
+                                        </tr>
+                                        <tr>
+                                            <td>37°C</td>
+                                            <td>=</td>
+                                            <td>98.6°F (Body Temperature)</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fromValue = document.getElementById('fromValue');
+            const fromUnit = document.getElementById('fromUnit');
+            const toValue = document.getElementById('toValue');
+            const toUnit = document.getElementById('toUnit');
+            const convertBtn = document.getElementById('convertBtn');
+            const swapBtn = document.getElementById('swapBtn');
+            
+            // Set default "to" unit to something different than "from" unit
+            toUnit.value = 'fahrenheit';
+            
+            // Convert when button is clicked
+            convertBtn.addEventListener('click', performConversion);
+            
+            // Also convert when input changes
+            fromValue.addEventListener('input', performConversion);
+            fromUnit.addEventListener('change', performConversion);
+            toUnit.addEventListener('change', performConversion);
+            
+            // Swap units and values
+            swapBtn.addEventListener('click', function() {
+                const tempUnit = fromUnit.value;
+                fromUnit.value = toUnit.value;
+                toUnit.value = tempUnit;
+                
+                if (toValue.value !== '') {
+                    const tempValue = fromValue.value;
+                    fromValue.value = toValue.value;
+                    toValue.value = '';
+                    performConversion();
+                }
+            });
+            
+            // Perform the conversion
+            function performConversion() {
+                const from = parseFloat(fromValue.value);
+                
+                if (isNaN(from)) {
+                    toValue.value = '';
+                    return;
+                }
+                
+                // Convert to Kelvin first (as base unit)
+                let kelvin;
+                
+                switch (fromUnit.value) {
+                    case 'celsius':
+                        kelvin = from + 273.15;
+                        break;
+                    case 'fahrenheit':
+                        kelvin = (from + 459.67) * 5/9;
+                        break;
+                    case 'kelvin':
+                        kelvin = from;
+                        break;
+                    case 'rankine':
+                        kelvin = from * 5/9;
+                        break;
+                    case 'reaumur':
+                        kelvin = from * 1.25 + 273.15;
+                        break;
+                }
+                
+                // Convert from Kelvin to target unit
+                let result;
+                
+                switch (toUnit.value) {
+                    case 'celsius':
+                        result = kelvin - 273.15;
+                        break;
+                    case 'fahrenheit':
+                        result = kelvin * 9/5 - 459.67;
+                        break;
+                    case 'kelvin':
+                        result = kelvin;
+                        break;
+                    case 'rankine':
+                        result = kelvin * 9/5;
+                        break;
+                    case 'reaumur':
+                        result = (kelvin - 273.15) * 0.8;
+                        break;
+                }
+                
+                // Display with appropriate precision
+                toValue.value = result.toFixed(4);
+            }
+        });
+    </script>
+</body>
+</html>

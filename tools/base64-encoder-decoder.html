@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Base64 Encoder/Decoder - Multi-Tools Website</title>
+    <meta name="description" content="Encode text to Base64 or decode Base64 to text with this easy-to-use online tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .result-output {
+            font-family: monospace;
+            word-break: break-all;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+            min-height: 100px;
+        }
+        .file-drop-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 4px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            background-color: #f8f9fa;
+        }
+        .file-drop-area.highlight {
+            border-color: #0d6efd;
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+        .file-input {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 100%;
+            cursor: pointer;
+            opacity: 0;
+        }
+        .file-msg {
+            font-size: 1.1rem;
+            color: #6c757d;
+            margin: 0;
+        }
+        .mode-switch {
+            margin-bottom: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <div class="row">
+            <div class="col-lg-10 mx-auto">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h1 class="h3 mb-0"><i class="fas fa-exchange-alt me-2"></i>Base64 Encoder/Decoder</h1>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">Encode text to Base64 or decode Base64 to text with this easy-to-use online tool.</p>
+                        
+                        <!-- Mode Switch -->
+                        <div class="mode-switch d-flex justify-content-center">
+                            <div class="btn-group" role="group" aria-label="Encoding mode">
+                                <input type="radio" class="btn-check" name="mode" id="encodeMode" checked>
+                                <label class="btn btn-outline-primary" for="encodeMode">
+                                    <i class="fas fa-lock me-1"></i>Encode
+                                </label>
+                                
+                                <input type="radio" class="btn-check" name="mode" id="decodeMode">
+                                <label class="btn btn-outline-primary" for="decodeMode">
+                                    <i class="fas fa-unlock me-1"></i>Decode
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <ul class="nav nav-tabs mb-3" id="contentTabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" id="text-tab" data-bs-toggle="tab" data-bs-target="#text" type="button" role="tab" aria-controls="text" aria-selected="true">
+                                    <i class="fas fa-font me-1"></i>Text
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" id="file-tab" data-bs-toggle="tab" data-bs-target="#file" type="button" role="tab" aria-controls="file" aria-selected="false">
+                                    <i class="fas fa-file me-1"></i>File
+                                </button>
+                            </li>
+                        </ul>
+                        
+                        <div class="tab-content" id="contentTabContent">
+                            <!-- Text Tab -->
+                            <div class="tab-pane fade show active" id="text" role="tabpanel" aria-labelledby="text-tab">
+                                <div class="mb-3">
+                                    <label for="inputText" class="form-label" id="inputLabel">Enter text to encode</label>
+                                    <textarea class="form-control" id="inputText" rows="5" placeholder="Type or paste text here..."></textarea>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-3">
+                                    <button class="btn btn-primary" id="processTextBtn">
+                                        <i class="fas fa-cog me-1"></i><span id="processTextBtnLabel">Encode</span>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- File Tab -->
+                            <div class="tab-pane fade" id="file" role="tabpanel" aria-labelledby="file-tab">
+                                <div class="mb-3">
+                                    <label class="form-label" id="fileInputLabel">Select or drop a file to encode</label>
+                                    <div class="file-drop-area position-relative mb-3">
+                                        <div class="file-msg">
+                                            <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i>
+                                            <p id="fileMsg">Drag & drop a file here or click to browse</p>
+                                        </div>
+                                        <input type="file" class="file-input" id="fileInput">
+                                    </div>
+                                    <div class="progress mb-2" style="display: none;" id="progressContainer">
+                                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" id="progressBar" style="width: 0%"></div>
+                                    </div>
+                                    <p class="text-muted small">Note: Files are processed locally in your browser. No data is uploaded to any server.</p>
+                                </div>
+                                <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-3">
+                                    <button class="btn btn-primary" id="processFileBtn" disabled>
+                                        <i class="fas fa-cog me-1"></i><span id="processFileBtnLabel">Encode</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="resultContainer" style="display: none;">
+                            <hr>
+                            <h3 class="h5 mb-3">Result</h3>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted small" id="resultSource"></span>
+                                <div>
+                                    <button class="btn btn-sm btn-outline-primary me-2" id="downloadBtn" style="display: none;">
+                                        <i class="fas fa-download me-1"></i>Download
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-primary" id="copyBtn">
+                                        <i class="fas fa-copy me-1"></i>Copy
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="result-output mb-3" id="resultOutput"></div>
+                            <div class="alert alert-info" role="alert">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <span id="infoText">Base64 encoding converts binary data to ASCII text format, making it safe for transmission in environments that only support text.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM elements
+            const encodeMode = document.getElementById('encodeMode');
+            const decodeMode = document.getElementById('decodeMode');
+            const inputText = document.getElementById('inputText');
+            const inputLabel = document.getElementById('inputLabel');
+            const fileInputLabel = document.getElementById('fileInputLabel');
+            const fileInput = document.getElementById('fileInput');
+            const fileMsg = document.getElementById('fileMsg');
+            const fileDropArea = document.querySelector('.file-drop-area');
+            const processTextBtn = document.getElementById('processTextBtn');
+            const processTextBtnLabel = document.getElementById('processTextBtnLabel');
+            const processFileBtn = document.getElementById('processFileBtn');
+            const processFileBtnLabel = document.getElementById('processFileBtnLabel');
+            const resultContainer = document.getElementById('resultContainer');
+            const resultOutput = document.getElementById('resultOutput');
+            const resultSource = document.getElementById('resultSource');
+            const copyBtn = document.getElementById('copyBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const infoText = document.getElementById('infoText');
+            
+            // Mode switching
+            function updateLabels() {
+                const isEncodeMode = encodeMode.checked;
+                inputLabel.textContent = isEncodeMode ? 'Enter text to encode' : 'Enter Base64 to decode';
+                fileInputLabel.textContent = isEncodeMode ? 'Select or drop a file to encode' : 'Select or drop a Base64 file to decode';
+                processTextBtnLabel.textContent = isEncodeMode ? 'Encode' : 'Decode';
+                processFileBtnLabel.textContent = isEncodeMode ? 'Encode' : 'Decode';
+                infoText.textContent = isEncodeMode 
+                    ? 'Base64 encoding converts binary data to ASCII text format, making it safe for transmission in environments that only support text.'
+                    : 'Base64 decoding converts Base64 encoded text back to its original form, whether that\'s plain text or binary data.';
+            }
+            
+            encodeMode.addEventListener('change', updateLabels);
+            decodeMode.addEventListener('change', updateLabels);
+            
+            // Text processing
+            processTextBtn.addEventListener('click', function() {
+                const text = inputText.value.trim();
+                if (!text) {
+                    alert('Please enter some text to process.');
+                    return;
+                }
+                
+                try {
+                    let result;
+                    if (encodeMode.checked) {
+                        // Encode text to Base64
+                        result = btoa(unescape(encodeURIComponent(text)));
+                    } else {
+                        // Decode Base64 to text
+                        result = decodeURIComponent(escape(atob(text)));
+                    }
+                    
+                    displayResult(result, 'Text', false);
+                } catch (error) {
+                    alert(`Error: ${error.message}. Please check your input and try again.`);
+                }
+            });
+            
+            // File drag and drop handling
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                fileDropArea.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                fileDropArea.addEventListener(eventName, highlight, false);
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                fileDropArea.addEventListener(eventName, unhighlight, false);
+            });
+            
+            function highlight() {
+                fileDropArea.classList.add('highlight');
+            }
+            
+            function unhighlight() {
+                fileDropArea.classList.remove('highlight');
+            }
+            
+            fileDropArea.addEventListener('drop', handleDrop, false);
+            
+            function handleDrop(e) {
+                const dt = e.dataTransfer;
+                const files = dt.files;
+                
+                if (files.length > 0) {
+                    fileInput.files = files;
+                    handleFiles(files[0]);
+                }
+            }
+            
+            // File input change handler
+            fileInput.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    handleFiles(this.files[0]);
+                }
+            });
+            
+            function handleFiles(file) {
+                fileMsg.textContent = `Selected: ${file.name} (${formatFileSize(file.size)})`;
+                processFileBtn.disabled = false;
+            }
+            
+            // Format file size
+            function formatFileSize(bytes) {
+                if (bytes === 0) return '0 Bytes';
+                
+                const k = 1024;
+                const sizes = ['Bytes', 'KB', 'MB', 'GB', 'TB'];
+                const i = Math.floor(Math.log(bytes) / Math.log(k));
+                
+                return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+            }
+            
+            // File processing
+            processFileBtn.addEventListener('click', function() {
+                if (!fileInput.files.length) {
+                    alert('Please select a file first.');
+                    return;
+                }
+                
+                const file = fileInput.files[0];
+                processFile(file);
+            });
+            
+            function processFile(file) {
+                const reader = new FileReader();
+                
+                // Show progress
+                progressContainer.style.display = 'block';
+                progressBar.style.width = '0%';
+                processFileBtn.disabled = true;
+                
+                if (encodeMode.checked) {
+                    // For encoding, read as binary string
+                    reader.readAsArrayBuffer(file);
+                } else {
+                    // For decoding, read as text
+                    reader.readAsText(file);
+                }
+                
+                reader.onprogress = function(e) {
+                    if (e.lengthComputable) {
+                        const progress = Math.round((e.loaded / e.total) * 100);
+                        progressBar.style.width = progress + '%';
+                        progressBar.textContent = progress + '%';
+                    }
+                };
+                
+                reader.onload = function(e) {
+                    try {
+                        let result;
+                        
+                        if (encodeMode.checked) {
+                            // Convert ArrayBuffer to Base64
+                            const bytes = new Uint8Array(e.target.result);
+                            let binary = '';
+                            for (let i = 0; i < bytes.byteLength; i++) {
+                                binary += String.fromCharCode(bytes[i]);
+                            }
+                            result = btoa(binary);
+                        } else {
+                            // Decode Base64 to binary
+                            const base64 = e.target.result.trim();
+                            const binary = atob(base64);
+                            
+                            // Convert binary string to ArrayBuffer
+                            const bytes = new Uint8Array(binary.length);
+                            for (let i = 0; i < binary.length; i++) {
+                                bytes[i] = binary.charCodeAt(i);
+                            }
+                            
+                            // Create a Blob from the ArrayBuffer
+                            const blob = new Blob([bytes.buffer]);
+                            
+                            // Create a download URL
+                            const url = URL.createObjectURL(blob);
+                            
+                            // Set up download link
+                            downloadBtn.onclick = function() {
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = `decoded_${file.name}`;
+                                document.body.appendChild(a);
+                                a.click();
+                                document.body.removeChild(a);
+                            };
+                            
+                            result = 'Binary data ready for download';
+                            displayResult(result, `File: ${file.name}`, true);
+                            progressContainer.style.display = 'none';
+                            processFileBtn.disabled = false;
+                            return;
+                        }
+                        
+                        displayResult(result, `File: ${file.name}`, false);
+                    } catch (error) {
+                        alert(`Error processing file: ${error.message}`);
+                    } finally {
+                        progressContainer.style.display = 'none';
+                        processFileBtn.disabled = false;
+                    }
+                };
+                
+                reader.onerror = function() {
+                    alert('Error reading file. Please try again.');
+                    progressContainer.style.display = 'none';
+                    processFileBtn.disabled = false;
+                };
+            }
+            
+            // Display result
+            function displayResult(result, source, isDownloadable) {
+                resultOutput.textContent = result;
+                resultSource.textContent = `Source: ${source}`;
+                resultContainer.style.display = 'block';
+                
+                // Show/hide download button for binary results
+                downloadBtn.style.display = isDownloadable ? 'inline-block' : 'none';
+                
+                // Scroll to result
+                resultContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+            
+            // Copy result to clipboard
+            copyBtn.addEventListener('click', function() {
+                const result = resultOutput.textContent;
+                navigator.clipboard.writeText(result).then(() => {
+                    // Show feedback
+                    copyBtn.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = '<i class="fas fa-copy me-1"></i>Copy';
+                    }, 2000);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Cropper - Crop Images Online | Tools</title>
+    <meta name="description" content="Crop images online with precision. Select area, adjust dimensions, and save the cropped image.">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <style>
+        .drag-area {
+            border: 2px dashed var(--primary-color);
+            border-radius: 5px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            margin-bottom: 20px;
+        }
+        
+        .drag-area.active {
+            border-color: var(--accent-color);
+            background-color: rgba(var(--accent-rgb), 0.1);
+        }
+        
+        .drag-area i {
+            font-size: 50px;
+            color: var(--primary-color);
+        }
+        
+        .drag-area h3 {
+            margin: 15px 0;
+        }
+        
+        .drag-area p {
+            margin-bottom: 15px;
+        }
+        
+        .cropper-container {
+            margin: 20px 0;
+            max-width: 100%;
+            height: auto;
+            display: none;
+        }
+        
+        .img-container {
+            max-width: 100%;
+            position: relative;
+        }
+        
+        .img-container img {
+            display: block;
+            max-width: 100%;
+        }
+        
+        .cropper-controls {
+            background-color: var(--surface-color);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .control-group {
+            margin-bottom: 15px;
+        }
+        
+        .aspect-ratio-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .aspect-ratio-option {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--surface-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .aspect-ratio-option.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .format-options {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .format-option {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px solid var(--border-color);
+            background-color: var(--surface-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .format-option.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+        
+        .rotate-options {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .rotate-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .rotate-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .crop-result {
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .crop-result img {
+            max-width: 100%;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        
+        .dimensions-info {
+            margin-bottom: 15px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <a href="../../index.html">Tools</a>
+                </div>
+                <nav class="nav">
+                    <ul class="nav-list">
+                        <li><a href="../../index.html">Home</a></li>
+                        <li><a href="../../categories.html">Categories</a></li>
+                        <li><a href="../../about.html">About</a></li>
+                    </ul>
+                </nav>
+                <div class="theme-toggle">
+                    <button id="theme-toggle-btn">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <div class="container">
+            <div class="tool-header">
+                <h1>Image Cropper</h1>
+                <p>Crop images online with precision. Select area, adjust dimensions, and save the cropped image.</p>
+            </div>
+
+            <div class="tool-container">
+                <div class="drag-area" id="drop-area">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Drag & Drop Image Here</h3>
+                    <p>or</p>
+                    <button class="btn primary-btn" id="browse-btn">Browse Files</button>
+                    <input type="file" id="file-input" accept="image/*" hidden>
+                </div>
+
+                <div class="img-container hidden" id="img-container">
+                    <img id="image" src="" alt="Your image">
+                </div>
+
+                <div class="cropper-controls" id="cropper-controls">
+                    <h3>Cropping Options</h3>
+                    
+                    <div class="control-group">
+                        <label>Aspect Ratio:</label>
+                        <div class="aspect-ratio-options">
+                            <div class="aspect-ratio-option" data-ratio="NaN">Free</div>
+                            <div class="aspect-ratio-option active" data-ratio="1">1:1</div>
+                            <div class="aspect-ratio-option" data-ratio="1.333">4:3</div>
+                            <div class="aspect-ratio-option" data-ratio="1.5">3:2</div>
+                            <div class="aspect-ratio-option" data-ratio="1.778">16:9</div>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Output Format:</label>
+                        <div class="format-options">
+                            <div class="format-option active" data-format="jpeg">JPEG</div>
+                            <div class="format-option" data-format="png">PNG</div>
+                            <div class="format-option" data-format="webp">WEBP</div>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <label>Rotate & Flip:</label>
+                        <div class="rotate-options">
+                            <button class="rotate-btn" id="rotate-left">
+                                <i class="fas fa-undo"></i>
+                            </button>
+                            <button class="rotate-btn" id="rotate-right">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                            <button class="rotate-btn" id="flip-horizontal">
+                                <i class="fas fa-arrows-alt-h"></i>
+                            </button>
+                            <button class="rotate-btn" id="flip-vertical">
+                                <i class="fas fa-arrows-alt-v"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn primary-btn" id="crop-btn">
+                            <i class="fas fa-crop-alt"></i> Crop Image
+                        </button>
+                        <button class="btn" id="reset-btn">
+                            <i class="fas fa-undo"></i> Reset
+                        </button>
+                    </div>
+                </div>
+
+                <div class="crop-result" id="result-container">
+                    <h3>Cropped Image</h3>
+                    <div class="dimensions-info">
+                        Dimensions: <span id="crop-width">0</span> x <span id="crop-height">0</span> px
+                    </div>
+                    <img id="cropped-image" src="" alt="Cropped image">
+                    <div class="action-buttons">
+                        <button class="btn primary-btn" id="download-btn">
+                            <i class="fas fa-download"></i> Download Image
+                        </button>
+                        <button class="btn" id="crop-another-btn">
+                            <i class="fas fa-images"></i> Crop Another Image
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tool-section">
+                    <h2>How to Use This Image Cropper</h2>
+                    <ol>
+                        <li>Upload an image by dragging and dropping or browsing your files.</li>
+                        <li>Select your desired aspect ratio (Free, 1:1, 4:3, 3:2, 16:9).</li>
+                        <li>Adjust the crop area by dragging the corners or edges.</li>
+                        <li>Use the rotate and flip options if needed.</li>
+                        <li>Choose your preferred output format.</li>
+                        <li>Click "Crop Image" to preview your result.</li>
+                        <li>Download the cropped image or crop another image.</li>
+                    </ol>
+                    <div class="note">
+                        <p><strong>Note:</strong> All processing happens in your browser. Your images are not uploaded to any server, ensuring your privacy.</p>
+                    </div>
+                </div>
+
+                <div class="tool-section">
+                    <h2>Supported Image Formats</h2>
+                    <p>This tool supports cropping of the following image formats:</p>
+                    <ul>
+                        <li>JPEG/JPG</li>
+                        <li>PNG</li>
+                        <li>WebP</li>
+                        <li>GIF</li>
+                        <li>BMP</li>
+                    </ul>
+                </div>
+
+                <div class="tool-section" id="related-tools">
+                    <h2>Related Tools</h2>
+                    <div class="tools-grid" id="related-tools-container"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; <span id="current-year"></span> Tools. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="../../assets/js/theme.js"></script>
+    
+    <script>
+        // DOM Elements
+        const dropArea = document.getElementById('drop-area');
+        const fileInput = document.getElementById('file-input');
+        const browseBtn = document.getElementById('browse-btn');
+        const imgContainer = document.getElementById('img-container');
+        const image = document.getElementById('image');
+        const cropperControls = document.getElementById('cropper-controls');
+        const aspectRatioOptions = document.querySelectorAll('.aspect-ratio-option');
+        const rotateLeftBtn = document.getElementById('rotate-left');
+        const rotateRightBtn = document.getElementById('rotate-right');
+        const flipHorizontalBtn = document.getElementById('flip-horizontal');
+        const flipVerticalBtn = document.getElementById('flip-vertical');
+        const cropBtn = document.getElementById('crop-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const resultContainer = document.getElementById('result-container');
+        const croppedImage = document.getElementById('cropped-image');
+        const cropWidthElement = document.getElementById('crop-width');
+        const cropHeightElement = document.getElementById('crop-height');
+        const downloadBtn = document.getElementById('download-btn');
+        const cropAnotherBtn = document.getElementById('crop-another-btn');
+        const formatOptions = document.querySelectorAll('.format-option');
+        
+        // Variables
+        let cropper;
+        let selectedFormat = 'jpeg';
+        
+        // Event Listeners
+        browseBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+        dropArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropArea.classList.add('active');
+        });
+        dropArea.addEventListener('dragleave', () => {
+            dropArea.classList.remove('active');
+        });
+        dropArea.addEventListener('drop', handleFileDrop);
+        
+        aspectRatioOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                aspectRatioOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                const ratio = parseFloat(option.dataset.ratio);
+                cropper.setAspectRatio(ratio);
+            });
+        });
+        
+        formatOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                formatOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                selectedFormat = option.dataset.format;
+            });
+        });
+        
+        rotateLeftBtn.addEventListener('click', () => cropper.rotate(-90));
+        rotateRightBtn.addEventListener('click', () => cropper.rotate(90));
+        flipHorizontalBtn.addEventListener('click', () => cropper.scaleX(cropper.getData().scaleX === 1 ? -1 : 1));
+        flipVerticalBtn.addEventListener('click', () => cropper.scaleY(cropper.getData().scaleY === 1 ? -1 : 1));
+        
+        cropBtn.addEventListener('click', cropImage);
+        resetBtn.addEventListener('click', resetCropper);
+        downloadBtn.addEventListener('click', downloadImage);
+        cropAnotherBtn.addEventListener('click', resetTool);
+        
+        // Functions
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                loadImage(file);
+            }
+        }
+        
+        function handleFileDrop(e) {
+            e.preventDefault();
+            dropArea.classList.remove('active');
+            
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                loadImage(file);
+            }
+        }
+        
+        function loadImage(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                image.src = e.target.result;
+                initCropper();
+                dropArea.classList.add('hidden');
+                imgContainer.classList.remove('hidden');
+                cropperControls.style.display = 'block';
+                resultContainer.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        function initCropper() {
+            if (cropper) {
+                cropper.destroy();
+            }
+            
+            cropper = new Cropper(image, {
+                viewMode: 1,
+                dragMode: 'move',
+                aspectRatio: 1, // Default to 1:1
+                autoCropArea: 0.8,
+                restore: false,
+                guides: true,
+                center: true,
+                highlight: false,
+                cropBoxMovable: true,
+                cropBoxResizable: true,
+                toggleDragModeOnDblclick: false,
+            });
+        }
+        
+        function cropImage() {
+            if (!cropper) return;
+            
+            // Show loading state
+            cropBtn.disabled = true;
+            cropBtn.innerHTML = '<span class="spinner"></span> Processing...';
+            
+            // Get selected format
+            let mimeType = 'image/jpeg';
+            if (selectedFormat === 'png') mimeType = 'image/png';
+            if (selectedFormat === 'webp') mimeType = 'image/webp';
+            
+            // Get cropped canvas
+            const canvas = cropper.getCroppedCanvas({
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: 'high',
+            });
+            
+            if (!canvas) {
+                alert('Failed to crop the image. Please try again.');
+                cropBtn.disabled = false;
+                cropBtn.innerHTML = '<i class="fas fa-crop-alt"></i> Crop Image';
+                return;
+            }
+            
+            // Get dimensions
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            // Update dimensions display
+            cropWidthElement.textContent = width;
+            cropHeightElement.textContent = height;
+            
+            // Convert to data URL
+            const dataUrl = canvas.toDataURL(mimeType, 0.9);
+            
+            // Show result
+            croppedImage.src = dataUrl;
+            resultContainer.style.display = 'block';
+            
+            // Reset loading state
+            cropBtn.disabled = false;
+            cropBtn.innerHTML = '<i class="fas fa-crop-alt"></i> Crop Image';
+        }
+        
+        function resetCropper() {
+            if (cropper) {
+                cropper.reset();
+                cropper.setAspectRatio(1); // Reset to 1:1
+                
+                // Reset aspect ratio UI
+                aspectRatioOptions.forEach(opt => opt.classList.remove('active'));
+                aspectRatioOptions[1].classList.add('active'); // 1:1 option
+            }
+        }
+        
+        function downloadImage() {
+            if (!croppedImage.src) return;
+            
+            const link = document.createElement('a');
+            link.download = `cropped-image.${selectedFormat}`;
+            link.href = croppedImage.src;
+            link.click();
+        }
+        
+        function resetTool() {
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+            
+            image.src = '';
+            croppedImage.src = '';
+            fileInput.value = '';
+            
+            dropArea.classList.remove('hidden');
+            imgContainer.classList.add('hidden');
+            cropperControls.style.display = 'none';
+            resultContainer.style.display = 'none';
+            
+            // Reset aspect ratio UI
+            aspectRatioOptions.forEach(opt => opt.classList.remove('active'));
+            aspectRatioOptions[1].classList.add('active'); // 1:1 option
+            
+            // Reset format UI
+            formatOptions.forEach(opt => opt.classList.remove('active'));
+            formatOptions[0].classList.add('active'); // JPEG option
+            selectedFormat = 'jpeg';
+        }
+        
+        // Load related tools
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentYear = new Date().getFullYear();
+            document.getElementById('current-year').textContent = currentYear;
+            
+            // Populate related tools
+            const relatedToolsContainer = document.getElementById('related-tools-container');
+            const currentTool = 'image-cropper';
+            const relatedTools = toolsData.filter(tool => 
+                tool.category === 'image-tools' && tool.id !== currentTool
+            ).slice(0, 6);
+            
+            relatedTools.forEach(tool => {
+                const toolElement = document.createElement('div');
+                toolElement.className = 'tool-card';
+                toolElement.innerHTML = `
+                    <div class="tool-icon">
+                        <i class="${tool.icon}"></i>
+                    </div>
+                    <div class="tool-info">
+                        <h3>${tool.name}</h3>
+                        <p>${tool.description}</p>
+                    </div>
+                    <a href="${tool.url}" class="tool-link"></a>
+                `;
+                relatedToolsContainer.appendChild(toolElement);
+            });
+        });
+    </script>
+</body>
+</html> 

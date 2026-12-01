@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Character Counter - Multi-Tools</title>
+    <meta name="description" content="Count characters, words, sentences, and paragraphs in your text. Get detailed text statistics with this free online character counter tool.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../../assets/css/style.css">
+    <style>
+        .text-input {
+            min-height: 200px;
+            font-family: Arial, sans-serif;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+        
+        .counter-box {
+            border: 1px solid #dee2e6;
+            border-radius: 0.25rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .counter-box:hover {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .counter-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        
+        .counter-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+        }
+        
+        .stats-table {
+            font-size: 0.9rem;
+        }
+        
+        .stats-table th {
+            font-weight: 600;
+        }
+        
+        .highlight-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #0d6efd;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header will be loaded here -->
+    <div id="header-placeholder"></div>
+
+    <main class="container my-4">
+        <!-- Tool Container -->
+        <div class="tool-container">
+            <!-- Tool Header -->
+            <div class="tool-header">
+                <i class="fas fa-text-height tool-icon mb-3" style="font-size: 3rem; color: #0d6efd;"></i>
+                <h1>Character Counter</h1>
+                <div class="tool-description">
+                    <p>Count characters, words, sentences, and paragraphs in your text. Get detailed text statistics including character count with and without spaces, reading time, and more.</p>
+                </div>
+            </div>
+
+            <!-- Tool Controls -->
+            <div class="tool-controls">
+                <div class="mb-3">
+                    <label for="text-input" class="form-label">Enter or paste your text:</label>
+                    <textarea class="form-control text-input" id="text-input" placeholder="Type or paste your text here..."></textarea>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mb-4">
+                    <button id="sample-text-btn" class="btn btn-outline-secondary">
+                        <i class="fas fa-paragraph me-2"></i>Sample Text
+                    </button>
+                    <button id="clear-btn" class="btn btn-outline-danger">
+                        <i class="fas fa-trash me-2"></i>Clear
+                    </button>
+                    <button id="copy-btn" class="btn btn-outline-primary">
+                        <i class="fas fa-copy me-2"></i>Copy Text
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tool Output -->
+            <div class="tool-output" id="result-section">
+                <div class="row row-cols-1 row-cols-md-4 g-4 mb-4">
+                    <div class="col">
+                        <div class="counter-box text-center">
+                            <div class="counter-value" id="characters-count">0</div>
+                            <div class="counter-label">Characters</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="counter-box text-center">
+                            <div class="counter-value" id="characters-nospace-count">0</div>
+                            <div class="counter-label">Characters (no spaces)</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="counter-box text-center">
+                            <div class="counter-value" id="words-count">0</div>
+                            <div class="counter-label">Words</div>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <div class="counter-box text-center">
+                            <div class="counter-value" id="paragraphs-count">0</div>
+                            <div class="counter-label">Paragraphs</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="highlight-box">
+                            <h4 class="mb-3">Text Statistics</h4>
+                            <table class="table table-striped stats-table">
+                                <tbody>
+                                    <tr>
+                                        <th scope="row">Sentences</th>
+                                        <td id="sentences-count">0</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Spaces</th>
+                                        <td id="spaces-count">0</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Lines</th>
+                                        <td id="lines-count">0</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Average Word Length</th>
+                                        <td id="avg-word-length">0</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="highlight-box">
+                            <h4 class="mb-3">Reading Metrics</h4>
+                            <table class="table table-striped stats-table">
+                                <tbody>
+                                    <tr>
+                                        <th scope="row">Reading Time</th>
+                                        <td id="reading-time">0 min</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Speaking Time</th>
+                                        <td id="speaking-time">0 min</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Unique Words</th>
+                                        <td id="unique-words">0</td>
+                                    </tr>
+                                    <tr>
+                                        <th scope="row">Lexical Density</th>
+                                        <td id="lexical-density">0%</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tool Instructions -->
+            <div class="tool-instructions">
+                <h3>About Character Counter</h3>
+                <p>This character counter tool provides detailed statistics about your text. It counts not only characters but also words, sentences, paragraphs, and more to give you a comprehensive analysis of your content.</p>
+                
+                <h4>What You Can Count</h4>
+                <ul>
+                    <li><strong>Characters:</strong> Total number of characters, including spaces, punctuation, and special characters.</li>
+                    <li><strong>Characters (no spaces):</strong> Total characters excluding spaces.</li>
+                    <li><strong>Words:</strong> Total number of words (sequences of characters separated by spaces).</li>
+                    <li><strong>Sentences:</strong> Text segments ending with a period, question mark, or exclamation point.</li>
+                    <li><strong>Paragraphs:</strong> Text segments separated by one or more line breaks.</li>
+                    <li><strong>Lines:</strong> Text segments separated by line breaks.</li>
+                </ul>
+                
+                <h4>Reading Metrics</h4>
+                <p>The tool also provides useful reading metrics:</p>
+                <ul>
+                    <li><strong>Reading Time:</strong> Estimated time to read the text based on average reading speed (250 words per minute).</li>
+                    <li><strong>Speaking Time:</strong> Estimated time to speak the text aloud (150 words per minute).</li>
+                    <li><strong>Unique Words:</strong> Number of different words used in the text.</li>
+                    <li><strong>Lexical Density:</strong> The ratio of unique words to total words, indicating vocabulary richness.</li>
+                </ul>
+                
+                <h4>Use Cases</h4>
+                <p>This tool is helpful for:</p>
+                <ul>
+                    <li>Writers monitoring word or character limits for articles, essays, or social media posts</li>
+                    <li>Students checking assignment requirements</li>
+                    <li>Content creators optimizing content length</li>
+                    <li>SEO specialists analyzing content metrics</li>
+                    <li>Presenters estimating speaking time</li>
+                </ul>
+            </div>
+
+            <!-- Related Tools Section -->
+            <div class="related-tools">
+                <h3>Related Tools</h3>
+                <div class="row row-cols-1 row-cols-md-3 g-4" id="related-tools-container">
+                    <!-- Related tools will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer will be loaded here -->
+    <div id="footer-placeholder"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="../../assets/js/tools-data.js"></script>
+    <script src="../../assets/js/common.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load header, footer and related tools
+            loadHeaderAndFooter();
+            populateRelatedTools('text-tools');
+            
+            // Get elements
+            const textInput = document.getElementById('text-input');
+            const charactersCount = document.getElementById('characters-count');
+            const charactersNoSpaceCount = document.getElementById('characters-nospace-count');
+            const wordsCount = document.getElementById('words-count');
+            const paragraphsCount = document.getElementById('paragraphs-count');
+            const sentencesCount = document.getElementById('sentences-count');
+            const spacesCount = document.getElementById('spaces-count');
+            const linesCount = document.getElementById('lines-count');
+            const avgWordLength = document.getElementById('avg-word-length');
+            const readingTime = document.getElementById('reading-time');
+            const speakingTime = document.getElementById('speaking-time');
+            const uniqueWords = document.getElementById('unique-words');
+            const lexicalDensity = document.getElementById('lexical-density');
+            const sampleTextBtn = document.getElementById('sample-text-btn');
+            const clearBtn = document.getElementById('clear-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            
+            // Sample text for the demo
+            const sampleText = `The quick brown fox jumps over the lazy dog. This sentence contains all the letters of the English alphabet.
+
+Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam auctor, nisl eget ultricies aliquam, nunc nunc lacinia nunc, ut lacinia nisl nunc quis nunc. Nulla facilisi. Suspendisse potenti.
+
+"Character counting" is important for many reasons: Twitter posts, SMS messages, and other platforms often have character limits. This tool helps you stay within those limits.
+
+Did you know? The average reading speed for adults is around 250 words per minute, while the average speaking rate is about 150 words per minute.`;
+            
+            // Update counts when text changes
+            textInput.addEventListener('input', updateCounts);
+            
+            // Load sample text
+            sampleTextBtn.addEventListener('click', function() {
+                textInput.value = sampleText;
+                updateCounts();
+            });
+            
+            // Clear text
+            clearBtn.addEventListener('click', function() {
+                textInput.value = '';
+                updateCounts();
+            });
+            
+            // Copy text
+            copyBtn.addEventListener('click', function() {
+                textInput.select();
+                document.execCommand('copy');
+                
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = '<i class="fas fa-check me-2"></i>Copied!';
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+            });
+            
+            // Function to update all counts
+            function updateCounts() {
+                const text = textInput.value;
+                
+                // Basic counts
+                const chars = text.length;
+                const charsNoSpace = text.replace(/\s/g, '').length;
+                const spaces = chars - charsNoSpace;
+                const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+                const paragraphs = text.trim() === '' ? 0 : text.trim().split(/\n\s*\n/).length;
+                const lines = text.trim() === '' ? 0 : text.split(/\n/).length;
+                
+                // Sentences (simple approximation)
+                const sentences = text.trim() === '' ? 0 : text.split(/[.!?]+(?=\s+|$)/g).filter(s => s.trim().length > 0).length;
+                
+                // Average word length
+                let avgWordLen = 0;
+                if (words > 0) {
+                    const wordArray = text.trim().split(/\s+/);
+                    const totalLetters = wordArray.join('').length;
+                    avgWordLen = (totalLetters / words).toFixed(1);
+                }
+                
+                // Reading and speaking time
+                const readMinutes = words > 0 ? Math.ceil(words / 250) : 0;
+                const speakMinutes = words > 0 ? Math.ceil(words / 150) : 0;
+                
+                // Unique words and lexical density
+                let uniqueWordCount = 0;
+                let lexicalDensityValue = 0;
+                
+                if (words > 0) {
+                    const wordArray = text.toLowerCase().trim().split(/\s+/);
+                    const uniqueWordsSet = new Set(wordArray);
+                    uniqueWordCount = uniqueWordsSet.size;
+                    lexicalDensityValue = ((uniqueWordCount / words) * 100).toFixed(1);
+                }
+                
+                // Update UI
+                charactersCount.textContent = chars;
+                charactersNoSpaceCount.textContent = charsNoSpace;
+                wordsCount.textContent = words;
+                paragraphsCount.textContent = paragraphs;
+                sentencesCount.textContent = sentences;
+                spacesCount.textContent = spaces;
+                linesCount.textContent = lines;
+                avgWordLength.textContent = avgWordLen;
+                readingTime.textContent = readMinutes + (readMinutes === 1 ? ' min' : ' mins');
+                speakingTime.textContent = speakMinutes + (speakMinutes === 1 ? ' min' : ' mins');
+                uniqueWords.textContent = uniqueWordCount;
+                lexicalDensity.textContent = lexicalDensityValue + '%';
+            }
+            
+            // Initial count
+            updateCounts();
+        });
+    </script>
+</body>
+</html> 
